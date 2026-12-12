@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lpu_notes/app.dart';
 import 'package:lpu_notes/data/repositories/auth_repository.dart';
