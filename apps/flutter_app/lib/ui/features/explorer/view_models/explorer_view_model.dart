@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lpu_notes/data/repositories/catalog_repository.dart';
 import 'package:lpu_notes/data/repositories/material_repository.dart';
@@ -11,13 +12,31 @@ class ExplorerViewModel extends ChangeNotifier {
     required CatalogRepository catalogRepo,
     required MaterialRepository materialRepo,
   })  : _catalogRepo = catalogRepo,
-        _materialRepo = materialRepo;
+        _materialRepo = materialRepo {
+    _loadRecentIds();
+  }
+
+  static const String _recentPrefsKey = 'lpu_recent_nodes_v1';
 
   final CatalogRepository _catalogRepo;
   final MaterialRepository _materialRepo;
 
   String? _currentNodeId;
   String? get currentNodeId => _currentNodeId;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  List<String> _recentNodeIds = const [];
+  List<AcademicNode> get recentNodes => _recentNodeIds
+      .map(_catalogRepo.getNode)
+      .whereType<AcademicNode>()
+      .where((n) => n.isVisible)
+      .toList();
 
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
@@ -54,10 +73,42 @@ class ExplorerViewModel extends ChangeNotifier {
 
   bool isMaterialCached(String materialId) => _cachedFlags[materialId] ?? false;
 
+  Future<void> _loadRecentIds() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_recentPrefsKey);
+      if (!_disposed && saved != null && saved.isNotEmpty) {
+        _recentNodeIds = saved;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Non-fatal in constrained or headless test environments
+    }
+  }
+
+  Future<void> _recordRecent(AcademicNode node) async {
+    if (node.kind == AcademicNodeKind.school) return;
+    final next = [
+      node.id,
+      ..._recentNodeIds.where((id) => id != node.id),
+    ].take(4).toList();
+    _recentNodeIds = next;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_recentPrefsKey, next);
+    } catch (_) {
+      // Ignore storage failures
+    }
+  }
+
   Future<void> openNode(String? nodeId) async {
     _currentNodeId = nodeId;
     _typeFilter = null;
     _materials = const [];
+    final opened = currentNode;
+    if (opened != null) {
+      _recordRecent(opened);
+    }
     notifyListeners();
 
     final target = effectiveNode;

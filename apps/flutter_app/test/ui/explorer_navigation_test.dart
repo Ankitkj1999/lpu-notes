@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lpu_notes/app.dart';
 import 'package:lpu_notes/data/repositories/auth_repository.dart';
@@ -12,6 +13,10 @@ void main() {
 
   testWidgets('clicking folder card updates ExplorerScreen view in-place',
       (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
     SharedPreferences.setMockInitialValues({});
     final catalogRepo = CatalogRepository();
     await catalogRepo.loadCatalog();
@@ -26,9 +31,12 @@ void main() {
     await tester.pumpWidget(LpuNotesApp(deps: deps));
     await tester.pumpAndSettle();
 
-    expect(find.text('School of Computer Science & Engineering'), findsOneWidget);
+    final scse = find.text('School of Computer Science & Engineering');
+    await tester.scrollUntilVisible(scse, 300);
+    await tester.pumpAndSettle();
+    expect(scse, findsOneWidget);
 
-    await tester.tap(find.text('School of Computer Science & Engineering'));
+    await tester.tap(scse);
     await tester.pumpAndSettle();
 
     expect(find.text('B.Tech Computer Science & Engineering'), findsOneWidget);
@@ -41,6 +49,41 @@ void main() {
     await tester.tap(find.text('LPU'));
     await tester.pumpAndSettle();
 
-    expect(find.text('School of Electronics & Electrical Engineering'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('School of Electronics & Electrical Engineering'),
+      300,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('School of Electronics & Electrical Engineering'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('hero featured CTA jumps directly to CSE306 syllabus view',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    SharedPreferences.setMockInitialValues({});
+    final catalogRepo = CatalogRepository();
+    await catalogRepo.loadCatalog();
+
+    final deps = AppDependencies(
+      authRepository: AuthRepository(),
+      catalogRepository: catalogRepo,
+      materialRepository: MaterialRepository(),
+      themeController: ThemeController(),
+    );
+
+    await tester.pumpWidget(LpuNotesApp(deps: deps));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Preview'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Computer Networks'), findsOneWidget);
+    expect(find.text('Course Syllabus'), findsOneWidget);
   });
 }

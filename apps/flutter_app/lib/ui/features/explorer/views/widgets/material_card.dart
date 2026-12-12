@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/core/widgets/interactive_card.dart';
 
 class MaterialCard extends StatelessWidget {
   const MaterialCard({
@@ -20,11 +21,9 @@ class MaterialCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onOpen,
-        child: Padding(
+    return InteractiveCard(
+      onTap: onOpen,
+      child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +138,6 @@ class MaterialCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 

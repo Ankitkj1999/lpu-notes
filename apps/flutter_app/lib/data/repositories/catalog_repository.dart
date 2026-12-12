@@ -123,6 +123,33 @@ class CatalogRepository extends ChangeNotifier {
         .toList();
   }
 
+  int countByKind(AcademicNodeKind kind) {
+    return _allNodes.where((n) => n.kind == kind && n.isVisible).length;
+  }
+
+  int visibleChildCount(String parentId) => childrenOf(parentId).length;
+
+  /// Returns curated courses/schemes (prioritizing syllabi & non-symlinks) for quick home jump.
+  List<AcademicNode> featuredQuickJumps({int limit = 4}) {
+    final candidates = _allNodes.where((n) {
+      if (!n.isVisible || n.isSymlink) return false;
+      return n.kind == AcademicNodeKind.course ||
+          n.kind == AcademicNodeKind.scheme;
+    }).toList()
+      ..sort((a, b) {
+        final aScore =
+            ((a.blocks.syllabus?.hasContent ?? false) ? 10 : 0) +
+                (a.kind == AcademicNodeKind.course ? 4 : 1) +
+                a.materialCount;
+        final bScore =
+            ((b.blocks.syllabus?.hasContent ?? false) ? 10 : 0) +
+                (b.kind == AcademicNodeKind.course ? 4 : 1) +
+                b.materialCount;
+        return bScore.compareTo(aScore);
+      });
+    return candidates.take(limit).toList();
+  }
+
   Future<void> upsertNode(AcademicNode node, {required String actorUid}) async {
     await _catalogService.upsertNode(node, actorUid: actorUid);
     final updated = List<AcademicNode>.from(_allNodes)

@@ -1,0 +1,18 @@
+# LPU Notes
+
+> Community-curated study notes, unit-wise syllabi, previous year question papers (PYQs), and lab manuals for Lovely Professional University (LPU) students.
+
+- Web App: https://lpunotes.web.app/
+- Explore Curriculum: https://lpunotes.web.app/explore
+- About & Contact: https://lpunotes.web.app/about
+- Privacy Policy: https://lpunotes.web.app/privacy
+- Terms of Use: https://lpunotes.web.app/terms
+- Sitemap: https://lpunotes.web.app/sitemap.xml
+- Source Repository: https://github.com/Ankitkj1999/lpu-notes
+- Contact Email: appatankit@gmail.com
+
+## Key Capabilities
+- Browse 16+ LPU schools, degree streams, curriculum schemes, semesters, courses, and folders cleanly as a guest without login.
+- Dynamic course blocks render Course Syllabus units, notices, and exam tips only when present.
+- Google Sign-In protects PDF reading, offline AES-256-GCM exam caching, size-optimized PDF uploads, and peer moderation.
+- Disclaimer: Independent student initiative; not an official Lovely Professional University portal.

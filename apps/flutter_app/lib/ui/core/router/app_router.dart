@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/features/admin/views/admin_screen.dart';
 import 'package:lpu_notes/ui/features/explorer/views/explorer_screen.dart';
+import 'package:lpu_notes/ui/features/info/views/info_pages.dart';
 import 'package:lpu_notes/ui/features/library/views/offline_library_screen.dart';
 import 'package:lpu_notes/ui/features/moderation/views/moderation_screen.dart';
 import 'package:lpu_notes/ui/features/reader/views/pdf_reader_screen.dart';
 import 'package:lpu_notes/ui/features/upload/views/upload_screen.dart';
-import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
-import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 
 GoRouter buildAppRouter(AppDependencies deps) {
   return GoRouter(
@@ -22,7 +23,10 @@ GoRouter buildAppRouter(AppDependencies deps) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return _AppShell(navigationShell: navigationShell);
+          return _LpuShellFrame(
+            currentPath: state.uri.path,
+            navigationShell: navigationShell,
+          );
         },
         branches: [
           StatefulShellBranch(
@@ -62,6 +66,27 @@ GoRouter buildAppRouter(AppDependencies deps) {
         ],
       ),
       GoRoute(
+        path: '/about',
+        builder: (context, state) => _LpuShellFrame(
+          currentPath: '/about',
+          body: const AboutScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/privacy',
+        builder: (context, state) => _LpuShellFrame(
+          currentPath: '/privacy',
+          body: const PrivacyPolicyScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/terms',
+        builder: (context, state) => _LpuShellFrame(
+          currentPath: '/terms',
+          body: const TermsOfUseScreen(),
+        ),
+      ),
+      GoRoute(
         path: '/reader/:materialId',
         builder: (context, state) {
           final materialId = state.pathParameters['materialId']!;
@@ -85,9 +110,16 @@ GoRouter buildAppRouter(AppDependencies deps) {
   );
 }
 
-class _AppShell extends StatelessWidget {
-  const _AppShell({required this.navigationShell});
-  final StatefulNavigationShell navigationShell;
+class _LpuShellFrame extends StatelessWidget {
+  const _LpuShellFrame({
+    required this.currentPath,
+    this.navigationShell,
+    this.body,
+  });
+
+  final String currentPath;
+  final StatefulNavigationShell? navigationShell;
+  final Widget? body;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +127,7 @@ class _AppShell extends StatelessWidget {
     final theme = Theme.of(context);
 
     return ListenableBuilder(
-      listenable: deps.authRepository,
+      listenable: Listenable.merge([deps.authRepository, deps.themeController]),
       builder: (context, _) {
         final user = deps.authRepository.user;
         final showStaffTabs = user.role.canModerate;
@@ -107,16 +139,24 @@ class _AppShell extends StatelessWidget {
           if (showStaffTabs) 3,
         ];
 
+        final shellIdx = navigationShell?.currentIndex ?? 0;
         final selectedVisibleIdx =
-            visibleBranchIndices.indexOf(navigationShell.currentIndex);
-        final safeIndex = selectedVisibleIdx >= 0 ? selectedVisibleIdx : 0;
+            visibleBranchIndices.indexOf(shellIdx);
+        final safeIndex = navigationShell != null && selectedVisibleIdx >= 0
+            ? selectedVisibleIdx
+            : 0;
 
         void onSelect(int visibleIdx) {
           final branchIndex = visibleBranchIndices[visibleIdx];
-          navigationShell.goBranch(
-            branchIndex,
-            initialLocation: branchIndex == navigationShell.currentIndex,
-          );
+          if (navigationShell != null) {
+            navigationShell!.goBranch(
+              branchIndex,
+              initialLocation: branchIndex == navigationShell!.currentIndex,
+            );
+            return;
+          }
+          const routes = ['/explore', '/library', '/moderation', '/admin'];
+          context.go(routes[branchIndex]);
         }
 
         final destinations = <NavigationDestination>[
@@ -144,41 +184,156 @@ class _AppShell extends StatelessWidget {
           ],
         ];
 
+        final themeIcon = switch (deps.themeController.mode) {
+          ThemeMode.light => Icons.light_mode_outlined,
+          ThemeMode.dark => Icons.dark_mode_outlined,
+          ThemeMode.system => Icons.contrast_rounded,
+        };
+
+        final content = navigationShell ?? body!;
+
         return LayoutBuilder(
           builder: (context, constraints) {
             final isWide = constraints.maxWidth >= 760;
+            final showHeaderLinks = constraints.maxWidth >= 880;
 
             return Scaffold(
               appBar: AppBar(
-                title: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        'LN',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(1),
+                  child: Divider(
+                    height: 1,
+                    color: theme.colorScheme.outlineVariant,
+                  ),
+                ),
+                title: Semantics(
+                  button: true,
+                  label: 'LPU Notes, go to Explore home',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => context.go('/explore'),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ExcludeSemantics(
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0xFFC2410C),
+                                      Color(0xFF9A3412),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(9),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: theme.colorScheme.primary
+                                          .withValues(alpha: 0.25),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  'LN',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Flexible(
+                              child: Text(
+                                'LPU Notes',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (constraints.maxWidth >= 980) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'BETA',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: theme.colorScheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 10,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    const Text('LPU Notes'),
-                  ],
+                  ),
                 ),
                 actions: [
+                  if (showHeaderLinks) ...[
+                    _HeaderNavLink(
+                      label: 'About',
+                      active: currentPath == '/about',
+                      onTap: () => context.go('/about'),
+                    ),
+                    _HeaderNavLink(
+                      label: 'Privacy',
+                      active: currentPath == '/privacy',
+                      onTap: () => context.go('/privacy'),
+                    ),
+                    _HeaderNavLink(
+                      label: 'Terms',
+                      active: currentPath == '/terms',
+                      onTap: () => context.go('/terms'),
+                    ),
+                    const SizedBox(width: 4),
+                  ] else
+                    PopupMenuButton<String>(
+                      tooltip: 'About, Privacy & Terms',
+                      icon: const Icon(Icons.info_outline_rounded),
+                      onSelected: (route) => context.go(route),
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: '/about',
+                          child: Text('About & Contact'),
+                        ),
+                        PopupMenuItem(
+                          value: '/privacy',
+                          child: Text('Privacy Policy'),
+                        ),
+                        PopupMenuItem(
+                          value: '/terms',
+                          child: Text('Terms of Use'),
+                        ),
+                      ],
+                    ),
                   IconButton(
                     tooltip: 'Switch Light / Dark / System Theme',
                     onPressed: deps.themeController.cycleMode,
-                    icon: const Icon(Icons.contrast_rounded),
+                    icon: Icon(themeIcon),
                   ),
                   const SizedBox(width: 4),
                   if (user.isGuest)
@@ -196,37 +351,49 @@ class _AppShell extends StatelessWidget {
                   else
                     Padding(
                       padding: const EdgeInsets.only(right: 12),
-                      child: PopupMenuButton<String>(
-                        tooltip: user.email,
-                        onSelected: (value) {
-                          if (value == 'signout') {
-                            deps.authRepository.signOut();
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            enabled: false,
-                            child: Text(
-                              '${user.displayName} (${user.role.value})',
+                      child: Semantics(
+                        button: true,
+                        label: 'Account menu for ${user.displayName}',
+                        child: PopupMenuButton<String>(
+                          tooltip: 'Account menu (${user.email})',
+                          onSelected: (value) {
+                            if (value == 'signout') {
+                              deps.authRepository.signOut();
+                            }
+                          },
+                          itemBuilder: (_) => [
+                            PopupMenuItem(
+                              enabled: false,
+                              child: Text(
+                                '${user.displayName} (${user.role.value})',
+                              ),
                             ),
-                          ),
-                          const PopupMenuDivider(),
-                          const PopupMenuItem(
-                            value: 'signout',
-                            child: Text('Sign out'),
-                          ),
-                        ],
-                        child: Chip(
-                          avatar: Icon(
-                            user.isLpuVerified
-                                ? Icons.verified_rounded
-                                : Icons.person_outline,
-                            size: 16,
-                            color: theme.colorScheme.primary,
-                          ),
-                          label: Text(
-                            user.displayName.split(' ').first,
-                            overflow: TextOverflow.ellipsis,
+                            const PopupMenuDivider(),
+                            const PopupMenuItem(
+                              value: 'signout',
+                              child: Text('Sign out'),
+                            ),
+                          ],
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            child: Center(
+                              child: Chip(
+                                avatar: Icon(
+                                  user.isLpuVerified
+                                      ? Icons.verified_rounded
+                                      : Icons.person_outline,
+                                  size: 16,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                label: Text(
+                                  user.displayName.split(' ').first,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -254,10 +421,10 @@ class _AppShell extends StatelessWidget {
                           width: 1,
                           color: theme.colorScheme.outlineVariant,
                         ),
-                        Expanded(child: navigationShell),
+                        Expanded(child: content),
                       ],
                     )
-                  : navigationShell,
+                  : content,
               bottomNavigationBar: isWide
                   ? null
                   : NavigationBar(
@@ -269,6 +436,48 @@ class _AppShell extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+class _HeaderNavLink extends StatelessWidget {
+  const _HeaderNavLink({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      selected: active,
+      button: true,
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 44),
+          foregroundColor: active
+              ? theme.colorScheme.onPrimaryContainer
+              : theme.colorScheme.onSurfaceVariant,
+          backgroundColor: active
+              ? theme.colorScheme.primaryContainer.withValues(alpha: 0.78)
+              : Colors.transparent,
+          textStyle: TextStyle(
+            fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+            fontSize: 13.5,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        child: Text(label),
+      ),
     );
   }
 }

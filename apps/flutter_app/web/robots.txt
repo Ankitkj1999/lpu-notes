@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /explore
+Allow: /about
+Allow: /privacy
+Allow: /terms
+Allow: /llms.txt
+Allow: /sitemap.xml
+
+Disallow: /reader/
+Disallow: /upload
+Disallow: /library
+Disallow: /moderation
+Disallow: /admin
+
+Sitemap: https://lpunotes.web.app/sitemap.xml

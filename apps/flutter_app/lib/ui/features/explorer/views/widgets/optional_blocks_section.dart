@@ -143,31 +143,68 @@ class _NoticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF1F1915)
+            : const Color(0xFFFFF5ED),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.28),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.lightbulb_outline, color: theme.colorScheme.primary),
-            const SizedBox(width: 12),
+            Container(width: 4, color: theme.colorScheme.primary),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (notice.title.isNotEmpty)
-                    Text(
-                      notice.title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.tips_and_updates_outlined,
+                        size: 18,
+                        color: theme.colorScheme.primary,
                       ),
                     ),
-                  if (notice.body.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(notice.body, style: theme.textTheme.bodyMedium),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (notice.title.isNotEmpty)
+                            Text(
+                              notice.title,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          if (notice.body.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              notice.body,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                height: 1.45,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ],
-                ],
+                ),
               ),
             ),
           ],
@@ -184,55 +221,115 @@ class _SyllabusAccordion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final topicCount =
+        syllabus.units.fold<int>(0, (sum, u) => sum + u.topics.length);
+
     return Card(
       child: ExpansionTile(
+        initiallyExpanded: true,
         shape: const Border(),
         collapsedShape: const Border(),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         expandedAlignment: Alignment.centerLeft,
-        leading: Icon(
-          Icons.menu_book_rounded,
-          color: theme.colorScheme.primary,
+        leading: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(
+            Icons.menu_book_rounded,
+            size: 19,
+            color: theme.colorScheme.primary,
+          ),
         ),
-        title: const Text(
-          'Course Syllabus',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Semantics(
+          header: true,
+          child: const Text(
+            'Course Syllabus',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
         ),
         subtitle: Text(
           '${syllabus.units.length} units'
+          '${topicCount > 0 ? ' · $topicCount topics' : ''}'
           '${syllabus.version != null ? ' · ${syllabus.version}' : ''}',
         ),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         children: syllabus.units.map((unit) {
+          final unitCode = unit.unit.toString().padLeft(2, '0');
           return SizedBox(
             width: double.infinity,
             child: Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Unit ${unit.unit}: ${unit.title}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+              padding: const EdgeInsets.only(top: 12),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerLow.withValues(
+                    alpha: 0.6,
                   ),
-                  if (unit.topics.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: unit.topics
-                          .map(
-                            (topic) => Chip(
-                              label: Text(topic),
-                              visualDensity: VisualDensity.compact,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: theme.colorScheme.outlineVariant,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        ExcludeSemantics(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
                             ),
-                          )
-                          .toList(),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            child: Text(
+                              unitCode,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w800,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Unit ${unit.unit}: ${unit.title}',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                    if (unit.topics.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: unit.topics
+                            .map(
+                              (topic) => Chip(
+                                label: Text(topic),
+                                visualDensity: VisualDensity.compact,
+                                backgroundColor:
+                                    theme.colorScheme.surfaceContainerLowest,
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           );
