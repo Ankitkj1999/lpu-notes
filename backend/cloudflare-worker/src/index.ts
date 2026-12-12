@@ -1,12 +1,51 @@
 import { authenticateRequest, verifyFirebaseJwt } from './auth';
 import { applyCorsHeaders, handleCorsPreflight } from './cors';
 import { FirestoreClient, FirestoreHttpError } from './firestore';
-import type { CatalogSnapshot, Env, TokenVerifier } from './types';
+import type { CatalogSnapshot, Env, StorageLedger, TokenVerifier } from './types';
 
 const MAX_PDF_BYTES = 26_214_400; // 25 MiB
 const MAX_THUMB_BYTES = 262_144; // 256 KiB
+const DEFAULT_MAX_STORAGE_BYTES = 9_500_000_000; // 9.5 GB (< 10 GB free tier)
+const DEFAULT_MAX_MONTHLY_WRITES = 800_000; // (< 1M Class A free tier)
 const PDF_MAGIC = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]); // %PDF-
 const CATALOG_SNAPSHOT_KEY = 'catalog/snapshot.json';
+const USAGE_LEDGER_KEY = 'usage/ledger.json';
+
+function currentYearMonth(): string {
+  return new Date().toISOString().slice(0, 7);
+}
+
+async function readUsageLedger(bucket: R2Bucket): Promise<StorageLedger> {
+  const month = currentYearMonth();
+  const obj = await bucket.get(USAGE_LEDGER_KEY);
+  if (!obj) {
+    return { month, totalBytes: 0, monthlyWrites: 0 };
+  }
+  try {
+    const parsed = JSON.parse(
+      new TextDecoder().decode(await obj.arrayBuffer()),
+    ) as Partial<StorageLedger>;
+    const sameMonth = parsed.month === month;
+    return {
+      month,
+      totalBytes: Math.max(0, Number(parsed.totalBytes ?? 0)),
+      monthlyWrites: sameMonth
+        ? Math.max(0, Number(parsed.monthlyWrites ?? 0))
+        : 0,
+    };
+  } catch {
+    return { month, totalBytes: 0, monthlyWrites: 0 };
+  }
+}
+
+async function writeUsageLedger(
+  bucket: R2Bucket,
+  ledger: StorageLedger,
+): Promise<void> {
+  await bucket.put(USAGE_LEDGER_KEY, JSON.stringify(ledger), {
+    httpMetadata: { contentType: 'application/json; charset=utf-8' },
+  });
+}
 
 export interface HandlerDependencies {
   verifyToken?: TokenVerifier;
@@ -205,6 +244,36 @@ export function createHandler(deps: HandlerDependencies = {}) {
             );
           }
 
+          const maxStorageBytes = Number(
+            env.MAX_STORAGE_BYTES ?? DEFAULT_MAX_STORAGE_BYTES,
+          );
+          const maxMonthlyWrites = Number(
+            env.MAX_MONTHLY_WRITES ?? DEFAULT_MAX_MONTHLY_WRITES,
+          );
+          const ledger = await readUsageLedger(env.NOTES_BUCKET);
+          if (ledger.totalBytes + bodyBuffer.byteLength > maxStorageBytes) {
+            return jsonResponse(
+              {
+                error:
+                  'Storage safety cap reached to stay within the free R2 allowance.',
+              },
+              507,
+              request,
+              env,
+            );
+          }
+          if (ledger.monthlyWrites >= maxMonthlyWrites) {
+            return jsonResponse(
+              {
+                error:
+                  'Monthly write safety cap reached to stay within the free R2 allowance.',
+              },
+              429,
+              request,
+              env,
+            );
+          }
+
           const sha256 = await computeSha256Hex(bodyBuffer);
           const r2Key = `pending/${authUser.uid}/${materialId}.pdf`;
           await env.NOTES_BUCKET.put(r2Key, bodyBuffer, {
@@ -214,6 +283,12 @@ export function createHandler(deps: HandlerDependencies = {}) {
               sha256,
               materialId,
             },
+          });
+
+          await writeUsageLedger(env.NOTES_BUCKET, {
+            month: ledger.month,
+            totalBytes: ledger.totalBytes + bodyBuffer.byteLength,
+            monthlyWrites: ledger.monthlyWrites + 2,
           });
 
           return jsonResponse(
@@ -426,13 +501,19 @@ export function createHandler(deps: HandlerDependencies = {}) {
             );
           }
 
-          // Reject or Archive -> free R2 storage immediately
+          // Reject or Archive -> free R2 storage immediately and reclaim ledger quota
           if (material.r2Key) {
             await env.NOTES_BUCKET.delete(material.r2Key);
           }
           if (material.thumbR2Key) {
             await env.NOTES_BUCKET.delete(material.thumbR2Key);
           }
+          const ledger = await readUsageLedger(env.NOTES_BUCKET);
+          await writeUsageLedger(env.NOTES_BUCKET, {
+            month: ledger.month,
+            totalBytes: Math.max(0, ledger.totalBytes - material.sizeBytes),
+            monthlyWrites: ledger.monthlyWrites + 2,
+          });
 
           const nextStatus = body.action === 'reject' ? 'rejected' : 'archived';
           await firestore.commitPatch(

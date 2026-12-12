@@ -4,6 +4,14 @@ export interface Env {
   NOTES_BUCKET: R2Bucket;
   FIREBASE_PROJECT_ID: string;
   ALLOWED_ORIGINS?: string;
+  MAX_STORAGE_BYTES?: string;
+  MAX_MONTHLY_WRITES?: string;
+}
+
+export interface StorageLedger {
+  month: string;
+  totalBytes: number;
+  monthlyWrites: number;
 }
 
 export interface AuthenticatedUser {

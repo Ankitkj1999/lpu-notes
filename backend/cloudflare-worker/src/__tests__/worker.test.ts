@@ -370,4 +370,34 @@ describe('LPU Notes Cloudflare Worker', () => {
     );
     expect(cachedRes.status).toBe(304);
   });
+
+  it('enforces hard storage cap (507) to prevent R2 billing overages', async () => {
+    const bucket = new InMemoryR2Bucket();
+    const worker = createHandler({
+      verifyToken: async () => ({ uid: 'stu_1' }),
+    });
+    const env = { ...makeEnv(bucket), MAX_STORAGE_BYTES: '20' };
+    const pdfBytes = new TextEncoder().encode('%PDF-1.7\n12345'); // 14 bytes
+
+    const first = await worker.fetch(
+      new Request('https://api.test/v1/uploads/pdf', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer tok', 'X-Material-Id': 'cap_1' },
+        body: pdfBytes,
+      }),
+      env,
+    );
+    expect(first.status).toBe(201);
+
+    const second = await worker.fetch(
+      new Request('https://api.test/v1/uploads/pdf', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer tok', 'X-Material-Id': 'cap_2' },
+        body: pdfBytes,
+      }),
+      env,
+    );
+    expect(second.status).toBe(507);
+    expect(bucket.has('pending/stu_1/cap_2.pdf')).toBe(false);
+  });
 });

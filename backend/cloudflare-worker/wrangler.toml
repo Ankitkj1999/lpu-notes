@@ -5,6 +5,9 @@ compatibility_date = "2026-01-01"
 [vars]
 FIREBASE_PROJECT_ID = "lpu-notes-app-26"
 ALLOWED_ORIGINS = "https://lpunotes.web.app,https://lpu-notes-app-26.web.app,https://lpu-notes-app-26.firebaseapp.com,http://localhost:8080,http://localhost:5000"
+# Keep hard storage & write limits comfortably below R2's 10 GB / 1M Class A monthly free tier
+MAX_STORAGE_BYTES = "9500000000"
+MAX_MONTHLY_WRITES = "800000"
 
 [[r2_buckets]]
 binding = "NOTES_BUCKET"

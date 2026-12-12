@@ -186,6 +186,10 @@ class _SyllabusAccordion extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        expandedAlignment: Alignment.centerLeft,
         leading: Icon(
           Icons.menu_book_rounded,
           color: theme.colorScheme.primary,
