@@ -32,7 +32,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final scse = find.text('School of Computer Science & Engineering');
-    await tester.scrollUntilVisible(scse, 300);
+    await tester.ensureVisible(scse);
     await tester.pumpAndSettle();
     expect(scse, findsOneWidget);
 
@@ -49,15 +49,10 @@ void main() {
     await tester.tap(find.text('LPU'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('School of Electronics & Electrical Engineering'),
-      300,
-    );
+    final seee = find.text('School of Electronics & Electrical Engineering');
+    await tester.ensureVisible(seee);
     await tester.pumpAndSettle();
-    expect(
-      find.text('School of Electronics & Electrical Engineering'),
-      findsOneWidget,
-    );
+    expect(seee, findsOneWidget);
   });
 
   testWidgets('hero featured CTA jumps directly to CSE306 syllabus view',

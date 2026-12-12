@@ -43,7 +43,7 @@ jobs:
         run: flutter analyze
       - name: Run unit and widget tests
         working-directory: apps/flutter_app
-        run: flutter test
+        run: flutter test -r expanded --timeout 30s
       - name: Build Flutter Web PWA
         working-directory: apps/flutter_app
         run: |

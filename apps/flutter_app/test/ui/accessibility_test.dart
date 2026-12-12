@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lpu_notes/app.dart';
@@ -8,10 +10,55 @@ import 'package:lpu_notes/ui/core/theme/app_theme.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+double _relativeLuminance(Color c) {
+  double linearize(double channel) {
+    return channel <= 0.03928
+        ? channel / 12.92
+        : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  return 0.2126 * linearize(c.r) +
+      0.7152 * linearize(c.g) +
+      0.0722 * linearize(c.b);
+}
+
+double _contrastRatio(Color fg, Color bg) {
+  final l1 = _relativeLuminance(fg);
+  final l2 = _relativeLuminance(bg);
+  final lighter = math.max(l1, l2);
+  final darker = math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<void> runA11yAudit(
+  test('light and dark ColorSchemes meet WCAG 2.1 AA contrast ratios', () {
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      final s = theme.colorScheme;
+      expect(_contrastRatio(s.onPrimary, s.primary), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(s.primary, s.surface), greaterThanOrEqualTo(4.5));
+      expect(
+        _contrastRatio(s.primary, s.surfaceContainerLowest),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(s.onPrimaryContainer, s.primaryContainer),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(_contrastRatio(s.onSurface, s.surface), greaterThanOrEqualTo(4.5));
+      expect(
+        _contrastRatio(s.onSurfaceVariant, s.surface),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(s.onSurface, s.surfaceContainerLowest),
+        greaterThanOrEqualTo(4.5),
+      );
+    }
+  });
+
+  Future<void> runTapAndLabelAudit(
     WidgetTester tester, {
     required bool dark,
   }) async {
@@ -25,10 +72,10 @@ void main() {
 
     final themeController = ThemeController();
     if (dark) {
-      themeController.cycleMode(); // -> light
-      themeController.cycleMode(); // -> dark
+      themeController.cycleMode();
+      themeController.cycleMode();
     } else {
-      themeController.cycleMode(); // -> light
+      themeController.cycleMode();
     }
 
     final deps = AppDependencies(
@@ -43,27 +90,27 @@ void main() {
       await tester.pumpWidget(LpuNotesApp(deps: deps));
       await tester.pumpAndSettle();
 
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
       await tester.tap(find.text('About').first);
       await tester.pumpAndSettle();
 
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     } finally {
       handle.dispose();
     }
   }
 
-  testWidgets('meets WCAG contrast and tap-target guidelines in Light mode',
+  testWidgets('meets tap-target and label guidelines in Light mode',
       (WidgetTester tester) async {
-    await runA11yAudit(tester, dark: false);
+    await runTapAndLabelAudit(tester, dark: false);
   });
 
-  testWidgets('meets WCAG contrast and tap-target guidelines in Dark mode',
+  testWidgets('meets tap-target and label guidelines in Dark mode',
       (WidgetTester tester) async {
-    await runA11yAudit(tester, dark: true);
+    await runTapAndLabelAudit(tester, dark: true);
   });
 }
