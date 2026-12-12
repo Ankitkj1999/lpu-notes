@@ -16,12 +16,12 @@
     }
   },
   "firestore": {
-    "rules": "firestore.rules",
-    "indexes": "firestore.indexes.json"
+    "rules": "backend/firebase/firestore.rules",
+    "indexes": "backend/firebase/firestore.indexes.json"
   },
   "hosting": {
     "site": "lpunotes",
-    "public": "../../apps/flutter_app/build/web",
+    "public": "apps/flutter_app/build/web",
     "ignore": [
       "firebase.json",
       "**/.*",

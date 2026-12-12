@@ -129,7 +129,6 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: ${{ vars.FIREBASE_PROJECT_ID }}
-          entryPoint: backend/firebase
       - name: Setup Node for Firestore deploy
         if: steps.fb_check.outputs.ready == 'true'
         uses: actions/setup-node@v4

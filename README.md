@@ -36,10 +36,9 @@ A flexible, cross-platform academic notes, syllabi, PYQs, and study-material pla
    - **Authentication** -> **Google** sign-in provider only.
    - **Cloud Firestore** -> Standard database.
    - **Hosting**.
-2. Copy `backend/firebase/.firebaserc.example` to `backend/firebase/.firebaserc` and set your Firebase Project ID (or pass `--project` in CI).
-3. Deploy rules and indexes (`firebase login` or CI):
+2. Copy `.firebaserc.example` to `.firebaserc` and set your Firebase Project ID (or pass `--project` in CI).
+3. Deploy rules and indexes from the repository root (`firebase login` or CI):
    ```bash
-   cd backend/firebase
    firebase deploy --only firestore
    ```
 4. Seed `nodes` in Firestore from `tools/seed_catalog/lpu_catalog_seed.json`, and promote your own UID's document in `users/{uid}` to `role: "admin"` in the Firebase Console.
