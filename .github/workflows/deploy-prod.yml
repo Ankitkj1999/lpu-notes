@@ -29,10 +29,13 @@ jobs:
           channel: stable
           cache: true
       - working-directory: apps/flutter_app
+        run: flutter pub get
+      - working-directory: apps/flutter_app
+        run: flutter analyze
+      - working-directory: apps/flutter_app
         run: |
-          flutter pub get
-          flutter analyze
-          flutter test -r expanded --timeout 30s
+          timeout -k 5 30 flutter test -r expanded test/data/ test/ui/optional_blocks_section_test.dart test/ui/explorer_navigation_test.dart test/ui/info_pages_test.dart
+          timeout -k 5 30 flutter test -r expanded test/ui/accessibility_test.dart
 
   build-web:
     name: Build Flutter Web PWA

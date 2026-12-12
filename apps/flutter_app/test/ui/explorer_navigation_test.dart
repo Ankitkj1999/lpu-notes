@@ -11,6 +11,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  Finder verticalExplorerScrollable() => find.descendant(
+        of: find.byType(RefreshIndicator),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      );
+
   testWidgets('clicking folder card updates ExplorerScreen view in-place',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -32,7 +39,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final scse = find.text('School of Computer Science & Engineering');
-    await tester.ensureVisible(scse);
+    await tester.scrollUntilVisible(
+      scse,
+      300,
+      scrollable: verticalExplorerScrollable(),
+    );
     await tester.pumpAndSettle();
     expect(scse, findsOneWidget);
 
@@ -50,7 +61,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final seee = find.text('School of Electronics & Electrical Engineering');
-    await tester.ensureVisible(seee);
+    await tester.scrollUntilVisible(
+      seee,
+      300,
+      scrollable: verticalExplorerScrollable(),
+    );
     await tester.pumpAndSettle();
     expect(seee, findsOneWidget);
   });

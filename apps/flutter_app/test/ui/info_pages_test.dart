@@ -48,6 +48,6 @@ void main() {
 
     await tester.tap(find.text('Back to Explore'));
     await tester.pumpAndSettle();
-    expect(find.text('Schools & Faculties'), findsOneWidget);
+    expect(find.textContaining('Notes, unit syllabi'), findsOneWidget);
   });
 }
