@@ -35,7 +35,7 @@ void main() {
       themeController: ThemeController(),
     );
 
-    await tester.pumpWidget(LpuNotesApp(deps: deps));
+    await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
     await tester.pumpAndSettle();
 
     final scse = find.text('School of Computer Science & Engineering');
@@ -87,7 +87,7 @@ void main() {
       themeController: ThemeController(),
     );
 
-    await tester.pumpWidget(LpuNotesApp(deps: deps));
+    await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),
       EnginePhase.sendSemanticsUpdate,

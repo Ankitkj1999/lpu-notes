@@ -88,7 +88,7 @@ void main() {
     final handle = tester.ensureSemantics();
     try {
       debugPrint('a11y_test(dark=$dark): pumping root');
-      await tester.pumpWidget(LpuNotesApp(deps: deps));
+      await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
       await tester.pumpAndSettle(
         const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate,

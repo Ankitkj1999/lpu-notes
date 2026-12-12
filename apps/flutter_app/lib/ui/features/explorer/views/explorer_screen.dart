@@ -611,7 +611,10 @@ class _QuickSearchPrompts extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: ActionChip(
-                label: Text(t),
+                label: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 32),
+                  child: Text(t, textAlign: TextAlign.center),
+                ),
                 onPressed: () => onSelectQuery(t),
               ),
             ),

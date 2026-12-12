@@ -28,7 +28,7 @@ void main() {
       themeController: ThemeController(),
     );
 
-    await tester.pumpWidget(LpuNotesApp(deps: deps));
+    await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
     await tester.pumpAndSettle();
 
     expect(find.text('About').first, findsOneWidget);
