@@ -63,7 +63,7 @@ jobs:
   deploy-worker:
     name: Deploy Cloudflare Worker
     needs: verify
-    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    if: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,10 +75,11 @@ jobs:
       - working-directory: backend/cloudflare-worker
         run: npm ci
       - name: Deploy Worker with Wrangler
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: backend/cloudflare-worker
           command: >
             deploy
@@ -88,16 +89,18 @@ jobs:
   deploy-firebase:
     name: Deploy Web PWA to Firebase Hosting + Firestore
     needs: build-web
-    if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT_ID != '' }}
+    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Download built Web PWA
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
         uses: actions/download-artifact@v4
         with:
           name: lpu-notes-web-build
           path: apps/flutter_app/build/web
       - name: Deploy Hosting
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -106,14 +109,16 @@ jobs:
           projectId: ${{ vars.FIREBASE_PROJECT_ID }}
           entryPoint: backend/firebase
       - name: Deploy Firestore Rules & Indexes
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - env:
+      - name: Run Firebase Firestore deploy
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-sa.json
         run: |
-          cat << 'EOF' > "$GOOGLE_APPLICATION_CREDENTIALS"
-          ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          EOF
+          printf '%s' "$SA_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
           npx -y firebase-tools@latest deploy --only firestore --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive
           rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
