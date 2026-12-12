@@ -87,15 +87,27 @@ void main() {
 
     final handle = tester.ensureSemantics();
     try {
+      debugPrint('a11y_test(dark=$dark): pumping root');
       await tester.pumpWidget(LpuNotesApp(deps: deps));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 4),
+      );
+      debugPrint('a11y_test(dark=$dark): checking root guidelines');
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
+      debugPrint('a11y_test(dark=$dark): tapping About');
       await tester.tap(find.text('About').first);
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 4),
+      );
+      debugPrint('a11y_test(dark=$dark): checking About guidelines');
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

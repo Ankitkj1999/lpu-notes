@@ -88,10 +88,21 @@ void main() {
     );
 
     await tester.pumpWidget(LpuNotesApp(deps: deps));
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 4),
+    );
+    debugPrint('hero_test: pumped root');
 
     await tester.tap(find.textContaining('Preview'));
-    await tester.pumpAndSettle();
+    debugPrint('hero_test: tapped preview');
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 4),
+    );
+    debugPrint('hero_test: settled cse306');
 
     expect(find.text('Computer Networks'), findsOneWidget);
     expect(find.text('Course Syllabus'), findsOneWidget);
