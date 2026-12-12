@@ -3,13 +3,13 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../../config/app_config.dart';
-import '../../../data/repositories/auth_repository.dart';
-import '../../../data/repositories/catalog_repository.dart';
-import '../../../data/repositories/material_repository.dart';
-import '../../../data/services/pdf_optimizer_service.dart';
-import '../../../domain/models/academic_node.dart';
-import '../../../domain/models/material_item.dart';
+import 'package:lpu_notes/ui/config/app_config.dart';
+import 'package:lpu_notes/ui/data/repositories/auth_repository.dart';
+import 'package:lpu_notes/ui/data/repositories/catalog_repository.dart';
+import 'package:lpu_notes/ui/data/repositories/material_repository.dart';
+import 'package:lpu_notes/ui/data/services/pdf_optimizer_service.dart';
+import 'package:lpu_notes/ui/domain/models/academic_node.dart';
+import 'package:lpu_notes/ui/domain/models/material_item.dart';
 
 class UploadViewModel extends ChangeNotifier {
   UploadViewModel({
@@ -32,8 +32,8 @@ class UploadViewModel extends ChangeNotifier {
   AcademicNode? get targetNode =>
       _catalogRepo.resolveEffectiveNode(_catalogRepo.getNode(targetNodeId));
 
-  MaterialType _type = MaterialType.notes;
-  MaterialType get type => _type;
+  StudyMaterialType _type = StudyMaterialType.notes;
+  StudyMaterialType get type => _type;
 
   bool _optimizeScan = true;
   bool get optimizeScan => _optimizeScan;
@@ -65,7 +65,7 @@ class UploadViewModel extends ChangeNotifier {
   Uint8List? _rawPdfSource;
   List<Uint8List>? _rawImagesSource;
 
-  void setType(MaterialType t) {
+  void setType(StudyMaterialType t) {
     _type = t;
     notifyListeners();
   }
@@ -83,15 +83,14 @@ class UploadViewModel extends ChangeNotifier {
   Future<void> pickPdfFile() async {
     _error = null;
     _duplicateTitle = null;
-    final files = await FilePicker.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['pdf'],
     );
-    if (files.isEmpty) return;
+    if (picked == null) return;
 
-    final picked = files.first;
     final bytes = await picked.readAsBytes();
-    if (bytes == null || bytes.isEmpty) {
+    if (bytes.isEmpty) {
       _error = 'Could not read selected file bytes.';
       notifyListeners();
       return;
@@ -108,14 +107,13 @@ class UploadViewModel extends ChangeNotifier {
     _duplicateTitle = null;
     final files = await FilePicker.pickFiles(
       type: FileType.image,
-      allowMultiple: true,
     );
     if (files.isEmpty) return;
 
     final images = <Uint8List>[];
     for (final f in files) {
       final bytes = await f.readAsBytes();
-      if (bytes != null && bytes.isNotEmpty) images.add(bytes);
+      if (bytes.isNotEmpty) images.add(bytes);
     }
     if (images.isEmpty) return;
 

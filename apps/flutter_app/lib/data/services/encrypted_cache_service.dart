@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../config/app_config.dart';
+import 'package:lpu_notes/config/app_config.dart';
 import 'cache_storage_stub.dart';
 
 class CachedDocumentEntry {

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../domain/models/app_user.dart';
-import '../services/auth_service.dart';
+import 'package:lpu_notes/domain/models/app_user.dart';
+import 'package:lpu_notes/data/services/auth_service.dart';
 
 class AuthRepository extends ChangeNotifier {
   AuthRepository({AuthService? authService})

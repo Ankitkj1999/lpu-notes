@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
-import 'package:pdf/pdf.dart';
+import 'package:pdf/pdf.dart' hide PdfDocument;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
@@ -101,11 +101,12 @@ class PdfOptimizerService {
       int textLen = 0;
       final samplePages = count < 3 ? count : 3;
       for (int i = 0; i < samplePages; i++) {
-        final pageText = await doc.pages[i].loadText();
-        textLen += pageText?.fullText.trim().length ?? 0;
+        final pageText =
+            await doc.pages[i].loadStructuredText(ensureLoaded: true);
+        textLen += pageText.fullText.trim().length;
       }
 
-      final perPage = (bytes.length / count).round();
+      final perPage = bytes.length ~/ count;
       final likelyScan = textLen < 120;
       return PdfInspectionResult(
         pageCount: count,

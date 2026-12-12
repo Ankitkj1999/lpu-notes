@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../domain/models/material_item.dart';
-import '../../features/admin/views/admin_screen.dart';
-import '../../features/explorer/views/explorer_screen.dart';
-import '../../features/library/views/offline_library_screen.dart';
-import '../../features/moderation/views/moderation_screen.dart';
-import '../../features/reader/views/pdf_reader_screen.dart';
-import '../../features/upload/views/upload_screen.dart';
-import '../widgets/app_dependencies.dart';
-import '../widgets/auth_gate_sheet.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/features/admin/views/admin_screen.dart';
+import 'package:lpu_notes/ui/features/explorer/views/explorer_screen.dart';
+import 'package:lpu_notes/ui/features/library/views/offline_library_screen.dart';
+import 'package:lpu_notes/ui/features/moderation/views/moderation_screen.dart';
+import 'package:lpu_notes/ui/features/reader/views/pdf_reader_screen.dart';
+import 'package:lpu_notes/ui/features/upload/views/upload_screen.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 
 GoRouter buildAppRouter(AppDependencies deps) {
   return GoRouter(

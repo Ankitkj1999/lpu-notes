@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../data/services/encrypted_cache_service.dart';
-import '../../../../domain/models/material_item.dart';
-import '../../../core/widgets/app_dependencies.dart';
-import '../../../core/widgets/empty_state.dart';
+import 'package:lpu_notes/data/services/encrypted_cache_service.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 
 class OfflineLibraryScreen extends StatefulWidget {
   const OfflineLibraryScreen({super.key});
@@ -182,7 +182,7 @@ class _OfflineLibraryScreenState extends State<OfflineLibraryScreen> {
                           nodeId: '',
                           courseCode: entry.courseCode,
                           title: entry.title,
-                          type: MaterialType.notes,
+                          type: StudyMaterialType.notes,
                           r2Key: '',
                           sha256: entry.sha256,
                           sizeBytes: entry.sizeBytes,

@@ -16,7 +16,7 @@ Future<void> main() async {
 
   if (AppConfig.isFirebaseConfigured) {
     await Firebase.initializeApp(
-      options: const FirebaseOptions(
+      options: FirebaseOptions(
         apiKey: AppConfig.firebaseApiKey,
         appId: AppConfig.firebaseAppId,
         messagingSenderId: AppConfig.firebaseMessagingSenderId,

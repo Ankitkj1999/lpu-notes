@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/auth_repository.dart';
-import '../../../data/repositories/material_repository.dart';
-import '../../../domain/models/material_item.dart';
+import 'package:lpu_notes/ui/data/repositories/auth_repository.dart';
+import 'package:lpu_notes/ui/data/repositories/material_repository.dart';
+import 'package:lpu_notes/ui/domain/models/material_item.dart';
 
 class ReaderViewModel extends ChangeNotifier {
   ReaderViewModel({

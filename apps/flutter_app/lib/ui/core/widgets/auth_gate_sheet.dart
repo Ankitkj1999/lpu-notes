@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../config/app_config.dart';
+import 'package:lpu_notes/config/app_config.dart';
 import 'app_dependencies.dart';
 
 Future<bool> ensureAuthenticated(

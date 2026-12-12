@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/repositories/auth_repository.dart';
-import '../../../data/repositories/catalog_repository.dart';
-import '../../../data/repositories/material_repository.dart';
-import '../theme/app_theme.dart';
+import 'package:lpu_notes/data/repositories/auth_repository.dart';
+import 'package:lpu_notes/data/repositories/catalog_repository.dart';
+import 'package:lpu_notes/data/repositories/material_repository.dart';
+import 'package:lpu_notes/ui/core/theme/app_theme.dart';
 
 class AppDependencies {
   AppDependencies({

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../domain/models/material_item.dart';
-import '../../../core/widgets/app_dependencies.dart';
-import '../view_models/upload_view_model.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/features/upload/view_models/upload_view_model.dart';
 
 class UploadScreen extends StatefulWidget {
   const UploadScreen({super.key, required this.targetNodeId});
@@ -215,10 +215,10 @@ class _UploadScreenState extends State<UploadScreen> {
                   ],
                   const SizedBox(height: 16),
 
-                  DropdownButtonFormField<MaterialType>(
+                  DropdownButtonFormField<StudyMaterialType>(
                     initialValue: vm.type,
                     decoration: const InputDecoration(labelText: 'Material Type'),
-                    items: MaterialType.values
+                    items: StudyMaterialType.values
                         .map(
                           (t) => DropdownMenuItem(value: t, child: Text(t.label)),
                         )

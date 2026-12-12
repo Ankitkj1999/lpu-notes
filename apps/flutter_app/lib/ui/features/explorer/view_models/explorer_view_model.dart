@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/catalog_repository.dart';
-import '../../../data/repositories/material_repository.dart';
-import '../../../domain/models/academic_node.dart';
-import '../../../domain/models/material_item.dart';
-import '../../../domain/models/suggestion_item.dart';
+import 'package:lpu_notes/ui/data/repositories/catalog_repository.dart';
+import 'package:lpu_notes/ui/data/repositories/material_repository.dart';
+import 'package:lpu_notes/ui/domain/models/academic_node.dart';
+import 'package:lpu_notes/ui/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/domain/models/suggestion_item.dart';
 
 class ExplorerViewModel extends ChangeNotifier {
   ExplorerViewModel({
@@ -22,8 +22,8 @@ class ExplorerViewModel extends ChangeNotifier {
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
 
-  MaterialType? _typeFilter;
-  MaterialType? get typeFilter => _typeFilter;
+  StudyMaterialType? _typeFilter;
+  StudyMaterialType? get typeFilter => _typeFilter;
 
   bool _isLoadingMaterials = false;
   bool get isLoadingMaterials => _isLoadingMaterials;
@@ -98,7 +98,7 @@ class ExplorerViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setTypeFilter(MaterialType? filter) {
+  void setTypeFilter(StudyMaterialType? filter) {
     _typeFilter = filter;
     notifyListeners();
   }

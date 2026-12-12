@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../config/app_config.dart';
-import '../../../../domain/models/academic_node.dart';
-import '../../../../domain/models/material_item.dart';
-import '../../../../domain/models/suggestion_item.dart';
-import '../../../core/widgets/app_dependencies.dart';
-import '../../../core/widgets/auth_gate_sheet.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../view_models/explorer_view_model.dart';
+import 'package:lpu_notes/config/app_config.dart';
+import 'package:lpu_notes/domain/models/academic_node.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/domain/models/suggestion_item.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
+import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
+import 'package:lpu_notes/ui/features/explorer/view_models/explorer_view_model.dart';
 import 'widgets/material_card.dart';
 import 'widgets/optional_blocks_section.dart';
 
@@ -66,6 +66,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     final detailsCtrl = TextEditingController();
     final syllabusCtrl = TextEditingController();
     var selectedType = defaultType;
+    final messenger = ScaffoldMessenger.of(context);
 
     await showDialog<void>(
       context: context,
@@ -140,15 +141,13 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                       : syllabusCtrl.text.trim(),
                 );
                 if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Submitted for moderator review. Thank you!',
-                      ),
+                messenger.showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Submitted for moderator review. Thank you!',
                     ),
-                  );
-                }
+                  ),
+                );
               },
               child: const Text('Submit'),
             ),
@@ -397,7 +396,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                                 onSelected: (_) => vm.setTypeFilter(null),
                               ),
                               const SizedBox(width: 8),
-                              ...MaterialType.values.map(
+                              ...StudyMaterialType.values.map(
                                 (type) => Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: FilterChip(

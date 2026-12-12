@@ -1,4 +1,4 @@
-enum MaterialType {
+enum StudyMaterialType {
   notes('notes', 'Notes'),
   ppt('ppt', 'Slides / PPT'),
   pyq('pyq', 'PYQ'),
@@ -6,14 +6,14 @@ enum MaterialType {
   syllabus('syllabus', 'Syllabus'),
   cheatsheet('cheatsheet', 'Cheatsheet');
 
-  const MaterialType(this.value, this.label);
+  const StudyMaterialType(this.value, this.label);
   final String value;
   final String label;
 
-  static MaterialType fromValue(String? raw) {
-    return MaterialType.values.firstWhere(
+  static StudyMaterialType fromValue(String? raw) {
+    return StudyMaterialType.values.firstWhere(
       (t) => t.value == raw,
-      orElse: () => MaterialType.notes,
+      orElse: () => StudyMaterialType.notes,
     );
   }
 }
@@ -64,7 +64,7 @@ class MaterialItem {
   final String? courseCode;
   final String title;
   final String? description;
-  final MaterialType type;
+  final StudyMaterialType type;
   final String r2Key;
   final String? thumbR2Key;
   final String sha256;
@@ -107,7 +107,7 @@ class MaterialItem {
       courseCode: map['courseCode'] as String?,
       title: (map['title'] as String?) ?? 'Untitled Document',
       description: map['description'] as String?,
-      type: MaterialType.fromValue(map['type'] as String?),
+      type: StudyMaterialType.fromValue(map['type'] as String?),
       r2Key: (map['r2Key'] as String?) ?? '',
       thumbR2Key: map['thumbR2Key'] as String?,
       sha256: (map['sha256'] as String?) ?? '',

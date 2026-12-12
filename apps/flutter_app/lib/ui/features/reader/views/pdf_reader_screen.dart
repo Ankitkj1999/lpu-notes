@@ -7,9 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:screen_protector/screen_protector.dart';
 
-import '../../../../domain/models/material_item.dart';
-import '../../../core/widgets/app_dependencies.dart';
-import '../view_models/reader_view_model.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/features/reader/view_models/reader_view_model.dart';
 
 class PdfReaderScreen extends StatefulWidget {
   const PdfReaderScreen({
@@ -91,6 +91,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   Future<void> _openReportDialog() async {
     var reason = 'outdated';
     final detailsCtrl = TextEditingController();
+    final messenger = ScaffoldMessenger.of(context);
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -135,11 +136,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                   details: detailsCtrl.text.trim(),
                 );
                 if (ctx.mounted) Navigator.of(ctx).pop();
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Report submitted to moderators.')),
-                  );
-                }
+                messenger.showSnackBar(
+                  const SnackBar(content: Text('Report submitted to moderators.')),
+                );
               },
               child: const Text('Submit Report'),
             ),
@@ -278,9 +277,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
       sourceName: 'lpu_${widget.materialId}.pdf',
       controller: _pdfController,
       params: const PdfViewerParams(
-        enableTextSelection: false,
+        textSelectionParams: PdfTextSelectionParams(enabled: false),
         layoutStrategy: SequentialPagesLayout(
-          margin: EdgeInsets.all(10),
+          margin: 10,
           spacing: 10,
         ),
       ),

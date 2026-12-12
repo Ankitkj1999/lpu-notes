@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../../domain/models/academic_node.dart';
-import '../../domain/models/suggestion_item.dart';
-import '../services/catalog_service.dart';
-import '../services/worker_api_service.dart';
+import 'package:lpu_notes/domain/models/academic_node.dart';
+import 'package:lpu_notes/domain/models/suggestion_item.dart';
+import 'package:lpu_notes/data/services/catalog_service.dart';
+import 'package:lpu_notes/data/services/worker_api_service.dart';
 
 class CatalogRepository extends ChangeNotifier {
   CatalogRepository({

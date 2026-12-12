@@ -5,9 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../config/app_config.dart';
-import '../../domain/models/academic_node.dart';
-import '../../domain/models/suggestion_item.dart';
+import 'package:lpu_notes/config/app_config.dart';
+import 'package:lpu_notes/domain/models/academic_node.dart';
+import 'package:lpu_notes/domain/models/suggestion_item.dart';
 
 class CatalogService {
   CatalogService({http.Client? httpClient})

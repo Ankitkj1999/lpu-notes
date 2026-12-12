@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   cloud_firestore: ^7.0.0
   crypto: ^3.0.8
   cryptography: ^2.9.0

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../domain/models/material_item.dart';
+import 'package:lpu_notes/ui/domain/models/material_item.dart';
 
 class MaterialCard extends StatelessWidget {
   const MaterialCard({
@@ -143,14 +143,14 @@ class MaterialCard extends StatelessWidget {
     );
   }
 
-  IconData _iconForType(MaterialType type) {
+  IconData _iconForType(StudyMaterialType type) {
     return switch (type) {
-      MaterialType.notes => Icons.description_outlined,
-      MaterialType.ppt => Icons.slideshow_outlined,
-      MaterialType.pyq => Icons.quiz_outlined,
-      MaterialType.lab => Icons.science_outlined,
-      MaterialType.syllabus => Icons.menu_book_outlined,
-      MaterialType.cheatsheet => Icons.bolt_outlined,
+      StudyMaterialType.notes => Icons.description_outlined,
+      StudyMaterialType.ppt => Icons.slideshow_outlined,
+      StudyMaterialType.pyq => Icons.quiz_outlined,
+      StudyMaterialType.lab => Icons.science_outlined,
+      StudyMaterialType.syllabus => Icons.menu_book_outlined,
+      StudyMaterialType.cheatsheet => Icons.bolt_outlined,
     };
   }
 }

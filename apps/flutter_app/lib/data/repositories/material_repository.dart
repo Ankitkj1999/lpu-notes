@@ -3,10 +3,10 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../../config/app_config.dart';
-import '../../domain/models/material_item.dart';
-import '../services/encrypted_cache_service.dart';
-import '../services/worker_api_service.dart';
+import 'package:lpu_notes/config/app_config.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/data/services/encrypted_cache_service.dart';
+import 'package:lpu_notes/data/services/worker_api_service.dart';
 
 class MaterialRepository {
   MaterialRepository({
@@ -125,7 +125,7 @@ class MaterialRepository {
     required String? courseCode,
     required String title,
     required String? description,
-    required MaterialType type,
+    required StudyMaterialType type,
     required Uint8List pdfBytes,
     required int pageCount,
     required String uploaderUid,
@@ -302,7 +302,7 @@ class MaterialRepository {
       courseCode: 'CSE306',
       title: 'Unit 1–3 Complete Computer Networks Handwritten Notes',
       description: 'Covers OSI/TCP-IP, subnetting numericals, and routing.',
-      type: MaterialType.notes,
+      type: StudyMaterialType.notes,
       r2Key: 'demo/cse306_notes.pdf',
       sha256: 'demo_sha_cse306_notes',
       sizeBytes: 1840000,
@@ -318,7 +318,7 @@ class MaterialRepository {
       nodeId: 'folder_cse306_pyq',
       courseCode: 'CSE306',
       title: 'Mid-Term & End-Term Solved PYQs (2023–2025)',
-      type: MaterialType.pyq,
+      type: StudyMaterialType.pyq,
       r2Key: 'demo/cse306_pyq.pdf',
       sha256: 'demo_sha_cse306_pyq',
       sizeBytes: 920000,
@@ -334,7 +334,7 @@ class MaterialRepository {
       nodeId: 'course_int108',
       courseCode: 'INT108',
       title: 'Python Programming Quick Revision Cheatsheet',
-      type: MaterialType.cheatsheet,
+      type: StudyMaterialType.cheatsheet,
       r2Key: 'demo/int108.pdf',
       sha256: 'demo_sha_int108',
       sizeBytes: 640000,

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../domain/models/material_item.dart';
-import '../../../../domain/models/suggestion_item.dart';
-import '../../../core/widgets/app_dependencies.dart';
-import '../../../core/widgets/empty_state.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/domain/models/suggestion_item.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 
 class ModerationScreen extends StatefulWidget {
   const ModerationScreen({super.key});

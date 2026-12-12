@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../config/app_config.dart';
-import '../../../../domain/models/academic_node.dart';
-import '../../../core/widgets/app_dependencies.dart';
-import '../../../core/widgets/empty_state.dart';
+import 'package:lpu_notes/config/app_config.dart';
+import 'package:lpu_notes/domain/models/academic_node.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
