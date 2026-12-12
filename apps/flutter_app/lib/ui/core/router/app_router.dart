@@ -67,23 +67,23 @@ GoRouter buildAppRouter(AppDependencies deps) {
       ),
       GoRoute(
         path: '/about',
-        builder: (context, state) => _LpuShellFrame(
+        builder: (context, state) => const _LpuShellFrame(
           currentPath: '/about',
-          body: const AboutScreen(),
+          body: AboutScreen(),
         ),
       ),
       GoRoute(
         path: '/privacy',
-        builder: (context, state) => _LpuShellFrame(
+        builder: (context, state) => const _LpuShellFrame(
           currentPath: '/privacy',
-          body: const PrivacyPolicyScreen(),
+          body: PrivacyPolicyScreen(),
         ),
       ),
       GoRoute(
         path: '/terms',
-        builder: (context, state) => _LpuShellFrame(
+        builder: (context, state) => const _LpuShellFrame(
           currentPath: '/terms',
-          body: const TermsOfUseScreen(),
+          body: TermsOfUseScreen(),
         ),
       ),
       GoRoute(
