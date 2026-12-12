@@ -71,7 +71,7 @@ class EncryptedCacheService {
     CacheStorageAdapter? storage,
     int? maxBytes,
   })  : _storage = storage ?? PlatformCacheStorage(),
-        _maxBytes = maxBytes ?? AppConfig.defaultCacheQuotaMb * 1024 * 1024;
+        maxBytes = maxBytes ?? AppConfig.defaultCacheQuotaMb * 1024 * 1024;
 
   static const _indexPrefKey = 'lpu_cache_index_v1';
   static const _keyPrefKey = 'lpu_cache_aes_key_v1';
@@ -80,10 +80,7 @@ class EncryptedCacheService {
 
   final CacheStorageAdapter _storage;
   final AesGcm _aesGcm = AesGcm.with256bits();
-  int _maxBytes;
-
-  int get maxBytes => _maxBytes;
-  set maxBytes(int bytes) => _maxBytes = bytes;
+  int maxBytes;
 
   Future<SecretKey> _getOrCreateKey(SharedPreferences prefs) async {
     final existing = prefs.getString(_keyPrefKey);
@@ -282,7 +279,7 @@ class EncryptedCacheService {
         total += e.sizeBytes;
       }
     }
-    if (total + incomingBytes <= _maxBytes) return;
+    if (total + incomingBytes <= maxBytes) return;
 
     final evictable = index.values
         .where((e) => !e.pinned && e.materialId != excludingId)
@@ -290,7 +287,7 @@ class EncryptedCacheService {
       ..sort((a, b) => a.lastAccessedMs.compareTo(b.lastAccessedMs));
 
     for (final victim in evictable) {
-      if (total + incomingBytes <= _maxBytes) break;
+      if (total + incomingBytes <= maxBytes) break;
       await _storage.deleteBytes(victim.materialId);
       index.remove(victim.materialId);
       total -= victim.sizeBytes;

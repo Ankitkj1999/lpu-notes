@@ -279,7 +279,7 @@ class MaterialRepository {
           children: [
             pw.Text(
               'LPU Notes — Local Preview Sample',
-              style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+              style: const pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 12),
             pw.Text('Title: ${item.title}'),
@@ -295,7 +295,7 @@ class MaterialRepository {
     return doc.save();
   }
 
-  static final List<MaterialItem> _previewSeedMaterials = [
+  static const List<MaterialItem> _previewSeedMaterials = [
     MaterialItem(
       id: 'demo_cse306_notes',
       nodeId: 'course_cse306',
