@@ -129,17 +129,3 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: ${{ vars.FIREBASE_PROJECT_ID }}
-      - name: Setup Node for Firestore deploy
-        if: steps.fb_check.outputs.ready == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Deploy Firestore Rules & Indexes
-        if: steps.fb_check.outputs.ready == 'true'
-        env:
-          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-sa.json
-        run: |
-          printf '%s' "$SA_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
-          npx -y firebase-tools@latest deploy --only firestore --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive
-          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

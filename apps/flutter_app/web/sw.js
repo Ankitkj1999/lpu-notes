@@ -1,11 +1,18 @@
-const SHELL_CACHE = 'lpu-notes-shell-v1';
-const STATIC_EXTENSIONS = /\.(js|mjs|wasm|css|png|svg|ico|woff2|ttf|otf|json)$/i;
+const SHELL_CACHE = 'lpu-notes-shell-v2';
+const NETWORK_FIRST_PATHS = new Set([
+  '/',
+  '/index.html',
+  '/main.dart.js',
+  '/flutter.js',
+  '/flutter_bootstrap.js',
+]);
+const IMMUTABLE_ASSETS = /\.(wasm|png|svg|ico|woff2|ttf|otf)$/i;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(SHELL_CACHE).then((cache) =>
-      cache.addAll(['/', '/manifest.json', '/lpu_cache_bridge.js']).catch(() => {})
+      cache.addAll(['/manifest.json', '/lpu_cache_bridge.js']).catch(() => {})
     )
   );
 });
@@ -25,7 +32,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Never cache authenticated PDF streams or Firebase/API mutating calls in SW HTTP cache
   if (
     url.origin !== self.location.origin ||
     url.pathname.includes('/v1/materials/') ||
@@ -34,8 +40,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigation & flutter_bootstrap.js so new releases apply quickly
-  if (req.mode === 'navigate' || url.pathname === '/flutter_bootstrap.js') {
+  // Always network-first for HTML navigation & unhashed Dart/Flutter JS entrypoints
+  if (
+    req.mode === 'navigate' ||
+    NETWORK_FIRST_PATHS.has(url.pathname) ||
+    url.pathname.endsWith('.js')
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -50,8 +60,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for static assets, CanvasKit/Skwasm WASM binaries, fonts, and bundled assets
-  if (STATIC_EXTENSIONS.test(url.pathname)) {
+  // Cache-first for heavy WASM binaries, fonts, and static image icons
+  if (IMMUTABLE_ASSETS.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;

@@ -57,7 +57,7 @@
         ]
       },
       {
-        "source": "**/*.@(wasm|js|mjs|json|png|svg|ico|woff2|ttf|otf)",
+        "source": "**/*.@(wasm|png|svg|ico|woff2|ttf|otf)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -66,11 +66,11 @@
         ]
       },
       {
-        "source": "/flutter_bootstrap.js",
+        "source": "**/*.@(js|mjs|json)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache"
+            "value": "no-cache, must-revalidate"
           }
         ]
       },

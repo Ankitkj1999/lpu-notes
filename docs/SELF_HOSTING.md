@@ -66,7 +66,7 @@ Configure these in **Settings → Secrets and variables → Actions**:
   - `FIREBASE_APP_ID`
   - `FIREBASE_ANDROID_APP_ID`
   - `FIREBASE_MESSAGING_SENDER_ID`
-  - `FIREBASE_SERVICE_ACCOUNT`
+  - `FIREBASE_SERVICE_ACCOUNT` *(needs Firebase Hosting Admin; add Service Usage Consumer + Firebase Rules Admin + Cloud Datastore Index Admin if using `deploy-firestore.yml`)*
   - `CLOUDFLARE_API_TOKEN` *(needs Workers Scripts: Edit + Workers R2 Storage: Edit)*
 
 Pushing to `main` automatically runs tests, builds the Flutter Web PWA, deploys the Cloudflare Worker, deploys Firebase Hosting, and syncs Firestore rules & indexes. Tagging `v*` builds Android APK, Linux, and Windows packages.

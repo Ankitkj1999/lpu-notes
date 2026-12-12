@@ -1,0 +1,40 @@
+name: Deploy Firestore Rules & Indexes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/firebase/firestore.rules'
+      - 'backend/firebase/firestore.indexes.json'
+  workflow_dispatch:
+
+jobs:
+  deploy-firestore:
+    name: Deploy Firestore Rules & Indexes
+    if: vars.FIREBASE_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Firebase service account secret
+        id: fb_check
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$SA_JSON" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.fb_check.outputs.ready == 'true'
+        with:
+          node-version: '22'
+      - name: Deploy Firestore Rules & Indexes
+        if: steps.fb_check.outputs.ready == 'true'
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-sa.json
+        run: |
+          printf '%s' "$SA_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx -y firebase-tools@latest deploy --only firestore --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive
+          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
