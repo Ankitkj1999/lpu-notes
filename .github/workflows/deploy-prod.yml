@@ -63,19 +63,31 @@ jobs:
   deploy-worker:
     name: Deploy Cloudflare Worker
     needs: verify
-    if: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check Cloudflare API token
+        id: cf_check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CF_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.cf_check.outputs.ready == 'true'
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/cloudflare-worker/package-lock.json
       - working-directory: backend/cloudflare-worker
+        if: steps.cf_check.outputs.ready == 'true'
         run: npm ci
       - name: Deploy Worker with Wrangler
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        if: steps.cf_check.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -89,18 +101,28 @@ jobs:
   deploy-firebase:
     name: Deploy Web PWA to Firebase Hosting + Firestore
     needs: build-web
-    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
+    if: vars.FIREBASE_PROJECT_ID != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check Firebase service account secret
+        id: fb_check
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$SA_JSON" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Download built Web PWA
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        if: steps.fb_check.outputs.ready == 'true'
         uses: actions/download-artifact@v4
         with:
           name: lpu-notes-web-build
           path: apps/flutter_app/build/web
       - name: Deploy Hosting
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        if: steps.fb_check.outputs.ready == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -108,13 +130,13 @@ jobs:
           channelId: live
           projectId: ${{ vars.FIREBASE_PROJECT_ID }}
           entryPoint: backend/firebase
-      - name: Deploy Firestore Rules & Indexes
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+      - name: Setup Node for Firestore deploy
+        if: steps.fb_check.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run Firebase Firestore deploy
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+      - name: Deploy Firestore Rules & Indexes
+        if: steps.fb_check.outputs.ready == 'true'
         env:
           SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-sa.json
