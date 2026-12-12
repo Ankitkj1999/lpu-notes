@@ -42,8 +42,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
   @override
   void didUpdateWidget(covariant ExplorerScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialNodeId != oldWidget.initialNodeId &&
-        widget.initialNodeId != _vm?.currentNodeId) {
+    if (widget.initialNodeId != _vm?.currentNodeId) {
       _vm?.openNode(widget.initialNodeId);
     }
   }

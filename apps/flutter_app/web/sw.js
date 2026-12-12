@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'lpu-notes-shell-v2';
+const SHELL_CACHE = 'lpu-notes-shell-v3';
 const NETWORK_FIRST_PATHS = new Set([
   '/',
   '/index.html',
@@ -47,7 +47,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.js')
   ) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();

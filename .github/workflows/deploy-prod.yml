@@ -46,13 +46,25 @@ jobs:
         working-directory: apps/flutter_app
         run: |
           flutter pub get
-          flutter build web --release \
+          flutter build web --release --pwa-strategy=none \
             --dart-define=FIREBASE_API_KEY="${{ secrets.FIREBASE_API_KEY }}" \
             --dart-define=FIREBASE_APP_ID="${{ secrets.FIREBASE_APP_ID }}" \
             --dart-define=FIREBASE_MESSAGING_SENDER_ID="${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}" \
             --dart-define=FIREBASE_PROJECT_ID="${{ vars.FIREBASE_PROJECT_ID }}" \
             --dart-define=FIREBASE_AUTH_DOMAIN="${{ vars.FIREBASE_AUTH_DOMAIN }}" \
             --dart-define=WORKER_BASE_URL="${{ vars.WORKER_BASE_URL }}"
+          export SHORT_SHA="${GITHUB_SHA::8}"
+          node <<'EOF'
+          const fs = require('fs');
+          const v = process.env.SHORT_SHA;
+          for (const file of ['build/web/flutter_bootstrap.js', 'build/web/index.html']) {
+            let s = fs.readFileSync(file, 'utf8');
+            s = s.replaceAll('"main.dart.js"', `"main.dart.js?v=${v}"`);
+            s = s.replaceAll('"flutter_bootstrap.js"', `"flutter_bootstrap.js?v=${v}"`);
+            s = s.replaceAll('"lpu_cache_bridge.js"', `"lpu_cache_bridge.js?v=${v}"`);
+            fs.writeFileSync(file, s);
+          }
+          EOF
       - name: Upload Web PWA artifact
         uses: actions/upload-artifact@v4
         with:
