@@ -1,0 +1,47 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
+
+import 'app.dart';
+import 'config/app_config.dart';
+import 'data/repositories/auth_repository.dart';
+import 'data/repositories/catalog_repository.dart';
+import 'data/repositories/material_repository.dart';
+import 'ui/core/theme/app_theme.dart';
+import 'ui/core/widgets/app_dependencies.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  usePathUrlStrategy();
+
+  if (AppConfig.isFirebaseConfigured) {
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+        apiKey: AppConfig.firebaseApiKey,
+        appId: AppConfig.firebaseAppId,
+        messagingSenderId: AppConfig.firebaseMessagingSenderId,
+        projectId: AppConfig.firebaseProjectId,
+        authDomain: AppConfig.firebaseAuthDomain.isEmpty
+            ? null
+            : AppConfig.firebaseAuthDomain,
+      ),
+    );
+  }
+
+  final authRepository = AuthRepository();
+  final catalogRepository = CatalogRepository();
+  final materialRepository = MaterialRepository();
+  final themeController = ThemeController();
+
+  await authRepository.start();
+  await catalogRepository.loadCatalog();
+
+  final deps = AppDependencies(
+    authRepository: authRepository,
+    catalogRepository: catalogRepository,
+    materialRepository: materialRepository,
+    themeController: themeController,
+  );
+
+  runApp(LpuNotesApp(deps: deps));
+}

@@ -1,0 +1,25 @@
+{
+  "name": "LPU Notes — Study Materials & Syllabi",
+  "short_name": "LPU Notes",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F7F4",
+  "theme_color": "#E86A2B",
+  "description": "Flexible study notes, syllabi, PYQs, and lab manuals across Lovely Professional University programs.",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,837 @@
+rules_version = '2';
+
+// =============================================================================
+// Assumed Data Model (LPU Notes Platform)
+// =============================================================================
+//
+// This security rules file assumes the following Cloud Firestore collections,
+// document IDs, field types, constraints, and immutability invariants.
+//
+// NOTE: catalogMeta/{docId} uses a flexible moderator/admin-managed schema
+// bounded by key-count and common metadata field checks until exact manifest
+// fields are finalized.
+//
+// -----------------------------------------------------------------------------
+// Collection: users/{uid}
+// Document ID: Firebase Auth UID
+// Fields:
+//   - uid: string (required, 1..128, == uid, immutable)
+//   - email: string (required, 3..254, valid email, immutable)
+//   - displayName: string (required, 1..100)
+//   - photoUrl: string or null (optional, 1..500, http/https URL)
+//   - isLpuVerified: bool (required; on create strictly matches verified token
+//       @lpu.in / @lpu.co.in email, false otherwise; immutable to clients)
+//   - role: string (required, 'student'|'moderator'|'admin'; on create must be
+//       'student'; only admin can change for other users)
+//   - moderatedNodeIds: list<string> (optional, <= 50 items of 1..128 chars;
+//       absent or empty on create; only admin can modify)
+//   - programNodeId: string or null (optional, 1..128)
+//   - schemeNodeId: string or null (optional, 1..128)
+//   - semester: int or null (optional, 1..12)
+//   - graduationYear: int or null (optional, 2005..2040)
+//   - isAlumni: bool (required; false on create)
+//   - createdAt: timestamp (required, == request.time on create, immutable)
+//   - updatedAt: timestamp (required, == request.time on create & update)
+//
+// -----------------------------------------------------------------------------
+// Subcollection: users/{uid}/bookmarks/{materialId}
+// Document ID: materialId
+// Fields:
+//   - materialId: string (required, 1..128, == materialId)
+//   - createdAt: timestamp (required, == request.time on create)
+//
+// -----------------------------------------------------------------------------
+// Collection: nodes/{nodeId}
+// Document ID: nodeId
+// Fields:
+//   - id: string (required, 1..128, == nodeId, immutable)
+//   - parentId: string or null (required key, 1..128 if non-null)
+//   - kind: string (required, 'school'|'program'|'scheme'|'semester'|'course'|'folder')
+//   - title: string (required, 1..200)
+//   - code: string or null (optional, <= 32)
+//   - slug: string (required, 1..120)
+//   - order: int (required, 0..1000000)
+//   - pathIds: list<string> (required, <= 12 items of 1..128 chars)
+//   - linkTargetId: string or null (optional, 1..128, != nodeId)
+//   - blocks: map or null (optional, keys in ['syllabus', 'notice', 'info'])
+//   - isVisible: bool (required)
+//   - materialCount: int (required, 0..10000000)
+//   - createdBy: string (required, 1..128, == auth.uid on create, immutable)
+//   - updatedBy: string (required, 1..128, == auth.uid on create & update)
+//   - createdAt: timestamp (required, == request.time on create, immutable)
+//   - updatedAt: timestamp (required, == request.time on create & update)
+//
+// -----------------------------------------------------------------------------
+// Collection: materials/{materialId}
+// Document ID: materialId
+// Fields:
+//   - id: string (required, 1..128, == materialId, immutable)
+//   - nodeId: string (required, 1..128)
+//   - courseCode: string or null (optional, <= 32)
+//   - title: string (required, 1..200)
+//   - description: string or null (optional, <= 2000)
+//   - type: string (required, 'notes'|'ppt'|'pyq'|'lab'|'syllabus'|'cheatsheet')
+//   - r2Key: string (required, 1..500, no '..', '^pending/<uid>/.*' on create)
+//   - thumbR2Key: string or null (optional, 1..500 if non-null, no '..')
+//   - sha256: string (required, 64 hex chars, immutable)
+//   - sizeBytes: int (required, 1..26214400, immutable)
+//   - pageCount: int (required, 1..5000, immutable)
+//   - status: string (required, 'pending'|'published'|'rejected'|'archived';
+//       'pending' on create)
+//   - rejectionReason: string or null (optional, <= 500; null/absent on create)
+//   - uploaderUid: string (required, 1..128, == auth.uid on create, immutable)
+//   - uploaderName: string (required, 1..100, immutable)
+//   - uploaderIsLpuVerified: bool (required, authoritative on create, immutable)
+//   - reviewedBy: string or null (optional, 1..128 if non-null; null/absent on
+//       create; == auth.uid on mod/admin update)
+//   - upvotes: int (required, >= 0; 0 on create; +/-1 only via atomic vote batch)
+//   - version: int (required, 1..10000; 1 on create)
+//   - createdAt: timestamp (required, == request.time on create, immutable)
+//   - updatedAt: timestamp (required, == request.time on create & non-vote update)
+//
+// -----------------------------------------------------------------------------
+// Subcollection: materials/{materialId}/votes/{uid}
+// Document ID: Firebase Auth UID of voter
+// Fields:
+//   - uid: string (optional, == uid)
+//   - createdAt: timestamp (required, == request.time on create)
+//
+// -----------------------------------------------------------------------------
+// Collection: suggestions/{suggestionId}
+// Document ID: suggestionId
+// Fields:
+//   - id: string (required, 1..128, == suggestionId, immutable)
+//   - parentNodeId: string or null (optional, 1..128 if non-null)
+//   - targetNodeId: string or null (optional, 1..128 if non-null)
+//   - suggestionType: string (required, 'new_folder'|'new_course'|'syllabus_update'|'correction')
+//   - title: string (required, 1..200)
+//   - details: string (required, <= 2000)
+//   - syllabusText: string or null (optional, <= 20000)
+//   - status: string (required, 'pending'|'approved'|'rejected'; 'pending' on create)
+//   - submitterUid: string (required, 1..128, == auth.uid on create, immutable)
+//   - submitterName: string (required, 1..100, immutable)
+//   - reviewedBy: string or null (optional, 1..128 if non-null; null/absent on
+//       create; == auth.uid on mod/admin update)
+//   - createdAt: timestamp (required, == request.time on create, immutable)
+//   - updatedAt: timestamp (required, == request.time on create & update)
+//
+// -----------------------------------------------------------------------------
+// Collection: reports/{reportId}
+// Document ID: reportId
+// Fields:
+//   - id: string (required, 1..128, == reportId, immutable)
+//   - materialId: string (required, 1..128, immutable)
+//   - reason: string (required, 'outdated'|'wrong_subject'|'poor_quality'|'copyright'|'spam', immutable)
+//   - details: string or null (optional, <= 1000, immutable)
+//   - reporterUid: string (required, 1..128, == auth.uid on create, immutable)
+//   - status: string (required, 'open'|'resolved'|'dismissed'; 'open' on create)
+//   - resolvedBy: string or null (optional, 1..128 if non-null; null/absent on
+//       create; == auth.uid on mod/admin update)
+//   - createdAt: timestamp (required, == request.time on create, immutable)
+//   - updatedAt: timestamp (required, == request.time on create & update)
+//
+// -----------------------------------------------------------------------------
+// Collection: catalogMeta/{docId}
+// Document ID: catalog metadata key (e.g., 'current', 'tree')
+// Access: public read, moderator/admin write (with size/type safety bounds)
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions: Authentication & Role-Based Access Control (RBAC)
+    // =========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasUserDoc() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return hasUserDoc() &&
+        'role' in getUserData() &&
+        getUserData().role == 'admin';
+    }
+
+    function isModOrAdmin() {
+      return hasUserDoc() &&
+        'role' in getUserData() &&
+        getUserData().role in ['moderator', 'admin'];
+    }
+
+    // Verified institutional LPU email check derived strictly from Auth token.
+    function isTokenLpuVerified() {
+      return isAuthenticated() &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower().matches('^[^@\\s]+@(lpu\\.in|lpu\\.co\\.in)$');
+    }
+
+    // Authoritative LPU verification check for material uploads.
+    function isCallerLpuVerified() {
+      return isTokenLpuVerified() ||
+        (hasUserDoc() &&
+         'isLpuVerified' in getUserData() &&
+         getUserData().isLpuVerified == true);
+    }
+
+    // =========================================================================
+    // Helper Functions: Schema, Type, Format & Immutability Validation
+    // =========================================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen;
+    }
+
+    function isOptionalNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isNonEmptyString(data[field], minLen, maxLen);
+    }
+
+    function isOptionalNullableInt(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is int &&
+         data[field] >= minVal &&
+         data[field] <= maxVal);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 500 &&
+        url.matches('^https?://.+');
+    }
+
+    function isValidSha256(hash) {
+      return hash is string &&
+        hash.size() == 64 &&
+        hash.matches('^[a-fA-F0-9]{64}$');
+    }
+
+    function isSafeR2Key(key) {
+      return isNonEmptyString(key, 1, 500) &&
+        !key.matches('.*\\.\\..*');
+    }
+
+    // Deep array inspection helpers (Firestore Rules CEL has no loop/lambda).
+    function isValidIdAt(list, idx) {
+      return list.size() <= idx ||
+        isNonEmptyString(list[idx], 1, 128);
+    }
+
+    function isValidIdSlice10(list, offset) {
+      return isValidIdAt(list, offset) &&
+        isValidIdAt(list, offset + 1) &&
+        isValidIdAt(list, offset + 2) &&
+        isValidIdAt(list, offset + 3) &&
+        isValidIdAt(list, offset + 4) &&
+        isValidIdAt(list, offset + 5) &&
+        isValidIdAt(list, offset + 6) &&
+        isValidIdAt(list, offset + 7) &&
+        isValidIdAt(list, offset + 8) &&
+        isValidIdAt(list, offset + 9);
+    }
+
+    function isValidIdListUpTo12(list) {
+      return list is list &&
+        list.size() <= 12 &&
+        isValidIdSlice10(list, 0) &&
+        isValidIdAt(list, 10) &&
+        isValidIdAt(list, 11);
+    }
+
+    function isValidIdListUpTo50(list) {
+      return list is list &&
+        list.size() <= 50 &&
+        isValidIdSlice10(list, 0) &&
+        isValidIdSlice10(list, 10) &&
+        isValidIdSlice10(list, 20) &&
+        isValidIdSlice10(list, 30) &&
+        isValidIdSlice10(list, 40);
+    }
+
+    // =========================================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // =========================================================================
+
+    function isValidUser(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid', 'email', 'displayName', 'photoUrl', 'isLpuVerified',
+          'role', 'moderatedNodeIds', 'programNodeId', 'schemeNodeId',
+          'semester', 'graduationYear', 'isAlumni', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'uid', 'email', 'displayName', 'isLpuVerified',
+          'role', 'isAlumni', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.uid, 1, 128) &&
+        data.uid == uid &&
+        isValidEmail(data.email) &&
+        isNonEmptyString(data.displayName, 1, 100) &&
+        (!('photoUrl' in data) || data.photoUrl == null || isValidUrl(data.photoUrl)) &&
+        data.isLpuVerified is bool &&
+        data.role in ['student', 'moderator', 'admin'] &&
+        (!('moderatedNodeIds' in data) || isValidIdListUpTo50(data.moderatedNodeIds)) &&
+        isOptionalNullableString(data, 'programNodeId', 1, 128) &&
+        isOptionalNullableString(data, 'schemeNodeId', 1, 128) &&
+        isOptionalNullableInt(data, 'semester', 1, 12) &&
+        isOptionalNullableInt(data, 'graduationYear', 2005, 2040) &&
+        data.isAlumni is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data, materialId) {
+      return hasOnlyAllowedFields(['materialId', 'createdAt']) &&
+        hasRequiredFields(['materialId', 'createdAt']) &&
+        isNonEmptyString(data.materialId, 1, 128) &&
+        data.materialId == materialId &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTopicAt(list, idx) {
+      return list.size() <= idx ||
+        isNonEmptyString(list[idx], 0, 300);
+    }
+
+    function isValidSyllabusUnit(u) {
+      return u is map &&
+        u.keys().hasOnly(['unit', 'title', 'topics']) &&
+        hasRequiredFieldsInMap(u, ['unit', 'title']) &&
+        u.unit is int &&
+        u.unit >= 0 &&
+        u.unit <= 100 &&
+        isNonEmptyString(u.title, 0, 200) &&
+        (!('topics' in u) || u.topics == null ||
+         (u.topics is list &&
+          u.topics.size() <= 50 &&
+          isValidTopicAt(u.topics, 0) &&
+          isValidTopicAt(u.topics, 1) &&
+          isValidTopicAt(u.topics, 2)));
+    }
+
+    function hasRequiredFieldsInMap(m, fields) {
+      return m.keys().hasAll(fields);
+    }
+
+    function isValidSyllabusUnitAt(units, idx) {
+      return units.size() <= idx || isValidSyllabusUnit(units[idx]);
+    }
+
+    function isValidSyllabusUnitsSlice10(units, offset) {
+      return isValidSyllabusUnitAt(units, offset) &&
+        isValidSyllabusUnitAt(units, offset + 1) &&
+        isValidSyllabusUnitAt(units, offset + 2) &&
+        isValidSyllabusUnitAt(units, offset + 3) &&
+        isValidSyllabusUnitAt(units, offset + 4) &&
+        isValidSyllabusUnitAt(units, offset + 5) &&
+        isValidSyllabusUnitAt(units, offset + 6) &&
+        isValidSyllabusUnitAt(units, offset + 7) &&
+        isValidSyllabusUnitAt(units, offset + 8) &&
+        isValidSyllabusUnitAt(units, offset + 9);
+    }
+
+    function isValidSyllabusBlock(val) {
+      return val == null ||
+        (val is string && val.size() <= 20000) ||
+        (val is map &&
+         val.keys().hasOnly(['version', 'syllabusPdfMaterialId', 'units']) &&
+         isOptionalNullableString(val, 'version', 0, 64) &&
+         isOptionalNullableString(val, 'syllabusPdfMaterialId', 1, 128) &&
+         (!('units' in val) || val.units == null ||
+          (val.units is list &&
+           val.units.size() <= 20 &&
+           isValidSyllabusUnitsSlice10(val.units, 0) &&
+           isValidSyllabusUnitsSlice10(val.units, 10))));
+    }
+
+    function isValidNoticeBlock(val) {
+      return val == null ||
+        (val is string && val.size() <= 5000) ||
+        (val is map &&
+         val.keys().hasOnly(['title', 'body']) &&
+         isOptionalNullableString(val, 'title', 0, 200) &&
+         isOptionalNullableString(val, 'body', 0, 5000));
+    }
+
+    function isValidInfoBlock(val) {
+      return val == null ||
+        (val is string && val.size() <= 5000) ||
+        (val is map &&
+         val.keys().hasOnly(['degreeLevel', 'duration', 'credits', 'category', 'summary']) &&
+         isOptionalNullableString(val, 'degreeLevel', 0, 64) &&
+         isOptionalNullableString(val, 'duration', 0, 64) &&
+         isOptionalNullableInt(val, 'credits', 0, 500) &&
+         isOptionalNullableString(val, 'category', 0, 120) &&
+         isOptionalNullableString(val, 'summary', 0, 2000));
+    }
+
+    function isValidNodeBlocks(blocks) {
+      return blocks is map &&
+        blocks.keys().hasOnly(['syllabus', 'notice', 'info']) &&
+        (!('syllabus' in blocks) || isValidSyllabusBlock(blocks.syllabus)) &&
+        (!('notice' in blocks) || isValidNoticeBlock(blocks.notice)) &&
+        (!('info' in blocks) || isValidInfoBlock(blocks.info));
+    }
+
+    function isValidNode(data, nodeId) {
+      return hasOnlyAllowedFields([
+          'id', 'parentId', 'kind', 'title', 'code', 'slug', 'order',
+          'pathIds', 'linkTargetId', 'blocks', 'isVisible', 'materialCount',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'parentId', 'kind', 'title', 'slug', 'order',
+          'pathIds', 'isVisible', 'materialCount',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.id, 1, 128) &&
+        data.id == nodeId &&
+        (data.parentId == null || (isNonEmptyString(data.parentId, 1, 128) && data.parentId != nodeId)) &&
+        data.kind in ['school', 'program', 'scheme', 'semester', 'course', 'folder'] &&
+        isNonEmptyString(data.title, 1, 200) &&
+        isOptionalNullableString(data, 'code', 0, 32) &&
+        isNonEmptyString(data.slug, 1, 120) &&
+        data.order is int &&
+        data.order >= 0 &&
+        data.order <= 1000000 &&
+        isValidIdListUpTo12(data.pathIds) &&
+        (!('linkTargetId' in data) || data.linkTargetId == null ||
+         (isNonEmptyString(data.linkTargetId, 1, 128) && data.linkTargetId != nodeId)) &&
+        (!('blocks' in data) || data.blocks == null || isValidNodeBlocks(data.blocks)) &&
+        data.isVisible is bool &&
+        data.materialCount is int &&
+        data.materialCount >= 0 &&
+        data.materialCount <= 10000000 &&
+        isNonEmptyString(data.createdBy, 1, 128) &&
+        isNonEmptyString(data.updatedBy, 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMaterial(data, materialId) {
+      return hasOnlyAllowedFields([
+          'id', 'nodeId', 'courseCode', 'title', 'description', 'type',
+          'r2Key', 'thumbR2Key', 'sha256', 'sizeBytes', 'pageCount', 'status',
+          'rejectionReason', 'uploaderUid', 'uploaderName',
+          'uploaderIsLpuVerified', 'reviewedBy', 'upvotes', 'version',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'nodeId', 'title', 'type', 'r2Key', 'sha256', 'sizeBytes',
+          'pageCount', 'status', 'uploaderUid', 'uploaderName',
+          'uploaderIsLpuVerified', 'upvotes', 'version',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.id, 1, 128) &&
+        data.id == materialId &&
+        isNonEmptyString(data.nodeId, 1, 128) &&
+        isOptionalNullableString(data, 'courseCode', 0, 32) &&
+        isNonEmptyString(data.title, 1, 200) &&
+        isOptionalNullableString(data, 'description', 0, 2000) &&
+        data.type in ['notes', 'ppt', 'pyq', 'lab', 'syllabus', 'cheatsheet'] &&
+        isSafeR2Key(data.r2Key) &&
+        (!('thumbR2Key' in data) || data.thumbR2Key == null || isSafeR2Key(data.thumbR2Key)) &&
+        isValidSha256(data.sha256) &&
+        data.sizeBytes is int &&
+        data.sizeBytes > 0 &&
+        data.sizeBytes <= 26214400 &&
+        data.pageCount is int &&
+        data.pageCount >= 1 &&
+        data.pageCount <= 5000 &&
+        data.status in ['pending', 'published', 'rejected', 'archived'] &&
+        isOptionalNullableString(data, 'rejectionReason', 0, 500) &&
+        isNonEmptyString(data.uploaderUid, 1, 128) &&
+        isNonEmptyString(data.uploaderName, 1, 100) &&
+        data.uploaderIsLpuVerified is bool &&
+        isOptionalNullableString(data, 'reviewedBy', 1, 128) &&
+        data.upvotes is int &&
+        data.upvotes >= 0 &&
+        data.version is int &&
+        data.version >= 1 &&
+        data.version <= 10000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMaterialUpvoteBatch(materialId) {
+      return isAuthenticated() &&
+        resource.data.status == 'published' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes']) &&
+        (
+          (request.resource.data.upvotes == resource.data.upvotes + 1 &&
+           !exists(/databases/$(database)/documents/materials/$(materialId)/votes/$(request.auth.uid)) &&
+           existsAfter(/databases/$(database)/documents/materials/$(materialId)/votes/$(request.auth.uid))) ||
+          (request.resource.data.upvotes == resource.data.upvotes - 1 &&
+           exists(/databases/$(database)/documents/materials/$(materialId)/votes/$(request.auth.uid)) &&
+           !existsAfter(/databases/$(database)/documents/materials/$(materialId)/votes/$(request.auth.uid)))
+        );
+    }
+
+    function voteMaterialDeltaMatches(materialId, delta) {
+      let matBefore = get(/databases/$(database)/documents/materials/$(materialId)).data;
+      let matAfter = getAfter(/databases/$(database)/documents/materials/$(materialId)).data;
+      return matBefore.status == 'published' &&
+        matAfter.upvotes == matBefore.upvotes + delta;
+    }
+
+    function isValidVote(data, uid) {
+      return hasOnlyAllowedFields(['uid', 'createdAt']) &&
+        hasRequiredFields(['createdAt']) &&
+        (!('uid' in data) || (isNonEmptyString(data.uid, 1, 128) && data.uid == uid)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSuggestion(data, suggestionId) {
+      return hasOnlyAllowedFields([
+          'id', 'parentNodeId', 'targetNodeId', 'suggestionType', 'title',
+          'details', 'syllabusText', 'status', 'submitterUid',
+          'submitterName', 'reviewedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'suggestionType', 'title', 'details', 'status',
+          'submitterUid', 'submitterName', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.id, 1, 128) &&
+        data.id == suggestionId &&
+        isOptionalNullableString(data, 'parentNodeId', 1, 128) &&
+        isOptionalNullableString(data, 'targetNodeId', 1, 128) &&
+        data.suggestionType in ['new_folder', 'new_course', 'syllabus_update', 'correction'] &&
+        isNonEmptyString(data.title, 1, 200) &&
+        data.details is string &&
+        data.details.size() <= 2000 &&
+        isOptionalNullableString(data, 'syllabusText', 0, 20000) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        isNonEmptyString(data.submitterUid, 1, 128) &&
+        isNonEmptyString(data.submitterName, 1, 100) &&
+        isOptionalNullableString(data, 'reviewedBy', 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReport(data, reportId) {
+      return hasOnlyAllowedFields([
+          'id', 'materialId', 'reason', 'details', 'reporterUid',
+          'status', 'resolvedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'materialId', 'reason', 'reporterUid',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.id, 1, 128) &&
+        data.id == reportId &&
+        isNonEmptyString(data.materialId, 1, 128) &&
+        data.reason in ['outdated', 'wrong_subject', 'poor_quality', 'copyright', 'spam'] &&
+        isOptionalNullableString(data, 'details', 0, 1000) &&
+        isNonEmptyString(data.reporterUid, 1, 128) &&
+        data.status in ['open', 'resolved', 'dismissed'] &&
+        isOptionalNullableString(data, 'resolvedBy', 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogMeta(data) {
+      return data.keys().size() >= 1 &&
+        data.keys().size() <= 30 &&
+        (!('version' in data) || (data.version is int && data.version >= 0)) &&
+        (!('snapshotVersion' in data) || (data.snapshotVersion is int && data.snapshotVersion >= 0)) &&
+        (!('schemaVersion' in data) || (data.schemaVersion is int && data.schemaVersion >= 0)) &&
+        (!('nodeCount' in data) || (data.nodeCount is int && data.nodeCount >= 0)) &&
+        isOptionalNullableString(data, 'title', 0, 200) &&
+        isOptionalNullableString(data, 'description', 0, 2000) &&
+        isOptionalNullableString(data, 'announcement', 0, 2000) &&
+        (!('treeR2Key' in data) || data.treeR2Key == null || isSafeR2Key(data.treeR2Key)) &&
+        isOptionalNullableString(data, 'publishedBy', 1, 128) &&
+        isOptionalNullableString(data, 'updatedBy', 1, 128) &&
+        (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp) &&
+        (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp);
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    // -------------------------------------------------------------------------
+    // 1. users/{uid}
+    // -------------------------------------------------------------------------
+    match /users/{uid} {
+      // Strictly protect PII (email, profile metadata) to owner and moderators/admins.
+      allow read: if isAuthenticated() && (request.auth.uid == uid || isModOrAdmin());
+
+      // Self-registration: force role == 'student', isAlumni == false, empty/absent
+      // moderatedNodeIds, server timestamps, and token-verified LPU status.
+      allow create: if isOwner(uid) &&
+        isValidUser(request.resource.data, uid) &&
+        request.resource.data.role == 'student' &&
+        request.resource.data.isAlumni == false &&
+        (!('moderatedNodeIds' in request.resource.data) ||
+         request.resource.data.moderatedNodeIds.size() == 0) &&
+        request.resource.data.isLpuVerified == isTokenLpuVerified() &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      // Update: owner edits safe profile fields; admin manages role/moderatedNodeIds.
+      allow update: if isAuthenticated() &&
+        isValidUser(request.resource.data, uid) &&
+        request.resource.data.updatedAt == request.time &&
+        areImmutableFieldsUnchanged(['uid', 'email', 'isLpuVerified', 'createdAt']) &&
+        (
+          (
+            request.auth.uid == uid &&
+            areImmutableFieldsUnchanged(['role', 'moderatedNodeIds']) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'displayName', 'photoUrl', 'programNodeId', 'schemeNodeId',
+              'semester', 'graduationYear', 'isAlumni', 'updatedAt'
+            ])
+          ) ||
+          (
+            isAdmin() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'role', 'moderatedNodeIds', 'updatedAt'
+            ]) &&
+            // Prevent admin from accidentally demoting themselves.
+            (request.auth.uid != uid || request.resource.data.role == resource.data.role)
+          )
+        );
+
+      // Disallow user self-deletion; allow admin deletion of other users only.
+      allow delete: if isAdmin() && request.auth.uid != uid;
+
+      // -----------------------------------------------------------------------
+      // 1a. users/{uid}/bookmarks/{materialId}
+      // -----------------------------------------------------------------------
+      match /bookmarks/{materialId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          isValidBookmark(request.resource.data, materialId) &&
+          request.resource.data.createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. nodes/{nodeId}
+    // -------------------------------------------------------------------------
+    match /nodes/{nodeId} {
+      // Guests may browse visible catalog nodes; moderators/admins see all nodes.
+      allow read: if resource.data.isVisible == true || isModOrAdmin();
+
+      allow create: if isModOrAdmin() &&
+        isValidNode(request.resource.data, nodeId) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isModOrAdmin() &&
+        isValidNode(request.resource.data, nodeId) &&
+        areImmutableFieldsUnchanged(['id', 'createdBy', 'createdAt']) &&
+        request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. materials/{materialId}
+    // -------------------------------------------------------------------------
+    match /materials/{materialId} {
+      // Guests/students read published materials; uploader & mods/admins read all states.
+      allow read: if resource.data.status == 'published' ||
+        (isAuthenticated() && (resource.data.uploaderUid == request.auth.uid || isModOrAdmin()));
+
+      // Uploader creates pending material scoped to pending/<uid>/... in R2.
+      allow create: if isAuthenticated() &&
+        isValidMaterial(request.resource.data, materialId) &&
+        request.resource.data.uploaderUid == request.auth.uid &&
+        request.resource.data.uploaderIsLpuVerified == isCallerLpuVerified() &&
+        request.resource.data.status == 'pending' &&
+        (!('reviewedBy' in request.resource.data) || request.resource.data.reviewedBy == null) &&
+        (!('rejectionReason' in request.resource.data) || request.resource.data.rejectionReason == null) &&
+        request.resource.data.upvotes == 0 &&
+        request.resource.data.version == 1 &&
+        request.resource.data.r2Key.matches('^pending/' + request.auth.uid + '/.+') &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      // Update modes:
+      //   1. Moderator/Admin moderation & metadata management
+      //   2. Uploader editing metadata while material is still pending
+      //   3. Any authenticated user atomically upvoting/unvoting (+/-1) in a batch
+      allow update: if isValidMaterial(request.resource.data, materialId) &&
+        areImmutableFieldsUnchanged([
+          'id', 'sha256', 'sizeBytes', 'pageCount',
+          'uploaderUid', 'uploaderName', 'uploaderIsLpuVerified', 'createdAt'
+        ]) &&
+        (
+          (
+            isModOrAdmin() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'rejectionReason', 'reviewedBy', 'title', 'description',
+              'type', 'nodeId', 'courseCode', 'r2Key', 'version', 'updatedAt'
+            ]) &&
+            // Prevent reverting reviewed materials back to pending.
+            (request.resource.data.status == resource.data.status ||
+             request.resource.data.status in ['published', 'rejected', 'archived']) &&
+            request.resource.data.reviewedBy == request.auth.uid &&
+            request.resource.data.updatedAt == request.time
+          ) ||
+          (
+            isAuthenticated() &&
+            request.auth.uid == resource.data.uploaderUid &&
+            resource.data.status == 'pending' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'title', 'description', 'type', 'updatedAt'
+            ]) &&
+            request.resource.data.updatedAt == request.time
+          ) ||
+          isValidMaterialUpvoteBatch(materialId)
+        );
+
+      allow delete: if isAdmin() ||
+        (isAuthenticated() &&
+         resource.data.uploaderUid == request.auth.uid &&
+         resource.data.status == 'pending');
+
+      // -----------------------------------------------------------------------
+      // 3a. materials/{materialId}/votes/{uid}
+      // -----------------------------------------------------------------------
+      match /votes/{uid} {
+        allow read: if isAuthenticated();
+
+        // Symmetrically enforce atomic batch pairing with materials.upvotes +/-1
+        // to eliminate standalone vote creation/deletion & counter replay attacks.
+        allow create: if isOwner(uid) &&
+          isValidVote(request.resource.data, uid) &&
+          request.resource.data.createdAt == request.time &&
+          exists(/databases/$(database)/documents/materials/$(materialId)) &&
+          existsAfter(/databases/$(database)/documents/materials/$(materialId)) &&
+          voteMaterialDeltaMatches(materialId, 1);
+
+        allow update: if false;
+
+        allow delete: if isOwner(uid) &&
+          exists(/databases/$(database)/documents/materials/$(materialId)) &&
+          existsAfter(/databases/$(database)/documents/materials/$(materialId)) &&
+          voteMaterialDeltaMatches(materialId, -1);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. suggestions/{suggestionId}
+    // -------------------------------------------------------------------------
+    match /suggestions/{suggestionId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.submitterUid == request.auth.uid || isModOrAdmin());
+
+      allow create: if isAuthenticated() &&
+        isValidSuggestion(request.resource.data, suggestionId) &&
+        request.resource.data.submitterUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        (!('reviewedBy' in request.resource.data) || request.resource.data.reviewedBy == null) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isModOrAdmin() &&
+        isValidSuggestion(request.resource.data, suggestionId) &&
+        areImmutableFieldsUnchanged(['id', 'submitterUid', 'submitterName', 'createdAt']) &&
+        request.resource.data.status in ['approved', 'rejected'] &&
+        request.resource.data.reviewedBy == request.auth.uid &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin() ||
+        (isAuthenticated() &&
+         resource.data.submitterUid == request.auth.uid &&
+         resource.data.status == 'pending');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. reports/{reportId}
+    // -------------------------------------------------------------------------
+    match /reports/{reportId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.reporterUid == request.auth.uid || isModOrAdmin());
+
+      allow create: if isAuthenticated() &&
+        isValidReport(request.resource.data, reportId) &&
+        request.resource.data.reporterUid == request.auth.uid &&
+        request.resource.data.status == 'open' &&
+        (!('resolvedBy' in request.resource.data) || request.resource.data.resolvedBy == null) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isModOrAdmin() &&
+        isValidReport(request.resource.data, reportId) &&
+        areImmutableFieldsUnchanged([
+          'id', 'materialId', 'reason', 'details', 'reporterUid', 'createdAt'
+        ]) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'resolvedBy', 'updatedAt'
+        ]) &&
+        request.resource.data.status in ['resolved', 'dismissed'] &&
+        request.resource.data.resolvedBy == request.auth.uid &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. catalogMeta/{docId}
+    // -------------------------------------------------------------------------
+    match /catalogMeta/{docId} {
+      // Public catalog metadata explicitly requested for guest & client sync.
+      allow read: if true;
+      allow create, update: if isModOrAdmin() && isValidCatalogMeta(request.resource.data);
+      allow delete: if isModOrAdmin();
+    }
+
+    // =========================================================================
+    // Default Deny-All Fallback Rule
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

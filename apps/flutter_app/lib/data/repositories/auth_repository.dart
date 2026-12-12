@@ -1,0 +1,77 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../domain/models/app_user.dart';
+import '../services/auth_service.dart';
+
+class AuthRepository extends ChangeNotifier {
+  AuthRepository({AuthService? authService})
+      : _authService = authService ?? AuthService();
+
+  final AuthService _authService;
+  StreamSubscription<AppUser>? _sub;
+
+  AppUser _user = AppUser.guest;
+  AppUser get user => _user;
+
+  bool _isBusy = false;
+  bool get isBusy => _isBusy;
+
+  String? _errorMessage;
+  String? get errorMessage => _errorMessage;
+
+  Future<void> start() async {
+    await _authService.initialize();
+    _sub = _authService.watchCurrentUser().listen((u) {
+      _user = u;
+      notifyListeners();
+    });
+  }
+
+  Future<bool> signInWithGoogle() async {
+    _isBusy = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final result = await _authService.signInWithGoogle();
+      return result != null;
+    } catch (e) {
+      _errorMessage = 'Sign-in could not be completed: $e';
+      return false;
+    } finally {
+      _isBusy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> getIdToken({bool forceRefresh = false}) {
+    return _authService.getIdToken(forceRefresh: forceRefresh);
+  }
+
+  Future<void> saveMyAcademicPath({
+    String? programNodeId,
+    String? schemeNodeId,
+    int? semester,
+  }) async {
+    if (_user.isGuest) return;
+    await _authService.updateAcademicPreferences(
+      uid: _user.uid,
+      programNodeId: programNodeId,
+      schemeNodeId: schemeNodeId,
+      semester: semester,
+    );
+  }
+
+  Future<void> signOut() async {
+    await _authService.signOut();
+    _user = AppUser.guest;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+}

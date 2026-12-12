@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-12T00:00:00Z",
+  "description": "Starter LPU recursive folder tree + optional blocks catalog. Supports Programs with Schemes->Semesters, direct Semesters, Course symlinks, Subfolders, and optional Syllabus/Notice blocks.",
+  "nodes": [
+    { "id": "school_cse", "parentId": null, "kind": "school", "title": "School of Computer Science & Engineering", "slug": "school-cse", "order": 1, "pathIds": [], "isVisible": true, "materialCount": 4, "blocks": { "info": { "summary": "Core engineering & computing programs under LPU SCSE." } } },
+    { "id": "school_ece", "parentId": null, "kind": "school", "title": "School of Electronics & Electrical Engineering", "slug": "school-ece", "order": 2, "pathIds": [], "isVisible": true, "materialCount": 1 },
+    { "id": "school_me", "parentId": null, "kind": "school", "title": "School of Mechanical Engineering", "slug": "school-me", "order": 3, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_ce", "parentId": null, "kind": "school", "title": "School of Civil Engineering", "slug": "school-ce", "order": 4, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_ca", "parentId": null, "kind": "school", "title": "School of Computer Applications", "slug": "school-ca", "order": 5, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_biz", "parentId": null, "kind": "school", "title": "Lovely School of Business & Management", "slug": "school-business", "order": 6, "pathIds": [], "isVisible": true, "materialCount": 1 },
+    { "id": "school_sci", "parentId": null, "kind": "school", "title": "School of Basic & Applied Sciences", "slug": "school-sciences", "order": 7, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_bio", "parentId": null, "kind": "school", "title": "School of Bioengineering & Biosciences", "slug": "school-bio", "order": 8, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_agri", "parentId": null, "kind": "school", "title": "School of Agriculture", "slug": "school-agriculture", "order": 9, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_pharm", "parentId": null, "kind": "school", "title": "School of Pharmaceutical Sciences", "slug": "school-pharmacy", "order": 10, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_law", "parentId": null, "kind": "school", "title": "School of Law", "slug": "school-law", "order": 11, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_design", "parentId": null, "kind": "school", "title": "School of Design & Architecture", "slug": "school-design", "order": 12, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_hum", "parentId": null, "kind": "school", "title": "School of Humanities, Arts & Social Sciences", "slug": "school-humanities", "order": 13, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_hm", "parentId": null, "kind": "school", "title": "School of Hotel Management & Tourism", "slug": "school-hospitality", "order": 14, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_edu", "parentId": null, "kind": "school", "title": "School of Education", "slug": "school-education", "order": 15, "pathIds": [], "isVisible": true, "materialCount": 0 },
+    { "id": "school_jfc", "parentId": null, "kind": "school", "title": "School of Journalism, Film & Creative Arts", "slug": "school-media", "order": 16, "pathIds": [], "isVisible": true, "materialCount": 0 },
+
+    { "id": "prog_btech_cse", "parentId": "school_cse", "kind": "program", "title": "B.Tech Computer Science & Engineering", "code": "P132", "slug": "btech-cse", "order": 1, "pathIds": ["school_cse"], "isVisible": true, "materialCount": 4, "blocks": { "info": { "degreeLevel": "UG", "duration": "4 Years (8 Semesters)", "summary": "Flagship CSE program supporting curriculum schemes & specialization tracks." } } },
+    { "id": "prog_btech_cse_aiml", "parentId": "school_cse", "kind": "program", "title": "B.Tech CSE (Artificial Intelligence & Machine Learning)", "code": "P132-AI", "slug": "btech-cse-aiml", "order": 2, "pathIds": ["school_cse"], "isVisible": true, "materialCount": 1 },
+    { "id": "prog_btech_cse_ds", "parentId": "school_cse", "kind": "program", "title": "B.Tech CSE (Data Science)", "code": "P132-DS", "slug": "btech-cse-ds", "order": 3, "pathIds": ["school_cse"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_btech_cse_cyber", "parentId": "school_cse", "kind": "program", "title": "B.Tech CSE (Cyber Security)", "code": "P132-CS", "slug": "btech-cse-cyber", "order": 4, "pathIds": ["school_cse"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_mtech_cse", "parentId": "school_cse", "kind": "program", "title": "M.Tech Computer Science & Engineering", "code": "P232", "slug": "mtech-cse", "order": 5, "pathIds": ["school_cse"], "isVisible": true, "materialCount": 0 },
+
+    { "id": "prog_btech_ece", "parentId": "school_ece", "kind": "program", "title": "B.Tech Electronics & Communication Engineering", "code": "P133", "slug": "btech-ece", "order": 1, "pathIds": ["school_ece"], "isVisible": true, "materialCount": 1 },
+    { "id": "prog_btech_ee", "parentId": "school_ece", "kind": "program", "title": "B.Tech Electrical Engineering", "code": "P134", "slug": "btech-ee", "order": 2, "pathIds": ["school_ece"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_btech_me", "parentId": "school_me", "kind": "program", "title": "B.Tech Mechanical Engineering", "code": "P135", "slug": "btech-me", "order": 1, "pathIds": ["school_me"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_btech_aero", "parentId": "school_me", "kind": "program", "title": "B.Tech Aerospace Engineering", "code": "P136", "slug": "btech-aero", "order": 2, "pathIds": ["school_me"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_btech_ce", "parentId": "school_ce", "kind": "program", "title": "B.Tech Civil Engineering", "code": "P137", "slug": "btech-ce", "order": 1, "pathIds": ["school_ce"], "isVisible": true, "materialCount": 0 },
+
+    { "id": "prog_bca", "parentId": "school_ca", "kind": "program", "title": "BCA (Bachelor of Computer Applications)", "code": "P121", "slug": "bca", "order": 1, "pathIds": ["school_ca"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_mca", "parentId": "school_ca", "kind": "program", "title": "MCA (Master of Computer Applications)", "code": "P221", "slug": "mca", "order": 2, "pathIds": ["school_ca"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bba", "parentId": "school_biz", "kind": "program", "title": "BBA (Bachelor of Business Administration)", "code": "P141", "slug": "bba", "order": 1, "pathIds": ["school_biz"], "isVisible": true, "materialCount": 1 },
+    { "id": "prog_mba", "parentId": "school_biz", "kind": "program", "title": "MBA (Master of Business Administration)", "code": "P241", "slug": "mba", "order": 2, "pathIds": ["school_biz"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bcom_h", "parentId": "school_biz", "kind": "program", "title": "B.Com (Hons.)", "code": "P142", "slug": "bcom-hons", "order": 3, "pathIds": ["school_biz"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bsc_agri", "parentId": "school_agri", "kind": "program", "title": "B.Sc (Hons.) Agriculture", "code": "P151", "slug": "bsc-agri", "order": 1, "pathIds": ["school_agri"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bpharm", "parentId": "school_pharm", "kind": "program", "title": "B.Pharm (Bachelor of Pharmacy)", "code": "P161", "slug": "bpharm", "order": 1, "pathIds": ["school_pharm"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_ballb", "parentId": "school_law", "kind": "program", "title": "B.A. LL.B. (Hons.)", "code": "P171", "slug": "ba-llb", "order": 1, "pathIds": ["school_law"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bdes", "parentId": "school_design", "kind": "program", "title": "B.Des (UI/UX & Product Design)", "code": "P181", "slug": "bdes", "order": 1, "pathIds": ["school_design"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_btech_biotech", "parentId": "school_bio", "kind": "program", "title": "B.Tech Biotechnology", "code": "P191", "slug": "btech-biotech", "order": 1, "pathIds": ["school_bio"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bsc_cs", "parentId": "school_sci", "kind": "program", "title": "B.Sc (Hons.) Physics / Chemistry / Mathematics", "code": "P111", "slug": "bsc-sciences", "order": 1, "pathIds": ["school_sci"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_ba_psych", "parentId": "school_hum", "kind": "program", "title": "B.A. (Hons.) Psychology & Humanities", "code": "P101", "slug": "ba-humanities", "order": 1, "pathIds": ["school_hum"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bhmct", "parentId": "school_hm", "kind": "program", "title": "B.H.M.C.T. (Hotel Management)", "code": "P105", "slug": "bhmct", "order": 1, "pathIds": ["school_hm"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bed", "parentId": "school_edu", "kind": "program", "title": "B.Ed. (Bachelor of Education)", "code": "P108", "slug": "bed", "order": 1, "pathIds": ["school_edu"], "isVisible": true, "materialCount": 0 },
+    { "id": "prog_bjmc", "parentId": "school_jfc", "kind": "program", "title": "B.A. Journalism & Mass Communication", "code": "P109", "slug": "bajmc", "order": 1, "pathIds": ["school_jfc"], "isVisible": true, "materialCount": 0 },
+
+    { "id": "scheme_cse_2025", "parentId": "prog_btech_cse", "kind": "scheme", "title": "2025 Curriculum Scheme", "code": "SCH-2025", "slug": "scheme-2025", "order": 1, "pathIds": ["school_cse", "prog_btech_cse"], "isVisible": true, "materialCount": 4, "blocks": { "notice": { "title": "CBCS Curriculum", "body": "Latest outcome-based scheme. Some semesters may share core courses across engineering streams." } } },
+    { "id": "scheme_cse_2023", "parentId": "prog_btech_cse", "kind": "scheme", "title": "2023 Legacy Scheme", "code": "SCH-2023", "slug": "scheme-2023", "order": 2, "pathIds": ["school_cse", "prog_btech_cse"], "isVisible": true, "materialCount": 0 },
+
+    { "id": "sem_cse25_1", "parentId": "scheme_cse_2025", "kind": "semester", "title": "Semester 1", "slug": "sem-1", "order": 1, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025"], "isVisible": true, "materialCount": 1 },
+    { "id": "sem_cse25_2", "parentId": "scheme_cse_2025", "kind": "semester", "title": "Semester 2", "slug": "sem-2", "order": 2, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025"], "isVisible": true, "materialCount": 1 },
+    { "id": "sem_cse25_3", "parentId": "scheme_cse_2025", "kind": "semester", "title": "Semester 3", "slug": "sem-3", "order": 3, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025"], "isVisible": true, "materialCount": 2 },
+    { "id": "sem_cse25_4", "parentId": "scheme_cse_2025", "kind": "semester", "title": "Semester 4", "slug": "sem-4", "order": 4, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025"], "isVisible": true, "materialCount": 0 },
+
+    { "id": "sem_bba_1", "parentId": "prog_bba", "kind": "semester", "title": "Semester 1 (Direct under Program)", "slug": "bba-sem-1", "order": 1, "pathIds": ["school_biz", "prog_bba"], "isVisible": true, "materialCount": 1 },
+    { "id": "sem_ece_1", "parentId": "prog_btech_ece", "kind": "semester", "title": "Semester 1", "slug": "ece-sem-1", "order": 1, "pathIds": ["school_ece", "prog_btech_ece"], "isVisible": true, "materialCount": 1 },
+    { "id": "sem_aiml_3", "parentId": "prog_btech_cse_aiml", "kind": "semester", "title": "Semester 3", "slug": "aiml-sem-3", "order": 1, "pathIds": ["school_cse", "prog_btech_cse_aiml"], "isVisible": true, "materialCount": 1 },
+
+    { "id": "course_int108", "parentId": "sem_cse25_1", "kind": "course", "title": "Python Programming", "code": "INT108", "slug": "int108", "order": 1, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025", "sem_cse25_1"], "isVisible": true, "materialCount": 1, "blocks": { "syllabus": { "version": "Contributed", "units": [ { "unit": 1, "title": "Fundamentals & Control Flow", "topics": ["Variables", "Loops", "Functions"] }, { "unit": 2, "title": "Data Structures & Files", "topics": ["Lists", "Dictionaries", "File I/O"] } ] }, "info": { "credits": 4, "category": "Core Programming" } } },
+    { "id": "course_mth174", "parentId": "sem_cse25_2", "kind": "course", "title": "Engineering Mathematics", "code": "MTH174", "slug": "mth174", "order": 1, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025", "sem_cse25_2"], "isVisible": true, "materialCount": 1 },
+    { "id": "course_cse306", "parentId": "sem_cse25_3", "kind": "course", "title": "Computer Networks", "code": "CSE306", "slug": "cse306", "order": 1, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025", "sem_cse25_3"], "isVisible": true, "materialCount": 2, "blocks": { "syllabus": { "version": "2025-v1", "units": [ { "unit": 1, "title": "OSI & TCP/IP Reference Models", "topics": ["Topologies", "Physical Layer", "Switching"] }, { "unit": 2, "title": "Data Link & MAC Layer", "topics": ["Error Detection", "Sliding Window", "CSMA/CD"] }, { "unit": 3, "title": "Network Layer & Routing", "topics": ["IPv4 Subnetting", "OSPF", "BGP"] } ] }, "notice": { "title": "Exam Prep Tip", "body": "Practice IPv4 CIDR subnetting numericals from Mid-Term PYQs." } } },
+    { "id": "course_cse202", "parentId": "sem_cse25_3", "kind": "course", "title": "Object Oriented Programming", "code": "CSE202", "slug": "cse202", "order": 2, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025", "sem_cse25_3"], "isVisible": true, "materialCount": 0 },
+
+    { "id": "folder_cse306_pyq", "parentId": "course_cse306", "kind": "folder", "title": "Previous Year Question Papers", "slug": "cse306-pyqs", "order": 1, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025", "sem_cse25_3", "course_cse306"], "isVisible": true, "materialCount": 1 },
+    { "id": "folder_cse306_lab", "parentId": "course_cse306", "kind": "folder", "title": "Packet Tracer Lab Manuals", "slug": "cse306-labs", "order": 2, "pathIds": ["school_cse", "prog_btech_cse", "scheme_cse_2025", "sem_cse25_3", "course_cse306"], "isVisible": true, "materialCount": 0 },
+
+    { "id": "link_ece_int108", "parentId": "sem_ece_1", "kind": "course", "title": "Python Programming (Shared)", "code": "INT108", "slug": "ece-int108", "order": 1, "pathIds": ["school_ece", "prog_btech_ece", "sem_ece_1"], "linkTargetId": "course_int108", "isVisible": true, "materialCount": 1 },
+    { "id": "link_aiml_cse306", "parentId": "sem_aiml_3", "kind": "course", "title": "Computer Networks (Shared)", "code": "CSE306", "slug": "aiml-cse306", "order": 1, "pathIds": ["school_cse", "prog_btech_cse_aiml", "sem_aiml_3"], "linkTargetId": "course_cse306", "isVisible": true, "materialCount": 2 },
+
+    { "id": "course_mgn101", "parentId": "sem_bba_1", "kind": "course", "title": "Principles of Management", "code": "MGN101", "slug": "mgn101", "order": 1, "pathIds": ["school_biz", "prog_bba", "sem_bba_1"], "isVisible": true, "materialCount": 1 }
+  ]
+}

@@ -1,0 +1,107 @@
+name: Release Mobile & Desktop Apps
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Scaffold Android runner files if absent
+        run: |
+          if [ ! -d apps/flutter_app/android ]; then
+            flutter create /tmp/scaffold --platforms=android --org com.lpunotes --project-name lpu_notes
+            cp -r /tmp/scaffold/android apps/flutter_app/android
+          fi
+      - name: Build Release APK
+        working-directory: apps/flutter_app
+        run: |
+          flutter pub get
+          flutter build apk --release \
+            --dart-define=FIREBASE_API_KEY="${{ secrets.FIREBASE_API_KEY }}" \
+            --dart-define=FIREBASE_APP_ID="${{ secrets.FIREBASE_ANDROID_APP_ID || secrets.FIREBASE_APP_ID }}" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}" \
+            --dart-define=FIREBASE_PROJECT_ID="${{ vars.FIREBASE_PROJECT_ID }}" \
+            --dart-define=GOOGLE_SERVER_CLIENT_ID="${{ vars.GOOGLE_SERVER_CLIENT_ID }}" \
+            --dart-define=WORKER_BASE_URL="${{ vars.WORKER_BASE_URL }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lpu-notes-android-apk
+          path: apps/flutter_app/build/app/outputs/flutter-apk/app-release.apk
+
+  build-linux:
+    name: Build Linux Desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux GTK build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Scaffold Linux runner files if absent
+        run: |
+          if [ ! -d apps/flutter_app/linux ]; then
+            flutter create /tmp/scaffold --platforms=linux --org com.lpunotes --project-name lpu_notes
+            cp -r /tmp/scaffold/linux apps/flutter_app/linux
+          fi
+      - working-directory: apps/flutter_app
+        run: |
+          flutter pub get
+          flutter build linux --release \
+            --dart-define=FIREBASE_API_KEY="${{ secrets.FIREBASE_API_KEY }}" \
+            --dart-define=FIREBASE_APP_ID="${{ secrets.FIREBASE_APP_ID }}" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}" \
+            --dart-define=FIREBASE_PROJECT_ID="${{ vars.FIREBASE_PROJECT_ID }}" \
+            --dart-define=WORKER_BASE_URL="${{ vars.WORKER_BASE_URL }}"
+      - run: tar -czf lpu-notes-linux-x64.tar.gz -C apps/flutter_app/build/linux/x64/release/bundle .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lpu-notes-linux-x64
+          path: lpu-notes-linux-x64.tar.gz
+
+  build-windows:
+    name: Build Windows Desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Scaffold Windows runner files if absent
+        shell: bash
+        run: |
+          if [ ! -d apps/flutter_app/windows ]; then
+            flutter create /tmp/scaffold --platforms=windows --org com.lpunotes --project-name lpu_notes
+            cp -r /tmp/scaffold/windows apps/flutter_app/windows
+          fi
+      - working-directory: apps/flutter_app
+        run: |
+          flutter pub get
+          flutter build windows --release \
+            --dart-define=FIREBASE_API_KEY="${{ secrets.FIREBASE_API_KEY }}" \
+            --dart-define=FIREBASE_APP_ID="${{ secrets.FIREBASE_APP_ID }}" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}" \
+            --dart-define=FIREBASE_PROJECT_ID="${{ vars.FIREBASE_PROJECT_ID }}" \
+            --dart-define=WORKER_BASE_URL="${{ vars.WORKER_BASE_URL }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lpu-notes-windows-x64
+          path: apps/flutter_app/build/windows/x64/runner/Release/
