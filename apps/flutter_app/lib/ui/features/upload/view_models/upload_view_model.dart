@@ -3,13 +3,13 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:lpu_notes/ui/config/app_config.dart';
-import 'package:lpu_notes/ui/data/repositories/auth_repository.dart';
-import 'package:lpu_notes/ui/data/repositories/catalog_repository.dart';
-import 'package:lpu_notes/ui/data/repositories/material_repository.dart';
-import 'package:lpu_notes/ui/data/services/pdf_optimizer_service.dart';
-import 'package:lpu_notes/ui/domain/models/academic_node.dart';
-import 'package:lpu_notes/ui/domain/models/material_item.dart';
+import 'package:lpu_notes/config/app_config.dart';
+import 'package:lpu_notes/data/repositories/auth_repository.dart';
+import 'package:lpu_notes/data/repositories/catalog_repository.dart';
+import 'package:lpu_notes/data/repositories/material_repository.dart';
+import 'package:lpu_notes/data/services/pdf_optimizer_service.dart';
+import 'package:lpu_notes/domain/models/academic_node.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
 
 class UploadViewModel extends ChangeNotifier {
   UploadViewModel({

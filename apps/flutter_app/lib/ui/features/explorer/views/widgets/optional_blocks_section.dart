@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:lpu_notes/ui/domain/models/academic_node.dart';
+import 'package:lpu_notes/domain/models/academic_node.dart';
 
 /// Conditionally renders optional blocks (Notice, Info, Syllabus) ONLY when
 /// populated on the node. Missing blocks are omitted instead of cluttering UI.

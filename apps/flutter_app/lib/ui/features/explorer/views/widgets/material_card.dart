@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:lpu_notes/ui/domain/models/material_item.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
 
 class MaterialCard extends StatelessWidget {
   const MaterialCard({

@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:lpu_notes/ui/data/repositories/catalog_repository.dart';
-import 'package:lpu_notes/ui/data/repositories/material_repository.dart';
-import 'package:lpu_notes/ui/domain/models/academic_node.dart';
-import 'package:lpu_notes/ui/domain/models/material_item.dart';
-import 'package:lpu_notes/ui/domain/models/suggestion_item.dart';
+import 'package:lpu_notes/data/repositories/catalog_repository.dart';
+import 'package:lpu_notes/data/repositories/material_repository.dart';
+import 'package:lpu_notes/domain/models/academic_node.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/domain/models/suggestion_item.dart';
 
 class ExplorerViewModel extends ChangeNotifier {
   ExplorerViewModel({
