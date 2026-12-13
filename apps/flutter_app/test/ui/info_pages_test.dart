@@ -98,9 +98,11 @@ void main() {
     await tester.tap(find.text('Back to Explore'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Notes, unit syllabi'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 
-  testWidgets('Profile screen shows signed-in details and deletes account',
+  testWidgets('Account menu opens Profile screen, /delete-account, and deletes account',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -134,32 +136,49 @@ void main() {
     );
 
     await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
 
-    final deleteLink = find.text('Delete Account').first;
-    await tester.ensureVisible(deleteLink);
-    await tester.pumpAndSettle();
-    await tester.tap(deleteLink);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('ACCOUNT & DATA DELETION'), findsOneWidget);
+    // Open Profile from the top-right Account menu
+    await tester.tap(find.text('Ankit'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('Profile & Account'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text('Go to Profile'));
-    await tester.pumpAndSettle();
     expect(find.text('Student Profile'), findsOneWidget);
     expect(find.text('Ankit Kumar'), findsOneWidget);
     expect(find.text('LPU Verified Email'), findsOneWidget);
 
+    // Check Data Deletion Details page and return to Profile
+    final deletionDetails = find.text('Data Deletion Details');
+    await tester.ensureVisible(deletionDetails);
+    await tester.tap(deletionDetails);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.textContaining('ACCOUNT & DATA DELETION'), findsOneWidget);
+
+    await tester.tap(find.text('Go to Profile'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Student Profile'), findsOneWidget);
+
     final deleteBtn = find.text('Delete account & data');
     await tester.ensureVisible(deleteBtn);
-    await tester.pumpAndSettle();
     await tester.tap(deleteBtn);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Delete account & data?'), findsOneWidget);
 
     await tester.tap(find.text('Delete permanently'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(fakeAuth.deleteCalled, isTrue);
     expect(authRepo.user.isGuest, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 }
