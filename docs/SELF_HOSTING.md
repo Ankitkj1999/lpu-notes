@@ -70,3 +70,27 @@ Configure these in **Settings → Secrets and variables → Actions**:
   - `CLOUDFLARE_API_TOKEN` *(needs Workers Scripts: Edit + Workers R2 Storage: Edit)*
 
 Pushing to `main` automatically runs tests, builds the Flutter Web PWA, deploys the Cloudflare Worker, deploys Firebase Hosting, and syncs Firestore rules & indexes. Tagging `v*` builds Android APK, Linux, and Windows packages.
+
+## Android Play Console & Signed Releases
+
+The [`.github/workflows/release-apps.yml`](../.github/workflows/release-apps.yml) workflow builds a signed Play Store App Bundle (`app-release.aab`) and Release APK (`app-release.apk`) for package ID `com.lpunotes.lpu_notes` (`minSdk 24`, `targetSdk 35`, ProGuard shrinking enabled).
+
+### Required Android GitHub Secrets & Variables
+
+- **GitHub Secrets**:
+  - `ANDROID_KEYSTORE_BASE64`: Base64-encoded Android upload keystore (`.p12`/`.jks`).
+  - `ANDROID_KEYSTORE_PASSWORD`: Keystore password.
+  - `ANDROID_KEY_ALIAS`: Signing key alias (e.g. `upload`).
+  - `ANDROID_KEY_PASSWORD`: Signing key password.
+  - `GOOGLE_SERVICES_JSON`: Raw contents of `google-services.json` from Firebase Console.
+  - `FIREBASE_ANDROID_APP_ID`: Firebase Android app ID (`1:<project_number>:android:<app_id>`).
+  - `PLAY_STORE_SERVICE_ACCOUNT` *(optional)*: Google Play Android Publisher API service-account JSON to auto-upload `.aab` builds to the `internal` track as a draft.
+- **GitHub Variable**:
+  - `GOOGLE_SERVER_CLIENT_ID`: OAuth 2.0 Web Client ID (`client_type: 3` from `google-services.json`) required by `google_sign_in` on Android.
+
+### Play Console Setup Steps
+
+1. Trigger **Release Mobile & Desktop Apps** manually (`workflow_dispatch`) or push a semantic version tag (`v0.1.0`), then download the `lpu-notes-android-aab` and `lpu-notes-android-apk` artifacts.
+2. Create the app in Google Play Console (`com.lpunotes.lpu_notes`), enroll in **Play App Signing**, and upload `app-release.aab` to Internal Testing.
+3. In Play Console (**Setup -> App integrity -> App signing**), copy Google's **App signing key certificate SHA-1 and SHA-256** and add both to Firebase Console (**Project settings -> Your apps -> Android (`com.lpunotes.lpu_notes`)**) alongside your upload key fingerprints so Google Sign-In works for Play Store installs.
+4. Set the store Privacy Policy URL to `https://lpunotes.web.app/privacy`.

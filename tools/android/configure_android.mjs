@@ -1,0 +1,301 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const APP_ID = 'com.lpunotes.lpu_notes';
+export const APP_LABEL = 'LPU Notes';
+export const MIN_SDK = 24;
+export const TARGET_SDK = 35;
+
+export const PROGUARD_RULES = `# Flutter Engine & Plugin Wrappers
+-keep class io.flutter.app.** { *; }
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.util.** { *; }
+-keep class io.flutter.view.** { *; }
+-keep class io.flutter.embedding.** { *; }
+-keep class io.flutter.plugin.common.** { *; }
+
+# Keep JNI native signatures (pdfrx / PDFium / cryptography)
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+-keep class com.espresso3389.pdfrx.** { *; }
+-keep class jp.espresso3389.pdfrx.** { *; }
+
+# Keep screen_protector FLAG_SECURE hooks
+-keep class com.prongbang.screen_protector.** { *; }
+
+# Keep Credential Manager & Google Sign-In classes
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+`;
+
+export function patchBuildGradleKts(source, { hasKeyProperties }) {
+  let out = source;
+
+  if (!out.includes('import java.util.Properties')) {
+    out = `import java.io.FileInputStream\nimport java.util.Properties\n\n${out}`;
+  }
+
+  out = out.replace(/namespace\s*=\s*"[^"]*"/, `namespace = "${APP_ID}"`);
+  out = out.replace(
+    /applicationId\s*=\s*"[^"]*"/,
+    `applicationId = "${APP_ID}"`,
+  );
+  out = out.replace(
+    /compileSdk\s*=\s*flutter\.compileSdkVersion/,
+    `compileSdk = maxOf(flutter.compileSdkVersion, ${TARGET_SDK})`,
+  );
+  out = out.replace(
+    /minSdk\s*=\s*flutter\.minSdkVersion/,
+    `minSdk = maxOf(flutter.minSdkVersion, ${MIN_SDK})`,
+  );
+  out = out.replace(
+    /targetSdk\s*=\s*flutter\.targetSdkVersion/,
+    `targetSdk = maxOf(flutter.targetSdkVersion, ${TARGET_SDK})`,
+  );
+
+  if (!out.includes('keystorePropertiesFile')) {
+    const signingBlock = `
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+`;
+    out = out.replace(/android\s*\{/, `${signingBlock}\nandroid {`);
+  }
+
+  const releaseSigningSetup = hasKeyProperties
+    ? `    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = file(keystoreProperties.getProperty("storeFile"))
+            storePassword = keystoreProperties.getProperty("storePassword")
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }`
+    : `    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }`;
+
+  if (/buildTypes\s*\{[\s\S]*?\n\s*\}/.test(out)) {
+    out = out.replace(/\s*buildTypes\s*\{[\s\S]*?\n\s*\}/, `\n${releaseSigningSetup}`);
+  }
+
+  return out;
+}
+
+export function patchBuildGradleGroovy(source, { hasKeyProperties }) {
+  let out = source;
+
+  if (!out.includes('def keystoreProperties = new Properties()')) {
+    out = `def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+${out}`;
+  }
+
+  out = out.replace(/namespace\s*=\s*["'][^"']*["']/, `namespace "${APP_ID}"`);
+  out = out.replace(/namespace\s+["'][^"']*["']/, `namespace "${APP_ID}"`);
+  out = out.replace(
+    /applicationId\s+["'][^"']*["']/,
+    `applicationId "${APP_ID}"`,
+  );
+  out = out.replace(
+    /compileSdk\s+flutter\.compileSdkVersion/,
+    `compileSdk Math.max(flutter.compileSdkVersion, ${TARGET_SDK})`,
+  );
+  out = out.replace(
+    /minSdk\s+flutter\.minSdkVersion/,
+    `minSdk Math.max(flutter.minSdkVersion, ${MIN_SDK})`,
+  );
+  out = out.replace(
+    /targetSdk\s+flutter\.targetSdkVersion/,
+    `targetSdk Math.max(flutter.targetSdkVersion, ${TARGET_SDK})`,
+  );
+
+  const releaseSetup = hasKeyProperties
+    ? `    signingConfigs {
+        release {
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile file(keystoreProperties['storeFile'])
+            storePassword keystoreProperties['storePassword']
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }`
+    : `    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }`;
+
+  if (/buildTypes\s*\{[\s\S]*?\n\s*\}/.test(out)) {
+    out = out.replace(/\s*buildTypes\s*\{[\s\S]*?\n\s*\}/, `\n${releaseSetup}`);
+  }
+
+  return out;
+}
+
+export function patchAndroidManifest(xml) {
+  let out = xml;
+  out = out.replace(
+    /android:label="[^"]*"/,
+    `android:label="${APP_LABEL}"`,
+  );
+
+  if (!out.includes('android:allowBackup=')) {
+    out = out.replace(
+      /<application\b/,
+      '<application\n        android:allowBackup="false"',
+    );
+  } else {
+    out = out.replace(/android:allowBackup="[^"]*"/, 'android:allowBackup="false"');
+  }
+
+  if (!out.includes('android.permission.INTERNET')) {
+    out = out.replace(
+      /<application\b/,
+      '<uses-permission android:name="android.permission.INTERNET" />\n    <application',
+    );
+  }
+
+  return out;
+}
+
+export function configureAndroidProject({
+  androidDir,
+  keystorePath,
+  keystorePassword,
+  keyAlias,
+  keyPassword,
+  requireSigning = false,
+}) {
+  const hasSigning = Boolean(
+    keystorePath && keystorePassword && keyAlias && keyPassword,
+  );
+  if (requireSigning && !hasSigning) {
+    throw new Error(
+      'Release signing credentials missing (ANDROID_KEYSTORE_PATH/PASSWORD/ALIAS/KEY_PASSWORD).',
+    );
+  }
+
+  if (hasSigning) {
+    const resolvedKeystore = path.resolve(keystorePath);
+    if (!fs.existsSync(resolvedKeystore)) {
+      throw new Error(`Keystore file not found at ${resolvedKeystore}`);
+    }
+    const keyProps = [
+      `storePassword=${keystorePassword}`,
+      `keyPassword=${keyPassword}`,
+      `keyAlias=${keyAlias}`,
+      `storeFile=${resolvedKeystore}`,
+    ].join('\n');
+    fs.writeFileSync(path.join(androidDir, 'key.properties'), `${keyProps}\n`);
+  }
+
+  const appDir = path.join(androidDir, 'app');
+  fs.writeFileSync(path.join(appDir, 'proguard-rules.pro'), PROGUARD_RULES);
+
+  const ktsPath = path.join(appDir, 'build.gradle.kts');
+  const groovyPath = path.join(appDir, 'build.gradle');
+  if (fs.existsSync(ktsPath)) {
+    const updated = patchBuildGradleKts(fs.readFileSync(ktsPath, 'utf8'), {
+      hasKeyProperties: hasSigning,
+    });
+    fs.writeFileSync(ktsPath, updated);
+  } else if (fs.existsSync(groovyPath)) {
+    const updated = patchBuildGradleGroovy(fs.readFileSync(groovyPath, 'utf8'), {
+      hasKeyProperties: hasSigning,
+    });
+    fs.writeFileSync(groovyPath, updated);
+  } else {
+    throw new Error(`No build.gradle.kts or build.gradle found in ${appDir}`);
+  }
+
+  const manifestPath = path.join(appDir, 'src/main/AndroidManifest.xml');
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`AndroidManifest.xml not found at ${manifestPath}`);
+  }
+  const manifest = patchAndroidManifest(fs.readFileSync(manifestPath, 'utf8'));
+  fs.writeFileSync(manifestPath, manifest);
+
+  // Adaptive launcher XML (foreground/background PNGs & color created alongside)
+  const anyDpiDir = path.join(appDir, 'src/main/res/mipmap-anydpi-v26');
+  const valuesDir = path.join(appDir, 'src/main/res/values');
+  fs.mkdirSync(anyDpiDir, { recursive: true });
+  fs.mkdirSync(valuesDir, { recursive: true });
+
+  fs.writeFileSync(
+    path.join(valuesDir, 'ic_launcher_background.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#E86A2B</color>
+</resources>
+`,
+  );
+
+  const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>
+`;
+  fs.writeFileSync(path.join(anyDpiDir, 'ic_launcher.xml'), adaptiveXml);
+  fs.writeFileSync(path.join(anyDpiDir, 'ic_launcher_round.xml'), adaptiveXml);
+
+  return { appId: APP_ID, label: APP_LABEL, signed: hasSigning };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const args = process.argv.slice(2);
+  const idx = args.indexOf('--android-dir');
+  const androidDir =
+    idx >= 0 && args[idx + 1]
+      ? path.resolve(args[idx + 1])
+      : path.resolve('apps/flutter_app/android');
+
+  const result = configureAndroidProject({
+    androidDir,
+    keystorePath: process.env.ANDROID_KEYSTORE_PATH,
+    keystorePassword: process.env.ANDROID_KEYSTORE_PASSWORD,
+    keyAlias: process.env.ANDROID_KEY_ALIAS,
+    keyPassword: process.env.ANDROID_KEY_PASSWORD,
+    requireSigning: args.includes('--require-signing'),
+  });
+  console.log('Configured Android project:', JSON.stringify(result));
+}

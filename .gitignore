@@ -9,6 +9,12 @@ Thumbs.db
 !.env.example
 *service-account*.json
 *firebase-adminsdk*.json
+play-service-account*.json
+*.jks
+*.keystore
+*.p12
+key.properties
+google-services.json
 .firebaserc
 
 # Node / Cloudflare Worker

@@ -21,10 +21,11 @@ jobs:
           npm ci
           npm run typecheck
           npm test
-      - name: Validate LPU catalog seed JSON & SEO files
+      - name: Validate LPU catalog seed JSON, SEO & Android config
         run: |
           node tools/seed_catalog/validate_catalog.mjs
           node tools/seed_catalog/generate_seo_files.mjs --check
+          node --test tools/android/configure_android.test.mjs
 
   flutter-ci:
     name: Flutter Analyze, Test & Web Build
