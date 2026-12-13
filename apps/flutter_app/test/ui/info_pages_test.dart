@@ -60,6 +60,14 @@ class _FakeSignedInAuthService extends AuthService {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late CatalogRepository catalogRepo;
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    catalogRepo = CatalogRepository();
+    await catalogRepo.loadCatalog();
+  });
+
   testWidgets('header navigates cleanly to About, Privacy Policy, and Terms of Use',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -67,8 +75,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     SharedPreferences.setMockInitialValues({});
-    final catalogRepo = CatalogRepository();
-    await catalogRepo.loadCatalog();
 
     final deps = AppDependencies(
       authRepository: AuthRepository(),
@@ -109,8 +115,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     SharedPreferences.setMockInitialValues({});
-    final catalogRepo = CatalogRepository();
-    await catalogRepo.loadCatalog();
 
     final fakeAuth = _FakeSignedInAuthService(
       const AppUser(
