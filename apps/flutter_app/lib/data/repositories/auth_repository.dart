@@ -69,6 +69,23 @@ class AuthRepository extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> deleteAccount() async {
+    _isBusy = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await _authService.deleteAccount();
+      _user = AppUser.guest;
+      return true;
+    } catch (e) {
+      _errorMessage = 'Account deletion could not be completed: $e';
+      return false;
+    } finally {
+      _isBusy = false;
+      notifyListeners();
+    }
+  }
+
   @override
   void dispose() {
     _sub?.cancel();

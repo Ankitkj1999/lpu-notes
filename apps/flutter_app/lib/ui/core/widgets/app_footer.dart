@@ -110,6 +110,10 @@ class AppFooter extends StatelessWidget {
                     onPressed: () => context.go('/terms'),
                     child: const Text('Terms of Use'),
                   ),
+                  TextButton(
+                    onPressed: () => context.go('/delete-account'),
+                    child: const Text('Delete Account'),
+                  ),
                   ActionChip(
                     avatar: Icon(
                       Icons.mail_outline_rounded,

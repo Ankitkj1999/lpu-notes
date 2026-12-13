@@ -28,6 +28,7 @@ function buildSitemapXml() {
     { loc: `${BASE_URL}/about`, changefreq: 'monthly', priority: '0.8' },
     { loc: `${BASE_URL}/privacy`, changefreq: 'monthly', priority: '0.5' },
     { loc: `${BASE_URL}/terms`, changefreq: 'monthly', priority: '0.5' },
+    { loc: `${BASE_URL}/delete-account`, changefreq: 'monthly', priority: '0.4' },
   ];
 
   const priorityByKind = {
@@ -367,6 +368,36 @@ const staticHtmlPages = [
         title: '3. Copyright & Takedowns',
         paragraphs: [
           'Rights holders requesting prompt removal of content can email <a href="mailto:appatankit@gmail.com">appatankit@gmail.com</a> with the material title or node URL.',
+        ],
+      },
+    ],
+  },
+  {
+    file: 'delete-account.html',
+    slug: 'delete-account',
+    title: 'Account & Data Deletion',
+    description:
+      'Step-by-step instructions to delete your LPU Notes: Study & Exam Hub account and personal data.',
+    eyebrow: 'ACCOUNT & DATA DELETION',
+    heading: 'How to delete your LPU Notes: Study & Exam Hub account and data.',
+    intro:
+      'For users of LPU Notes: Study & Exam Hub (Community Console / appatankit@gmail.com). Delete your account instantly in-app or request removal below.',
+    calloutTitle: 'Self-Service & Email Deletion',
+    calloutBody:
+      'Signed-in users can delete their account anytime inside the app under Account Menu -> Profile & Account -> Delete account & data. Uninstalled users may request deletion via appatankit@gmail.com.',
+    sections: [
+      {
+        title: '1. Steps to Delete Your Account',
+        paragraphs: [
+          '<strong>In-App (Immediate):</strong> Open <strong>LPU Notes: Study &amp; Exam Hub</strong>, tap your account chip (top-right) -> <strong>Profile &amp; Account</strong> -> <strong>Delete account &amp; data</strong> -> confirm <strong>Delete permanently</strong>.',
+          '<strong>After Uninstalling (Within 7 Days):</strong> Send an email from your registered Google address to <a href="mailto:appatankit@gmail.com">appatankit@gmail.com</a> with subject <em>Delete LPU Notes Account</em>.',
+        ],
+      },
+      {
+        title: '2. Data Deleted vs. Data Retained',
+        paragraphs: [
+          '<strong>Permanently Deleted Immediately:</strong> Firebase Authentication credentials, Cloud Firestore user profile (name, email, photo URL, academic preferences), bookmarks, and local AES-256-GCM encrypted offline PDF cache.',
+          '<strong>Retained (Optional Public Contributions):</strong> Previously approved public lecture notes and syllabus nodes remain in the student catalog unless you ask <a href="mailto:appatankit@gmail.com">appatankit@gmail.com</a> to remove specific uploaded files. No personal analytics profiles or hidden ad retention periods exist.',
         ],
       },
     ],

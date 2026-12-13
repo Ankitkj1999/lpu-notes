@@ -154,4 +154,53 @@ class AuthService {
     }
     await FirebaseAuth.instance.signOut();
   }
+
+  Future<void> deleteAccount() async {
+    if (!AppConfig.isFirebaseConfigured) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final uid = user.uid;
+
+    Future<void> deleteProfileDocs() async {
+      final userRef = FirebaseFirestore.instance.collection('users').doc(uid);
+      final bookmarks = await userRef.collection('bookmarks').limit(100).get();
+      for (final doc in bookmarks.docs) {
+        await doc.reference.delete();
+      }
+      await userRef.delete();
+    }
+
+    try {
+      await deleteProfileDocs();
+    } catch (_) {
+      // Proceed to auth deletion if offline or already cleaned up.
+    }
+
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'requires-recent-login') rethrow;
+      await initialize();
+      if (kIsWeb) {
+        final provider = GoogleAuthProvider();
+        provider.setCustomParameters({'prompt': 'select_account'});
+        await user.reauthenticateWithPopup(provider);
+      } else {
+        final googleUser = await GoogleSignIn.instance.authenticate();
+        final googleAuth = googleUser.authentication;
+        final credential = GoogleAuthProvider.credential(
+          idToken: googleAuth.idToken,
+        );
+        await user.reauthenticateWithCredential(credential);
+      }
+      try {
+        await deleteProfileDocs();
+      } catch (_) {}
+      await user.delete();
+    }
+
+    if (!kIsWeb) {
+      await GoogleSignIn.instance.signOut();
+    }
+  }
 }

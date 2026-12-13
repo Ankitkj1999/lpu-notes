@@ -9,6 +9,7 @@ import 'package:lpu_notes/ui/features/explorer/views/explorer_screen.dart';
 import 'package:lpu_notes/ui/features/info/views/info_pages.dart';
 import 'package:lpu_notes/ui/features/library/views/offline_library_screen.dart';
 import 'package:lpu_notes/ui/features/moderation/views/moderation_screen.dart';
+import 'package:lpu_notes/ui/features/profile/views/profile_screen.dart';
 import 'package:lpu_notes/ui/features/reader/views/pdf_reader_screen.dart';
 import 'package:lpu_notes/ui/features/upload/views/upload_screen.dart';
 
@@ -84,6 +85,20 @@ GoRouter buildAppRouter(AppDependencies deps) {
         builder: (context, state) => const _LpuShellFrame(
           currentPath: '/terms',
           body: TermsOfUseScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/delete-account',
+        builder: (context, state) => const _LpuShellFrame(
+          currentPath: '/delete-account',
+          body: DeleteAccountInfoScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const _LpuShellFrame(
+          currentPath: '/profile',
+          body: ProfileScreen(),
         ),
       ),
       GoRoute(
@@ -357,7 +372,9 @@ class _LpuShellFrame extends StatelessWidget {
                         child: PopupMenuButton<String>(
                           tooltip: 'Account menu (${user.email})',
                           onSelected: (value) {
-                            if (value == 'signout') {
+                            if (value == 'profile') {
+                              context.go('/profile');
+                            } else if (value == 'signout') {
                               deps.authRepository.signOut();
                             }
                           },
@@ -370,8 +387,22 @@ class _LpuShellFrame extends StatelessWidget {
                             ),
                             const PopupMenuDivider(),
                             const PopupMenuItem(
+                              value: 'profile',
+                              child: ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                leading: Icon(Icons.person_outline_rounded, size: 18),
+                                title: Text('Profile & Account'),
+                              ),
+                            ),
+                            const PopupMenuItem(
                               value: 'signout',
-                              child: Text('Sign out'),
+                              child: ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                leading: Icon(Icons.logout_rounded, size: 18),
+                                title: Text('Sign out'),
+                              ),
                             ),
                           ],
                           child: ConstrainedBox(

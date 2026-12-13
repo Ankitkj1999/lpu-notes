@@ -1,0 +1,510 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lpu_notes/domain/models/app_user.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
+import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  int _cachedCount = 0;
+  int _cachedBytes = 0;
+  bool _deleting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadCacheSummary());
+  }
+
+  Future<void> _loadCacheSummary() async {
+    final cache = AppScope.of(context).materialRepository.cacheService;
+    final entries = await cache.listEntries();
+    final total = await cache.totalCachedBytes();
+    if (!mounted) return;
+    setState(() {
+      _cachedCount = entries.length;
+      _cachedBytes = total;
+    });
+  }
+
+  String _formatSize(int bytes) {
+    if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(0)} KB';
+    }
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  Future<void> _confirmAndDeleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete account & data?'),
+        content: const Text(
+          'This permanently deletes your LPU Notes sign-in profile, email and '
+          'stream preferences, bookmarks, and encrypted offline PDFs stored on '
+          'this device. You may be asked to re-verify your Google Sign-In '
+          'before deletion completes.\n\n'
+          'Previously published public study notes remain available to students '
+          'unless you request removal at appatankit@gmail.com.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete permanently'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _deleting = true);
+    final deps = AppScope.of(context);
+    try {
+      await deps.materialRepository.cacheService.clearAll();
+      final deleted = await deps.authRepository.deleteAccount();
+      if (!mounted) return;
+      if (deleted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Account and local study cache deleted.')),
+        );
+        context.go('/explore');
+      } else {
+        final msg =
+            deps.authRepository.errorMessage ?? 'Could not delete account.';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _deleting = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deps = AppScope.of(context);
+    final theme = Theme.of(context);
+
+    return ListenableBuilder(
+      listenable: deps.authRepository,
+      builder: (context, _) {
+        final user = deps.authRepository.user;
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              children: [
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Student Profile',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => context.go('/explore'),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                      label: const Text('Back to Explore'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (user.isGuest)
+                  _GuestProfileCard(
+                    onSignIn: () => ensureAuthenticated(
+                      context,
+                      actionLabel: 'view your profile & manage your account',
+                    ),
+                  )
+                else ...[
+                  _IdentityCard(user: user),
+                  const SizedBox(height: 14),
+                  _MetricsPlaceholderCard(
+                    cachedCount: _cachedCount,
+                    cachedSizeLabel: _formatSize(_cachedBytes),
+                    onOpenOffline: () => context.go('/library'),
+                  ),
+                  const SizedBox(height: 14),
+                  _AccountManagementCard(
+                    deleting: _deleting,
+                    onOpenPrivacy: () => context.go('/privacy'),
+                    onOpenDeleteInfo: () => context.go('/delete-account'),
+                    onSignOut: _deleting
+                        ? null
+                        : () async {
+                            await deps.authRepository.signOut();
+                            if (context.mounted) {
+                              context.go('/explore');
+                            }
+                          },
+                    onDeleteAccount: _deleting ? null : _confirmAndDeleteAccount,
+                  ),
+                ],
+                const AppFooter(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _GuestProfileCard extends StatelessWidget {
+  const _GuestProfileCard({required this.onSignIn});
+
+  final VoidCallback onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Explore freely or sign in to sync your study profile',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'You are currently browsing as a guest. Sign in with Google to view '
+              'your campus profile, pin PDFs offline, upload notes, or manage account deletion.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onSignIn,
+              icon: const Icon(Icons.login_rounded, size: 18),
+              label: const Text('Continue with Google'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IdentityCard extends StatelessWidget {
+  const _IdentityCard({required this.user});
+
+  final AppUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final initial = user.displayName.trim().isNotEmpty
+        ? user.displayName.trim()[0].toUpperCase()
+        : 'L';
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: theme.colorScheme.primaryContainer,
+              child: Text(
+                initial,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    user.displayName,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (user.email.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      user.email,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      Chip(
+                        avatar: const Icon(Icons.badge_outlined, size: 16),
+                        label: Text('Role: ${user.role.value}'),
+                      ),
+                      Chip(
+                        avatar: Icon(
+                          user.isLpuVerified
+                              ? Icons.verified_rounded
+                              : Icons.school_outlined,
+                          size: 16,
+                          color: user.isLpuVerified
+                              ? theme.colorScheme.primary
+                              : null,
+                        ),
+                        label: Text(
+                          user.isLpuVerified
+                              ? 'LPU Verified Email'
+                              : 'Standard Account',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MetricsPlaceholderCard extends StatelessWidget {
+  const _MetricsPlaceholderCard({
+    required this.cachedCount,
+    required this.cachedSizeLabel,
+    required this.onOpenOffline,
+  });
+
+  final int cachedCount;
+  final String cachedSizeLabel;
+  final VoidCallback onOpenOffline;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'Study Snapshot',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 220),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: theme.colorScheme.outlineVariant,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$cachedCount cached PDFs',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '$cachedSizeLabel stored encrypted on device',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: onOpenOffline,
+                          child: const Text('Open Offline Library'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 220),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: theme.colorScheme.outlineVariant,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Subject Time & Insights',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Coming soon — track hours spent per course & exam prep.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountManagementCard extends StatelessWidget {
+  const _AccountManagementCard({
+    required this.deleting,
+    required this.onOpenPrivacy,
+    required this.onOpenDeleteInfo,
+    required this.onSignOut,
+    required this.onDeleteAccount,
+  });
+
+  final bool deleting;
+  final VoidCallback onOpenPrivacy;
+  final VoidCallback onOpenDeleteInfo;
+  final VoidCallback? onSignOut;
+  final VoidCallback? onDeleteAccount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'Account & Privacy Controls',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'You can sign out anytime or permanently delete your account '
+              'and device study cache right here.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: onSignOut,
+                  icon: const Icon(Icons.logout_rounded, size: 18),
+                  label: const Text('Sign out'),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.error,
+                    foregroundColor: theme.colorScheme.onError,
+                  ),
+                  onPressed: onDeleteAccount,
+                  icon: deleting
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: theme.colorScheme.onError,
+                          ),
+                        )
+                      : const Icon(Icons.delete_forever_outlined, size: 18),
+                  label: Text(
+                    deleting ? 'Deleting account…' : 'Delete account & data',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton(
+                  onPressed: onOpenPrivacy,
+                  child: const Text('Privacy Policy'),
+                ),
+                TextButton(
+                  onPressed: onOpenDeleteInfo,
+                  child: const Text('Data Deletion Details'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

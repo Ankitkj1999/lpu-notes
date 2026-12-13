@@ -632,8 +632,8 @@ service cloud.firestore {
           )
         );
 
-      // Disallow user self-deletion; allow admin deletion of other users only.
-      allow delete: if isAdmin() && request.auth.uid != uid;
+      // Allow user self-deletion (account deletion compliance) and admin deletion of other users.
+      allow delete: if isOwner(uid) || (isAdmin() && request.auth.uid != uid);
 
       // -----------------------------------------------------------------------
       // 1a. users/{uid}/bookmarks/{materialId}

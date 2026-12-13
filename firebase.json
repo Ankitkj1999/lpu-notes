@@ -75,7 +75,7 @@
         ]
       },
       {
-        "source": "/@(about|privacy|terms).html",
+        "source": "/@(about|privacy|terms|delete-account).html",
         "headers": [
           {
             "key": "Cache-Control",

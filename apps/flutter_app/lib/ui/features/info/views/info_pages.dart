@@ -190,7 +190,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
           icon: Icons.delete_outline_rounded,
           title: '4. Data Deletion, Corrections & Contact',
           paragraphs: [
-            'To request removal of an uploaded document, deletion of your account record, or privacy clarifications, email ${AppFooter.contactEmail} from your registered Google address.',
+            'You can permanently delete your LPU Notes account, Firestore user profile, bookmarks, and device offline cache anytime inside the app under Account Menu -> Profile & Account -> Delete account & data.',
+            'If you no longer have the app installed, or wish to request removal of a specific uploaded document, email ${AppFooter.contactEmail} from your registered Google address.',
           ],
         ),
       ],
@@ -203,7 +204,7 @@ class TermsOfUseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _EditorialInfoView(
+    return _EditorialInfoView(
       eyebrow: 'TERMS OF USE · UPDATED DEC 2026',
       title: 'Fair academic sharing guidelines for a helpful campus community.',
       subtitle:
@@ -242,6 +243,72 @@ class TermsOfUseScreen extends StatelessWidget {
           title: '4. No Official University Affiliation',
           paragraphs: [
             'LPU Notes is an independent open-source student tool and is not officially endorsed, operated, or guaranteed by Lovely Professional University.',
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class DeleteAccountInfoScreen extends StatelessWidget {
+  const DeleteAccountInfoScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return _EditorialInfoView(
+      eyebrow: 'ACCOUNT & DATA DELETION',
+      title: 'How to delete your LPU Notes account & personal data.',
+      subtitle:
+          'Applies to LPU Notes: Study & Exam Hub (published by Community Console / ${AppFooter.contactEmail}).',
+      calloutTitle: 'Self-Service In-App Deletion or Email Request',
+      calloutBody:
+          'You can delete your account instantly from inside your Student Profile, or request manual deletion via ${AppFooter.contactEmail} if you have already uninstalled the app.',
+      extraHeaderWidget: Card(
+        color: theme.colorScheme.errorContainer.withValues(alpha: 0.3),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text(
+                'Already signed in? Delete your account directly on your Profile page.',
+              ),
+              FilledButton.icon(
+                onPressed: () => context.go('/profile'),
+                icon: const Icon(Icons.person_outline_rounded, size: 18),
+                label: const Text('Go to Profile'),
+              ),
+            ],
+          ),
+        ),
+      ),
+      sections: const [
+        _InfoSectionData(
+          icon: Icons.phone_android_rounded,
+          title: '1. Delete Inside the App (Immediate)',
+          paragraphs: [
+            '1. Open LPU Notes: Study & Exam Hub on Android or Web and sign in with your Google Account.',
+            '2. Tap your Account chip in the top-right header and choose Profile & Account.',
+            '3. Tap Delete account & data, review the summary, and confirm Delete permanently.',
+          ],
+        ),
+        _InfoSectionData(
+          icon: Icons.mail_outline_rounded,
+          title: '2. Request Deletion After Uninstalling',
+          paragraphs: [
+            'Email ${AppFooter.contactEmail} from your registered Google email address with the subject "Delete LPU Notes Account". Requests are verified and completed within 7 days.',
+          ],
+        ),
+        _InfoSectionData(
+          icon: Icons.delete_sweep_outlined,
+          title: '3. Data Deleted vs. Data Retained',
+          paragraphs: [
+            'Permanently deleted: Your Firebase Authentication account, Cloud Firestore profile document (display name, email address, photo URL, academic stream/semester preferences), saved bookmarks, and local AES-256-GCM encrypted offline cache.',
+            'Retained without personal profile binding: Previously approved public study materials and syllabus nodes remain in the student library unless you also ask ${AppFooter.contactEmail} to take down a specific uploaded file.',
           ],
         ),
       ],
