@@ -65,6 +65,10 @@ test('configureAndroidProject sets Play Store ID, SDK levels, ProGuard, Manifest
     const appDir = path.join(androidDir, 'app');
     const manifestDir = path.join(appDir, 'src/main');
     fs.mkdirSync(manifestDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(androidDir, 'build.gradle.kts'),
+      `allprojects {\n    repositories {\n        google()\n        mavenCentral()\n    }\n}\nsubprojects {\n    project.evaluationDependsOn(":app")\n}\n`,
+    );
     fs.writeFileSync(path.join(appDir, 'build.gradle.kts'), SAMPLE_KTS);
     fs.writeFileSync(path.join(manifestDir, 'AndroidManifest.xml'), SAMPLE_MANIFEST);
 
@@ -97,6 +101,13 @@ test('configureAndroidProject sets Play Store ID, SDK levels, ProGuard, Manifest
     const openBraces = (gradle.match(/\{/g) || []).length;
     const closeBraces = (gradle.match(/\}/g) || []).length;
     assert.equal(openBraces, closeBraces);
+
+    const rootGradle = fs.readFileSync(
+      path.join(androidDir, 'build.gradle.kts'),
+      'utf8',
+    );
+    assert.match(rootGradle, /if \(name == "screen_protector"\)/);
+    assert.match(rootGradle, /apply\(plugin = "kotlin-android"\)/);
 
     const manifest = fs.readFileSync(
       path.join(manifestDir, 'AndroidManifest.xml'),

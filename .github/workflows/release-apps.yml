@@ -171,6 +171,7 @@ jobs:
             cp -r /tmp/scaffold/linux apps/flutter_app/linux
           fi
       - working-directory: apps/flutter_app
+        shell: bash
         run: |
           flutter pub get
           flutter build linux --release \
@@ -208,6 +209,7 @@ jobs:
             cp -r /tmp/scaffold/windows apps/flutter_app/windows
           fi
       - working-directory: apps/flutter_app
+        shell: bash
         run: |
           flutter pub get
           flutter build windows --release \

@@ -79,6 +79,42 @@ export function replaceNamedBlock(source, blockName, replacement) {
   throw new Error(`Unclosed ${blockName} { ... } block`);
 }
 
+export function patchRootBuildGradle(source, { isKotlinDsl }) {
+  if (source.includes('if (name == "screen_protector")') || source.includes("project.name == 'screen_protector'")) {
+    return source;
+  }
+  const snippet = isKotlinDsl
+    ? `
+// Workaround for screen_protector 1.5.x on AGP 9 + android.builtInKotlin=false (Issue #77)
+subprojects {
+    if (name == "screen_protector") {
+        pluginManager.withPlugin("com.android.library") {
+            if (!pluginManager.hasPlugin("org.jetbrains.kotlin.android")) {
+                apply(plugin = "kotlin-android")
+            }
+        }
+    }
+}
+`
+    : `
+// Workaround for screen_protector 1.5.x on AGP 9 + android.builtInKotlin=false (Issue #77)
+subprojects {
+    if (name == 'screen_protector') {
+        pluginManager.withPlugin('com.android.library') {
+            if (!pluginManager.hasPlugin('org.jetbrains.kotlin.android')) {
+                apply plugin: 'kotlin-android'
+            }
+        }
+    }
+}
+`;
+  const evalMarker = 'subprojects {\n    project.evaluationDependsOn(":app")';
+  if (source.includes(evalMarker)) {
+    return source.replace(evalMarker, `${snippet.trimStart()}\n${evalMarker}`);
+  }
+  return `${source.trimEnd()}\n${snippet}`;
+}
+
 export function patchBuildGradleKts(source, { hasKeyProperties }) {
   let out = source;
 
@@ -276,6 +312,22 @@ export function configureAndroidProject({
 
   const appDir = path.join(androidDir, 'app');
   fs.writeFileSync(path.join(appDir, 'proguard-rules.pro'), PROGUARD_RULES);
+
+  const rootKtsPath = path.join(androidDir, 'build.gradle.kts');
+  const rootGroovyPath = path.join(androidDir, 'build.gradle');
+  if (fs.existsSync(rootKtsPath)) {
+    const patchedRoot = patchRootBuildGradle(
+      fs.readFileSync(rootKtsPath, 'utf8'),
+      { isKotlinDsl: true },
+    );
+    fs.writeFileSync(rootKtsPath, patchedRoot);
+  } else if (fs.existsSync(rootGroovyPath)) {
+    const patchedRoot = patchRootBuildGradle(
+      fs.readFileSync(rootGroovyPath, 'utf8'),
+      { isKotlinDsl: false },
+    );
+    fs.writeFileSync(rootGroovyPath, patchedRoot);
+  }
 
   const ktsPath = path.join(appDir, 'build.gradle.kts');
   const groovyPath = path.join(appDir, 'build.gradle');
