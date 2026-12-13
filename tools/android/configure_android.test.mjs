@@ -119,6 +119,10 @@ test('configureAndroidProject sets Play Store ID, SDK levels, ProGuard, Manifest
 
     assert.ok(fs.existsSync(path.join(androidDir, 'key.properties')));
     assert.ok(fs.existsSync(path.join(appDir, 'proguard-rules.pro')));
+    assert.match(
+      fs.readFileSync(path.join(appDir, 'proguard-rules.pro'), 'utf8'),
+      /-dontwarn com\.google\.android\.play\.core\.\*\*/,
+    );
     assert.ok(
       fs.existsSync(
         path.join(manifestDir, 'res/mipmap-anydpi-v26/ic_launcher.xml'),

@@ -27,6 +27,9 @@ export const PROGUARD_RULES = `# Flutter Engine & Plugin Wrappers
 # Keep Credential Manager & Google Sign-In classes
 -keep class androidx.credentials.** { *; }
 -keep class com.google.android.libraries.identity.googleid.** { *; }
+
+# Flutter embedding references Play Core deferred components optionally when unused
+-dontwarn com.google.android.play.core.**
 `;
 
 export function replaceNamedBlock(source, blockName, replacement) {
