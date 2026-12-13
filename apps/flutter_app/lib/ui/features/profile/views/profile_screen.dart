@@ -77,7 +77,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _deleting = true);
     final deps = AppScope.of(context);
     try {
-      await deps.materialRepository.cacheService.clearAll();
+      try {
+        await deps.materialRepository.cacheService.clearAll();
+      } catch (_) {
+        // Proceed with Firebase account removal even if local cache storage fails.
+      }
       final deleted = await deps.authRepository.deleteAccount();
       if (!mounted) return;
       if (deleted) {

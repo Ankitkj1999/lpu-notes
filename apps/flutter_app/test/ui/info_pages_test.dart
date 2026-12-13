@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lpu_notes/app.dart';
@@ -5,10 +7,37 @@ import 'package:lpu_notes/data/repositories/auth_repository.dart';
 import 'package:lpu_notes/data/repositories/catalog_repository.dart';
 import 'package:lpu_notes/data/repositories/material_repository.dart';
 import 'package:lpu_notes/data/services/auth_service.dart';
+import 'package:lpu_notes/data/services/cache_storage_adapter.dart';
+import 'package:lpu_notes/data/services/encrypted_cache_service.dart';
 import 'package:lpu_notes/domain/models/app_user.dart';
 import 'package:lpu_notes/ui/core/theme/app_theme.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _InMemoryTestCacheStorage implements CacheStorageAdapter {
+  final Map<String, Uint8List> _store = {};
+
+  @override
+  Future<bool> clearAll() async {
+    _store.clear();
+    return true;
+  }
+
+  @override
+  Future<bool> deleteBytes(String key) async {
+    _store.remove(key);
+    return true;
+  }
+
+  @override
+  Future<Uint8List?> readBytes(String key) async => _store[key];
+
+  @override
+  Future<bool> writeBytes(String key, Uint8List bytes) async {
+    _store[key] = bytes;
+    return true;
+  }
+}
 
 class _FakeSignedInAuthService extends AuthService {
   _FakeSignedInAuthService(this._user);
@@ -96,14 +125,21 @@ void main() {
     final deps = AppDependencies(
       authRepository: authRepo,
       catalogRepository: catalogRepo,
-      materialRepository: MaterialRepository(),
+      materialRepository: MaterialRepository(
+        cacheService: EncryptedCacheService(
+          storage: _InMemoryTestCacheStorage(),
+        ),
+      ),
       themeController: ThemeController(),
     );
 
     await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Delete Account').first);
+    final deleteLink = find.text('Delete Account').first;
+    await tester.ensureVisible(deleteLink);
+    await tester.pumpAndSettle();
+    await tester.tap(deleteLink);
     await tester.pumpAndSettle();
     expect(find.textContaining('ACCOUNT & DATA DELETION'), findsOneWidget);
 
@@ -113,7 +149,10 @@ void main() {
     expect(find.text('Ankit Kumar'), findsOneWidget);
     expect(find.text('LPU Verified Email'), findsOneWidget);
 
-    await tester.tap(find.text('Delete account & data'));
+    final deleteBtn = find.text('Delete account & data');
+    await tester.ensureVisible(deleteBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(deleteBtn);
     await tester.pumpAndSettle();
     expect(find.text('Delete account & data?'), findsOneWidget);
 
