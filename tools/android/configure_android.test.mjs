@@ -129,6 +129,27 @@ test('configureAndroidProject sets Play Store ID, SDK levels, ProGuard, Manifest
         path.join(manifestDir, 'res/mipmap-anydpi-v26/ic_launcher.xml'),
       ),
     );
+    assert.match(
+      fs.readFileSync(
+        path.join(manifestDir, 'res/values/ic_launcher_background.xml'),
+        'utf8',
+      ),
+      /#101010/,
+    );
+    assert.match(
+      fs.readFileSync(
+        path.join(manifestDir, 'res/drawable/launch_background.xml'),
+        'utf8',
+      ),
+      /@drawable\/splash_logo/,
+    );
+    assert.match(
+      fs.readFileSync(
+        path.join(manifestDir, 'res/values-v31/styles.xml'),
+        'utf8',
+      ),
+      /windowSplashScreenBackground/,
+    );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

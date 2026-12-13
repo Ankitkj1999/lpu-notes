@@ -358,17 +358,34 @@ export function configureAndroidProject({
   const manifest = patchAndroidManifest(fs.readFileSync(manifestPath, 'utf8'));
   fs.writeFileSync(manifestPath, manifest);
 
-  // Adaptive launcher XML (foreground/background PNGs & color created alongside)
-  const anyDpiDir = path.join(appDir, 'src/main/res/mipmap-anydpi-v26');
-  const valuesDir = path.join(appDir, 'src/main/res/values');
-  fs.mkdirSync(anyDpiDir, { recursive: true });
-  fs.mkdirSync(valuesDir, { recursive: true });
+  // Adaptive launcher XML & seamless #101010 splash resources
+  const resDir = path.join(appDir, 'src/main/res');
+  const anyDpiDir = path.join(resDir, 'mipmap-anydpi-v26');
+  const valuesDir = path.join(resDir, 'values');
+  const valuesNightDir = path.join(resDir, 'values-night');
+  const valuesV31Dir = path.join(resDir, 'values-v31');
+  const valuesNightV31Dir = path.join(resDir, 'values-night-v31');
+  const drawableDir = path.join(resDir, 'drawable');
+  const drawableV21Dir = path.join(resDir, 'drawable-v21');
+
+  for (const dir of [
+    anyDpiDir,
+    valuesDir,
+    valuesNightDir,
+    valuesV31Dir,
+    valuesNightV31Dir,
+    drawableDir,
+    drawableV21Dir,
+  ]) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 
   fs.writeFileSync(
     path.join(valuesDir, 'ic_launcher_background.xml'),
     `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#E86A2B</color>
+    <color name="ic_launcher_background">#101010</color>
+    <color name="splash_background">#101010</color>
 </resources>
 `,
   );
@@ -381,6 +398,66 @@ export function configureAndroidProject({
 `;
   fs.writeFileSync(path.join(anyDpiDir, 'ic_launcher.xml'), adaptiveXml);
   fs.writeFileSync(path.join(anyDpiDir, 'ic_launcher_round.xml'), adaptiveXml);
+
+  const launchBgXml = `<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_logo" />
+    </item>
+</layer-list>
+`;
+  fs.writeFileSync(path.join(drawableDir, 'launch_background.xml'), launchBgXml);
+  fs.writeFileSync(path.join(drawableV21Dir, 'launch_background.xml'), launchBgXml);
+
+  const makeLegacyStyles = (normalParent) => `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:navigationBarColor">@color/splash_background</item>
+    </style>
+    <style name="NormalTheme" parent="${normalParent}">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>
+`;
+  fs.writeFileSync(
+    path.join(valuesDir, 'styles.xml'),
+    makeLegacyStyles('@android:style/Theme.Light.NoTitleBar'),
+  );
+  fs.writeFileSync(
+    path.join(valuesNightDir, 'styles.xml'),
+    makeLegacyStyles('@android:style/Theme.Black.NoTitleBar'),
+  );
+
+  const makeV31Styles = (normalParent) => `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_background</item>
+    </style>
+    <style name="NormalTheme" parent="${normalParent}">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>
+`;
+  fs.writeFileSync(
+    path.join(valuesV31Dir, 'styles.xml'),
+    makeV31Styles('@android:style/Theme.Light.NoTitleBar'),
+  );
+  fs.writeFileSync(
+    path.join(valuesNightV31Dir, 'styles.xml'),
+    makeV31Styles('@android:style/Theme.Black.NoTitleBar'),
+  );
 
   return { appId: APP_ID, label: APP_LABEL, signed: hasSigning };
 }
