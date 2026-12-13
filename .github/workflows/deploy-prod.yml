@@ -71,6 +71,7 @@ jobs:
             s = s.replaceAll('"main.dart.js"', `"main.dart.js?v=${v}"`);
             s = s.replaceAll('"flutter_bootstrap.js"', `"flutter_bootstrap.js?v=${v}"`);
             s = s.replaceAll('"lpu_cache_bridge.js"', `"lpu_cache_bridge.js?v=${v}"`);
+            s = s.replaceAll('__LPU_BUILD_VER__', v);
             fs.writeFileSync(file, s);
           }
           const fontManifest = 'build/web/assets/FontManifest.json';

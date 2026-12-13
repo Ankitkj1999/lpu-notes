@@ -149,6 +149,31 @@
 
   <script src="lpu_cache_bridge.js"></script>
   <script>
+    (function () {
+      var v = '__LPU_BUILD_VER__';
+      if (!v || v.indexOf('__') === 0 || !window.fetch) return;
+      var origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        try {
+          var url = typeof input === 'string' ? input : (input && input.url);
+          if (
+            url &&
+            (url.indexOf('FontManifest.json') !== -1 ||
+              url.indexOf('AssetManifest') !== -1 ||
+              url.indexOf('MaterialIcons') !== -1)
+          ) {
+            var u = new URL(url, window.location.origin);
+            if (u.origin === window.location.origin && !u.searchParams.has('v')) {
+              u.searchParams.set('v', v);
+              input = typeof input === 'string' ? u.toString() : new Request(u.toString(), input);
+            }
+          }
+        } catch (_) {}
+        return origFetch(input, init);
+      };
+    })();
+  </script>
+  <script>
     window.addEventListener('flutter-first-frame', function () {
       var splash = document.getElementById('lpu-splash');
       if (splash) {
