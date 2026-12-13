@@ -108,6 +108,7 @@ test('configureAndroidProject sets Play Store ID, SDK levels, ProGuard, Manifest
     );
     assert.match(rootGradle, /if \(name == "screen_protector"\)/);
     assert.match(rootGradle, /apply\(plugin = "kotlin-android"\)/);
+    assert.match(rootGradle, /JvmTarget\.JVM_17/);
 
     const manifest = fs.readFileSync(
       path.join(manifestDir, 'AndroidManifest.xml'),
