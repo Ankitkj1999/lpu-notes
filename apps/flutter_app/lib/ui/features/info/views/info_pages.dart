@@ -204,7 +204,7 @@ class TermsOfUseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _EditorialInfoView(
+    return const _EditorialInfoView(
       eyebrow: 'TERMS OF USE · UPDATED DEC 2026',
       title: 'Fair academic sharing guidelines for a helpful campus community.',
       subtitle:
