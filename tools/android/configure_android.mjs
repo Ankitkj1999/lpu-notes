@@ -29,6 +29,56 @@ export const PROGUARD_RULES = `# Flutter Engine & Plugin Wrappers
 -keep class com.google.android.libraries.identity.googleid.** { *; }
 `;
 
+export function replaceNamedBlock(source, blockName, replacement) {
+  const re = new RegExp(`(^|\\n)[ \\t]*${blockName}\\s*\\{`);
+  const m = re.exec(source);
+  if (!m) {
+    throw new Error(`Could not find ${blockName} { ... } block`);
+  }
+  const blockStart = m.index + (m[1] ? m[1].length : 0);
+  const openBraceIdx = source.indexOf('{', blockStart);
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+
+  for (let i = openBraceIdx; i < source.length; i++) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (quote) {
+      if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      const eol = source.indexOf('\n', i + 2);
+      if (eol === -1) break;
+      i = eol;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      const closeComment = source.indexOf('*/', i + 2);
+      if (closeComment === -1) break;
+      i = closeComment + 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '{') {
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 0) {
+        return source.slice(0, blockStart) + replacement + source.slice(i + 1);
+      }
+    }
+  }
+  throw new Error(`Unclosed ${blockName} { ... } block`);
+}
+
 export function patchBuildGradleKts(source, { hasKeyProperties }) {
   let out = source;
 
@@ -98,9 +148,7 @@ if (keystorePropertiesFile.exists()) {
         }
     }`;
 
-  if (/buildTypes\s*\{[\s\S]*?\n\s*\}/.test(out)) {
-    out = out.replace(/\s*buildTypes\s*\{[\s\S]*?\n\s*\}/, `\n${releaseSigningSetup}`);
-  }
+  out = replaceNamedBlock(out, 'buildTypes', releaseSigningSetup);
 
   return out;
 }
@@ -164,9 +212,7 @@ ${out}`;
         }
     }`;
 
-  if (/buildTypes\s*\{[\s\S]*?\n\s*\}/.test(out)) {
-    out = out.replace(/\s*buildTypes\s*\{[\s\S]*?\n\s*\}/, `\n${releaseSetup}`);
-  }
+  out = replaceNamedBlock(out, 'buildTypes', releaseSetup);
 
   return out;
 }

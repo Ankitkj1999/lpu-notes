@@ -30,9 +30,21 @@ android {
 
     buildTypes {
         release {
+            // TODO: Add your own signing config for the release build.
+            // Don't keep debug keys in production!
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+flutter {
+    source = "../.."
 }
 `;
 
@@ -78,6 +90,13 @@ test('configureAndroidProject sets Play Store ID, SDK levels, ProGuard, Manifest
     assert.match(gradle, /maxOf\(flutter\.targetSdkVersion, 35\)/);
     assert.match(gradle, /signingConfigs\.getByName\("release"\)/);
     assert.match(gradle, /isMinifyEnabled = true/);
+    assert.match(gradle, /kotlin \{[\s\S]*JvmTarget\.JVM_17/);
+    assert.match(gradle, /flutter \{\s*source = "\.\.\/\.\."/);
+    assert.doesNotMatch(gradle, /getByName\("debug"\)/);
+
+    const openBraces = (gradle.match(/\{/g) || []).length;
+    const closeBraces = (gradle.match(/\}/g) || []).length;
+    assert.equal(openBraces, closeBraces);
 
     const manifest = fs.readFileSync(
       path.join(manifestDir, 'AndroidManifest.xml'),
