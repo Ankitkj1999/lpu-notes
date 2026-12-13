@@ -13,6 +13,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late CatalogRepository catalogRepo;
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    catalogRepo = CatalogRepository();
+    await catalogRepo.loadCatalog();
+  });
+
   Finder verticalExplorerScrollable() => find.descendant(
         of: find.byType(RefreshIndicator),
         matching: find.byWidgetPredicate(
@@ -27,9 +35,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     SharedPreferences.setMockInitialValues({});
-    final catalogRepo = CatalogRepository();
-    await catalogRepo.loadCatalog();
-
     final deps = AppDependencies(
       authRepository: AuthRepository(),
       catalogRepository: catalogRepo,
@@ -70,18 +75,19 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(seee, findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('hero featured CTA jumps directly to CSE306 syllabus view',
       (WidgetTester tester) async {
+    stderr.writeln('HERO_TEST: start');
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
     SharedPreferences.setMockInitialValues({});
-    final catalogRepo = CatalogRepository();
-    await catalogRepo.loadCatalog();
-
     final deps = AppDependencies(
       authRepository: AuthRepository(),
       catalogRepository: catalogRepo,
@@ -91,7 +97,6 @@ void main() {
 
     stderr.writeln('HERO_TEST: pumping root');
     await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
-    stderr.writeln('HERO_TEST: settling root');
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),
       EnginePhase.sendSemanticsUpdate,
@@ -110,5 +115,8 @@ void main() {
 
     expect(find.text('Computer Networks'), findsOneWidget);
     expect(find.text('Course Syllabus'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 }

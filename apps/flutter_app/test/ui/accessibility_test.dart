@@ -34,6 +34,14 @@ double _contrastRatio(Color fg, Color bg) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late CatalogRepository catalogRepo;
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    catalogRepo = CatalogRepository();
+    await catalogRepo.loadCatalog();
+  });
+
   test('light and dark ColorSchemes meet WCAG 2.1 AA contrast ratios', () {
     for (final theme in [AppTheme.light(), AppTheme.dark()]) {
       final s = theme.colorScheme;
@@ -63,13 +71,12 @@ void main() {
     WidgetTester tester, {
     required bool dark,
   }) async {
+    stderr.writeln('A11Y_TEST(dark=$dark): start');
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
     SharedPreferences.setMockInitialValues({});
-    final catalogRepo = CatalogRepository();
-    await catalogRepo.loadCatalog();
 
     final themeController = ThemeController();
     if (dark) {
@@ -112,6 +119,9 @@ void main() {
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
     } finally {
       handle.dispose();
     }
