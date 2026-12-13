@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lpu_notes/app.dart';
@@ -87,22 +89,24 @@ void main() {
       themeController: ThemeController(),
     );
 
+    stderr.writeln('HERO_TEST: pumping root');
     await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
+    stderr.writeln('HERO_TEST: settling root');
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),
       EnginePhase.sendSemanticsUpdate,
       const Duration(seconds: 4),
     );
-    debugPrint('hero_test: pumped root');
+    stderr.writeln('HERO_TEST: pumped root');
 
     await tester.tap(find.textContaining('Preview'));
-    debugPrint('hero_test: tapped preview');
+    stderr.writeln('HERO_TEST: tapped preview');
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),
       EnginePhase.sendSemanticsUpdate,
       const Duration(seconds: 4),
     );
-    debugPrint('hero_test: settled cse306');
+    stderr.writeln('HERO_TEST: settled cse306');
 
     expect(find.text('Computer Networks'), findsOneWidget);
     expect(find.text('Course Syllabus'), findsOneWidget);

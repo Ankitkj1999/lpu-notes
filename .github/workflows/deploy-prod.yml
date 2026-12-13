@@ -34,10 +34,12 @@ jobs:
         run: flutter analyze
       - working-directory: apps/flutter_app
         run: |
+          failed=0
           for f in test/data/repositories/catalog_repository_test.dart test/data/services/encrypted_cache_service_test.dart test/data/services/pdf_optimizer_service_test.dart test/ui/optional_blocks_section_test.dart test/ui/info_pages_test.dart test/ui/explorer_navigation_test.dart test/ui/accessibility_test.dart; do
             echo "=== Running $f ==="
-            timeout -k 5 45 flutter test -r expanded "$f"
+            timeout -k 5 35 flutter test -r expanded "$f" || failed=1
           done
+          exit "$failed"
 
   build-web:
     name: Build Flutter Web PWA

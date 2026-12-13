@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -87,27 +88,27 @@ void main() {
 
     final handle = tester.ensureSemantics();
     try {
-      debugPrint('a11y_test(dark=$dark): pumping root');
+      stderr.writeln('A11Y_TEST(dark=$dark): pumping root');
       await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
       await tester.pumpAndSettle(
         const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate,
         const Duration(seconds: 4),
       );
-      debugPrint('a11y_test(dark=$dark): checking root guidelines');
+      stderr.writeln('A11Y_TEST(dark=$dark): checking root guidelines');
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
-      debugPrint('a11y_test(dark=$dark): tapping About');
+      stderr.writeln('A11Y_TEST(dark=$dark): tapping About');
       await tester.tap(find.text('About').first);
       await tester.pumpAndSettle(
         const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate,
         const Duration(seconds: 4),
       );
-      debugPrint('a11y_test(dark=$dark): checking About guidelines');
+      stderr.writeln('A11Y_TEST(dark=$dark): checking About guidelines');
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
