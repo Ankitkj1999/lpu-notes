@@ -1,5 +1,5 @@
 const DEFAULT_ALLOWED_HEADERS =
-  'Authorization, Content-Type, X-Material-Id, X-File-Kind, Range';
+  'Authorization, Content-Type, X-Material-Id, X-File-Kind, Range, If-None-Match';
 const DEFAULT_ALLOWED_METHODS = 'GET, POST, PUT, DELETE, OPTIONS';
 
 export function resolveCorsOrigin(

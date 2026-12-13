@@ -1,12 +1,13 @@
-const SHELL_CACHE = 'lpu-notes-shell-v3';
+const SHELL_CACHE = 'lpu-notes-shell-v4';
 const NETWORK_FIRST_PATHS = new Set([
   '/',
   '/index.html',
   '/main.dart.js',
   '/flutter.js',
   '/flutter_bootstrap.js',
+  '/assets/FontManifest.json',
 ]);
-const IMMUTABLE_ASSETS = /\.(wasm|png|svg|ico|woff2|ttf|otf)$/i;
+const IMMUTABLE_ASSETS = /\.(wasm|png|svg|ico|woff2)$/i;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -40,11 +41,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Always network-first for HTML navigation & unhashed Dart/Flutter JS entrypoints
+  // Always network-first for HTML navigation, unhashed JS entrypoints, & icon font subsets
   if (
     req.mode === 'navigate' ||
     NETWORK_FIRST_PATHS.has(url.pathname) ||
-    url.pathname.endsWith('.js')
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.otf') ||
+    url.pathname.endsWith('.ttf')
   ) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })

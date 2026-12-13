@@ -226,7 +226,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
         final folders = vm.childFolders;
         final isSearching = vm.searchQuery.trim().isNotEmpty;
         final searchResults = vm.searchResults;
-        final featuredNodes = catalog.featuredQuickJumps(limit: 4);
+        final featuredNodes = catalog.featuredQuickJumps(limit: 3);
         final primaryFeatured =
             featuredNodes.isNotEmpty ? featuredNodes.first : null;
 

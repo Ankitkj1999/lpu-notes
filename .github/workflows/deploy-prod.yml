@@ -73,6 +73,12 @@ jobs:
             s = s.replaceAll('"lpu_cache_bridge.js"', `"lpu_cache_bridge.js?v=${v}"`);
             fs.writeFileSync(file, s);
           }
+          const fontManifest = 'build/web/assets/FontManifest.json';
+          if (fs.existsSync(fontManifest)) {
+            let fm = fs.readFileSync(fontManifest, 'utf8');
+            fm = fm.replaceAll('.otf"', `.otf?v=${v}"`).replaceAll('.ttf"', `.ttf?v=${v}"`);
+            fs.writeFileSync(fontManifest, fm);
+          }
           EOF
       - name: Upload Web PWA artifact
         uses: actions/upload-artifact@v4

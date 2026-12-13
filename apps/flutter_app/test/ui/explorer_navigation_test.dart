@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lpu_notes/app.dart';
@@ -82,7 +80,6 @@ void main() {
 
   testWidgets('hero featured CTA jumps directly to CSE306 syllabus view',
       (WidgetTester tester) async {
-    stderr.writeln('HERO_TEST: start');
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -95,23 +92,11 @@ void main() {
       themeController: ThemeController(),
     );
 
-    stderr.writeln('HERO_TEST: pumping root');
     await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 4),
-    );
-    stderr.writeln('HERO_TEST: pumped root');
+    await tester.pumpAndSettle();
 
     await tester.tap(find.textContaining('Preview'));
-    stderr.writeln('HERO_TEST: tapped preview');
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 4),
-    );
-    stderr.writeln('HERO_TEST: settled cse306');
+    await tester.pumpAndSettle();
 
     expect(find.text('Computer Networks'), findsOneWidget);
     expect(find.text('Course Syllabus'), findsOneWidget);
