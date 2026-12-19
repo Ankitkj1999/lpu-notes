@@ -264,6 +264,16 @@ class MaterialRepository {
     return snap.docs.map((d) => MaterialItem.fromMap(d.id, d.data())).toList();
   }
 
+  Stream<int> watchPendingModerationCount() {
+    if (!AppConfig.isFirebaseConfigured) return Stream.value(0);
+    return FirebaseFirestore.instance
+        .collection('materials')
+        .where('status', isEqualTo: 'pending')
+        .limit(99)
+        .snapshots()
+        .map((snap) => snap.docs.length);
+  }
+
   Future<void> moderate({
     required String materialId,
     required String action,

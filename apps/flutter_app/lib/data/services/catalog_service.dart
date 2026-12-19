@@ -214,6 +214,16 @@ class CatalogService {
         .toList();
   }
 
+  Stream<int> watchPendingSuggestionsCount() {
+    if (!AppConfig.isFirebaseConfigured) return Stream.value(0);
+    return FirebaseFirestore.instance
+        .collection('suggestions')
+        .where('status', isEqualTo: 'pending')
+        .limit(99)
+        .snapshots()
+        .map((snap) => snap.docs.length);
+  }
+
   Future<void> reviewSuggestion({
     required String suggestionId,
     required bool approve,

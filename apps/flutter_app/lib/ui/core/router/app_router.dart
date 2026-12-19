@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -262,8 +264,8 @@ class _LpuShellFrame extends StatelessWidget {
           ),
           if (showStaffTabs) ...[
             const NavigationDestination(
-              icon: Icon(Icons.fact_check_outlined),
-              selectedIcon: Icon(Icons.fact_check_rounded),
+              icon: _ReviewBadgeIcon(selected: false),
+              selectedIcon: _ReviewBadgeIcon(selected: true),
               label: 'Review',
             ),
             const NavigationDestination(
@@ -584,6 +586,101 @@ class _HeaderNavLink extends StatelessWidget {
         ),
         child: Text(label),
       ),
+    );
+  }
+}
+
+/// Live pending review count badge shown only to moderators and admins.
+class _ReviewBadgeIcon extends StatefulWidget {
+  const _ReviewBadgeIcon({required this.selected});
+  final bool selected;
+
+  @override
+  State<_ReviewBadgeIcon> createState() => _ReviewBadgeIconState();
+}
+
+class _ReviewBadgeIconState extends State<_ReviewBadgeIcon> {
+  StreamSubscription<int>? _materialsSub;
+  StreamSubscription<int>? _suggestionsSub;
+  int _materialsCount = 0;
+  int _suggestionsCount = 0;
+  bool _materialsLoaded = false;
+  bool _suggestionsLoaded = false;
+  bool _subscribed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_subscribed) return;
+    _subscribed = true;
+    final deps = AppScope.of(context);
+    _materialsSub = deps.materialRepository
+        .watchPendingModerationCount()
+        .listen(
+          (count) {
+            if (!mounted) return;
+            final increased = _materialsLoaded && count > _materialsCount;
+            setState(() {
+              _materialsCount = count;
+              _materialsLoaded = true;
+            });
+            if (increased) {
+              _notifyNewItem('New upload waiting in Review queue');
+            }
+          },
+          onError: (_) {},
+        );
+    _suggestionsSub = deps.catalogRepository
+        .watchPendingSuggestionsCount()
+        .listen(
+          (count) {
+            if (!mounted) return;
+            final increased = _suggestionsLoaded && count > _suggestionsCount;
+            setState(() {
+              _suggestionsCount = count;
+              _suggestionsLoaded = true;
+            });
+            if (increased) {
+              _notifyNewItem('New course request waiting in Review queue');
+            }
+          },
+          onError: (_) {},
+        );
+  }
+
+  void _notifyNewItem(String message) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: SnackBarAction(
+          label: 'Review',
+          onPressed: () {
+            if (mounted) context.go('/moderation');
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _materialsSub?.cancel();
+    _suggestionsSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = _materialsCount + _suggestionsCount;
+    final icon = Icon(
+      widget.selected ? Icons.fact_check_rounded : Icons.fact_check_outlined,
+    );
+    if (total <= 0) return icon;
+    return Badge(
+      label: Text(total > 99 ? '99+' : '$total'),
+      child: icon,
     );
   }
 }

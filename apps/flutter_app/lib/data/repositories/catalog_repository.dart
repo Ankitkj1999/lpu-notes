@@ -299,6 +299,10 @@ class CatalogRepository extends ChangeNotifier {
     return _catalogService.fetchPendingSuggestions();
   }
 
+  Stream<int> watchPendingSuggestionsCount() {
+    return _catalogService.watchPendingSuggestionsCount();
+  }
+
   Future<void> reviewSuggestion({
     required String suggestionId,
     required bool approve,
