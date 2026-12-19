@@ -605,4 +605,44 @@ describe('LPU Notes Cloudflare Worker (v2 flat + multi-format)', () => {
     );
     expect(res.status).toBe(401);
   });
+
+  it('calls fetchFn without binding `this` to FirestoreClient (avoids CF Illegal invocation)', async () => {
+    const bucket = new InMemoryR2Bucket();
+    const bytes = new TextEncoder().encode('%PDF-1.7\nok');
+    await bucket.put('published/CSC104/syllabus_csc104.pdf', bytes.buffer);
+
+    let capturedThis: unknown = 'unset';
+    const worker = createHandler({
+      verifyToken: async () => ({ uid: 'stu_1' }),
+      fetchFn: async function (this: unknown) {
+        capturedThis = this;
+        return new Response(
+          JSON.stringify({
+            fields: {
+              courseCode: { stringValue: 'CSC104' },
+              title: { stringValue: 'IT Fundamentals Syllabus' },
+              r2Key: { stringValue: 'published/CSC104/syllabus_csc104.pdf' },
+              fileExt: { stringValue: 'pdf' },
+              mimeType: { stringValue: 'application/pdf' },
+              sha256: { stringValue: 'e'.repeat(64) },
+              sizeBytes: { integerValue: String(bytes.byteLength) },
+              status: { stringValue: 'published' },
+              uploaderUid: { stringValue: 'seed' },
+              version: { integerValue: '1' },
+            },
+          }),
+          { status: 200 },
+        );
+      },
+    });
+
+    const res = await worker.fetch(
+      new Request('https://api.test/v1/materials/syllabus_csc104/stream', {
+        headers: { Authorization: 'Bearer tok' },
+      }),
+      makeEnv(bucket),
+    );
+    expect(res.status).toBe(200);
+    expect(capturedThis).toBeUndefined();
+  });
 });

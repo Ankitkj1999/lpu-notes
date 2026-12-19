@@ -240,7 +240,8 @@ function parseByteRange(
 
 export function createHandler(deps: HandlerDependencies = {}) {
   const tokenVerifier = deps.verifyToken ?? verifyFirebaseJwt;
-  const fetchFn = deps.fetchFn ?? fetch;
+  const fetchFn: typeof fetch =
+    deps.fetchFn ?? ((input, init) => globalThis.fetch(input, init));
 
   return {
     async fetch(request: Request, env: Env): Promise<Response> {

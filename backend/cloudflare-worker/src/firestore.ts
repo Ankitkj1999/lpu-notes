@@ -83,10 +83,18 @@ export class FirestoreHttpError extends Error {
 }
 
 export class FirestoreClient {
+  private readonly fetchFn: typeof fetch;
+
   constructor(
     private readonly projectId: string,
-    private readonly fetchFn: typeof fetch = fetch,
-  ) {}
+    fetchFn?: typeof fetch,
+  ) {
+    // Wrap fetch so Cloudflare Workers never throws "Illegal invocation"
+    // from calling globalThis.fetch with `this === FirestoreClient`.
+    this.fetchFn = fetchFn
+      ? (input, init) => fetchFn(input, init)
+      : (input, init) => globalThis.fetch(input, init);
+  }
 
   private docPath(path: string): string {
     const cleanPath = path.replace(/^\/+/, '');
