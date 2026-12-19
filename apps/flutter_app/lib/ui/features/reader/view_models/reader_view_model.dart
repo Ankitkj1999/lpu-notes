@@ -88,7 +88,7 @@ class ReaderViewModel extends ChangeNotifier {
             idToken: await _authRepo.getIdToken(),
             asAttachment: true,
           );
-      return saveOrDownloadFile(
+      return await saveOrDownloadFile(
         filename: target.downloadFileName,
         mimeType: target.mimeType,
         bytes: fileBytes,

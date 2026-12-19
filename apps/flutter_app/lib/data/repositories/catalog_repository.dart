@@ -101,12 +101,12 @@ class CatalogRepository extends ChangeNotifier {
   /// courses pinned while browsing as a guest.
   Future<void> mergeRemoteSavedCourses(List<String> remoteCodes) async {
     if (remoteCodes.isEmpty) return;
-    final merged = <String>[
+    final merged = <String>{
       ..._savedCourseCodes,
       ...remoteCodes
           .map((e) => e.trim().toUpperCase())
           .where((e) => e.isNotEmpty),
-    ].toSet().toList();
+    }.toList();
     if (listEquals(merged, _savedCourseCodes)) return;
     _savedCourseCodes = merged;
     await _persistLocalSavedCourses();
