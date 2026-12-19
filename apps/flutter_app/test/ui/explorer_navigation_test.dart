@@ -90,7 +90,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('B.Tech Computer Science & Engineering'), findsOneWidget);
+    // Curricula sort alphabetically; "B.Tech CSE — AI, ML & Data Science" is first and visible
+    expect(find.text('B.Tech CSE — AI, ML & Data Science'), findsOneWidget);
     expect(find.textContaining('Add all'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());

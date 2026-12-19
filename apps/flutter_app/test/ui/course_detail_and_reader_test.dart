@@ -95,8 +95,11 @@ void main() {
     expect(find.text('OSI & TCP/IP Reference Model Lecture Slides'), findsOneWidget);
     expect(find.text('Mid-Term & End-Term Solved PYQs (2023–2025)'), findsNothing);
 
-    // Filter to empty category -> shows helpful upload CTA
-    await tester.tap(find.widgetWithText(FilterChip, 'Lab Manual'));
+    // Filter to empty category -> scroll chip into view first since row scrolls horizontally
+    final labChip = find.widgetWithText(FilterChip, 'Lab Manual');
+    await tester.ensureVisible(labChip);
+    await tester.pump();
+    await tester.tap(labChip);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('No Lab Manual uploaded yet'), findsOneWidget);
