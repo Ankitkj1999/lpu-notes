@@ -25,131 +25,181 @@ class MaterialCard extends StatelessWidget {
     return InteractiveCard(
       accentColor: accent,
       onTap: onOpen,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(
-                _iconForItem(item),
-                color: accent,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      _Badge(label: item.type.label),
-                      _Badge(
-                        label: item.formatBadgeLabel,
-                        isMono: true,
-                        color: accent,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < 430;
+          final iconSize = isCompact ? 38.0 : 44.0;
+          final hGap = isCompact ? 10.0 : 14.0;
+          final pad = isCompact ? 13.0 : 16.0;
+
+          final upvoteWidget = isCompact
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton.outlined(
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
                       ),
-                      if (item.term != null && item.term!.isNotEmpty)
-                        _Badge(label: item.term!),
-                      if (isCachedOffline)
-                        _Badge(
-                          label: 'Offline Ready',
-                          color: Colors.green.shade700,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    item.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      onPressed: onUpvote,
+                      icon: const Icon(Icons.arrow_upward_rounded, size: 17),
+                      tooltip: 'Helpful',
                     ),
-                  ),
-                  if (item.description != null &&
-                      item.description!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(width: 6),
                     Text(
-                      item.description!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      '${item.upvotes}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton.outlined(
+                      onPressed: onUpvote,
+                      icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                      tooltip: 'Helpful',
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${item.upvotes}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                );
+
+          return Padding(
+            padding: EdgeInsets.all(pad),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: iconSize,
+                  height: iconSize,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    _iconForItem(item),
+                    color: accent,
+                    size: isCompact ? 20 : 22,
+                  ),
+                ),
+                SizedBox(width: hGap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
+                          _Badge(label: item.type.label),
+                          _Badge(
+                            label: item.formatBadgeLabel,
+                            isMono: true,
+                            color: accent,
+                          ),
+                          if (item.term != null && item.term!.isNotEmpty)
+                            _Badge(label: item.term!),
+                          if (isCachedOffline)
+                            _Badge(
+                              label: 'Offline Ready',
+                              color: theme.brightness == Brightness.dark
+                                  ? const Color(0xFF4ADE80)
+                                  : Colors.green.shade700,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        item.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (item.description != null &&
+                          item.description!.trim().isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          item.description!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  item.uploaderName,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              if (item.uploaderIsLpuVerified) ...[
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.verified_rounded,
+                                  size: 14,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ],
+                            ],
+                          ),
                           Text(
-                            item.uploaderName,
+                            item.format == MaterialFormat.pdf &&
+                                    item.pageCount > 0
+                                ? '${item.pageCount} pages · ${item.formattedSize}'
+                                : item.formattedSize,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
-                          if (item.uploaderIsLpuVerified) ...[
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.verified_rounded,
-                              size: 14,
+                          Text(
+                            item.isInlineViewable
+                                ? 'View / Download'
+                                : 'Download',
+                            style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w700,
                             ),
-                          ],
+                          ),
                         ],
                       ),
-                      Text(
-                        item.format == MaterialFormat.pdf && item.pageCount > 0
-                            ? '${item.pageCount} pages · ${item.formattedSize}'
-                            : item.formattedSize,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        item.isInlineViewable ? 'View / Download' : 'Download',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      if (isCompact) ...[
+                        const SizedBox(height: 10),
+                        upvoteWidget,
+                      ],
                     ],
                   ),
+                ),
+                if (!isCompact) ...[
+                  const SizedBox(width: 10),
+                  upvoteWidget,
                 ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              children: [
-                IconButton.outlined(
-                  onPressed: onUpvote,
-                  icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                  tooltip: 'Helpful',
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${item.upvotes}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
               ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

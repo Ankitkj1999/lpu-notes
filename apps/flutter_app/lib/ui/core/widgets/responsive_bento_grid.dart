@@ -2,18 +2,24 @@ import 'package:flutter/material.dart';
 
 /// Responsive multi-column grid whose rows automatically expand to match
 /// the tallest item, preventing clipping when users scale system font sizes.
+///
+/// Uses floor division against [minItemWidth] so cards never shrink below a
+/// readable width on smaller mobile devices (1 column on phones, 2 on tablets,
+/// up to [maxColumns] on desktop).
 class ResponsiveBentoGrid extends StatelessWidget {
   const ResponsiveBentoGrid({
     super.key,
     required this.itemCount,
     required this.itemBuilder,
-    this.maxItemWidth = 360,
+    this.minItemWidth = 290,
+    this.maxColumns = 3,
     this.spacing = 12,
   });
 
   final int itemCount;
   final Widget Function(BuildContext context, int index) itemBuilder;
-  final double maxItemWidth;
+  final double minItemWidth;
+  final int maxColumns;
   final double spacing;
 
   @override
@@ -25,7 +31,9 @@ class ResponsiveBentoGrid extends StatelessWidget {
         final width = constraints.maxWidth;
         final columns = width <= 0
             ? 1
-            : (width / maxItemWidth).ceil().clamp(1, 3);
+            : ((width + spacing) / (minItemWidth + spacing))
+                .floor()
+                .clamp(1, maxColumns);
         final rows = <Widget>[];
 
         for (var start = 0; start < itemCount; start += columns) {

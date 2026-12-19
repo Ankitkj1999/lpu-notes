@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/domain/models/course_models.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
-import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
 import 'package:lpu_notes/ui/core/widgets/interactive_card.dart';
 import 'package:lpu_notes/ui/core/widgets/responsive_bento_grid.dart';
 import 'package:lpu_notes/ui/core/widgets/school_visuals.dart';
+import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 
 class MyCoursesScreen extends StatefulWidget {
   const MyCoursesScreen({super.key});
@@ -61,14 +61,10 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
             : const <CourseItem>[];
         final starters = catalog.starterHighlights(limit: 6);
 
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1080),
-            child: RefreshIndicator(
-              onRefresh: catalog.loadCatalog,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
-                children: [
+        return StickyFooterScrollView(
+          maxWidth: 1080,
+          onRefresh: catalog.loadCatalog,
+          children: [
                   if (saved.isEmpty) ...[
                     _WelcomeIntroCard(
                       courseCount: catalog.visibleCourses.length,
@@ -78,13 +74,10 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                     ),
                     const SizedBox(height: 18),
                   ] else ...[
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 10,
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Column(
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 680;
+                        final heading = Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Semantics(
@@ -103,8 +96,8 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                               ),
                             ),
                           ],
-                        ),
-                        Wrap(
+                        );
+                        final actions = Wrap(
                           spacing: 8,
                           runSpacing: 8,
                           children: [
@@ -116,12 +109,34 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                             ),
                             FilledButton.icon(
                               onPressed: () => context.go('/contribute'),
-                              icon: const Icon(Icons.upload_file_rounded, size: 18),
+                              icon: const Icon(
+                                Icons.upload_file_rounded,
+                                size: 18,
+                              ),
                               label: const Text('Contribute'),
                             ),
                           ],
-                        ),
-                      ],
+                        );
+
+                        if (isWide) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(child: heading),
+                              const SizedBox(width: 16),
+                              actions,
+                            ],
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            heading,
+                            const SizedBox(height: 12),
+                            actions,
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 14),
                   ],
@@ -194,7 +209,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                     const SizedBox(height: 16),
                     ResponsiveBentoGrid(
                       itemCount: saved.length,
-                      maxItemWidth: 350,
+                      minItemWidth: 290,
                       spacing: 12,
                       itemBuilder: (context, idx) {
                         final course = saved[idx];
@@ -230,7 +245,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                     const SizedBox(height: 10),
                     ResponsiveBentoGrid(
                       itemCount: starters.length,
-                      maxItemWidth: 340,
+                      minItemWidth: 290,
                       spacing: 12,
                       itemBuilder: (context, idx) {
                         final course = starters[idx];
@@ -247,11 +262,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                   _ContributeCallout(
                     onContribute: () => context.go('/contribute'),
                   ),
-                  const AppFooter(),
                 ],
-              ),
-            ),
-          ),
         );
       },
     );
@@ -276,16 +287,18 @@ class _WelcomeIntroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? const [Color(0xFF1A222D), Color(0xFF231813)]
-              : const [Color(0xFFFFF3E8), Color(0xFFF6F2EB)],
+              ? const [Color(0xFF171717), Color(0xFF21180F)]
+              : const [Color(0xFFFFF7ED), Color(0xFFF1F5F9)],
         ),
         border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.24),
+          color: isDark
+              ? const Color(0xFF38240F)
+              : theme.colorScheme.primary.withValues(alpha: 0.24),
         ),
       ),
       child: Column(
@@ -361,31 +374,40 @@ class _MyCourseCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: style.accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    course.code,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontFamily: 'monospace',
-                      fontWeight: FontWeight.w800,
-                      color: theme.colorScheme.onSurface,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: style.accent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Text(
+                      course.code,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w800,
+                        color: theme.colorScheme.onSurface,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                if (course.credits != null)
+                if (course.credits != null) ...[
+                  const SizedBox(width: 8),
                   Text(
                     '${course.credits} cr',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                ],
                 const Spacer(),
                 IconButton(
+                  visualDensity: VisualDensity.compact,
                   tooltip: 'Remove ${course.code} from My Courses',
                   onPressed: onRemove,
                   icon: const Icon(Icons.bookmark_remove_outlined, size: 18),
@@ -401,7 +423,7 @@ class _MyCourseCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -414,11 +436,17 @@ class _MyCourseCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  'Open Syllabus →',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+                const SizedBox(width: 8),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: Text(
+                    'Open Syllabus →',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -530,32 +558,79 @@ class _CourseSearchRow extends StatelessWidget {
     return InteractiveCard(
       accentColor: style.accent,
       onTap: onOpen,
-      child: ListTile(
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: style.accent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(style.icon, color: style.accent, size: 20),
-        ),
-        title: Text(
-          '${course.code} · ${course.title}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(course.subjectCategory),
-        trailing: isSaved
-            ? FilledButton.tonalIcon(
-                onPressed: onToggleSave,
-                icon: const Icon(Icons.check_rounded, size: 16),
-                label: const Text('Added'),
-              )
-            : OutlinedButton.icon(
-                onPressed: onToggleSave,
-                icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Add'),
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < 460;
+          final actionButton = isSaved
+              ? FilledButton.tonalIcon(
+                  onPressed: onToggleSave,
+                  icon: const Icon(Icons.check_rounded, size: 16),
+                  label: const Text('Added'),
+                )
+              : OutlinedButton.icon(
+                  onPressed: onToggleSave,
+                  icon: const Icon(Icons.add_rounded, size: 16),
+                  label: const Text('Add'),
+                );
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: style.accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(style.icon, color: style.accent, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${course.code} · ${course.title}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            course.subjectCategory,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!isCompact) ...[
+                      const SizedBox(width: 12),
+                      actionButton,
+                    ],
+                  ],
+                ),
+                if (isCompact) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: actionButton,
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -570,36 +645,51 @@ class _ContributeCallout extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       color: theme.colorScheme.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 10,
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.volunteer_activism_outlined,
-                    color: theme.colorScheme.primary),
-                const SizedBox(width: 10),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: Text(
-                    'Have PDFs, faculty PPTs, handwritten notes, or PYQs? Upload directly from your device to help classmates.',
-                    style: theme.textTheme.bodyMedium,
-                  ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 560;
+          final infoRow = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.volunteer_activism_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Have PDFs, faculty PPTs, handwritten notes, or PYQs? Upload directly from your device to help classmates.',
+                  style: theme.textTheme.bodyMedium,
                 ),
-              ],
-            ),
-            FilledButton.tonalIcon(
-              onPressed: onContribute,
-              icon: const Icon(Icons.upload_file_rounded, size: 18),
-              label: const Text('Upload Material'),
-            ),
-          ],
-        ),
+              ),
+            ],
+          );
+          final cta = FilledButton.tonalIcon(
+            onPressed: onContribute,
+            icon: const Icon(Icons.upload_file_rounded, size: 18),
+            label: const Text('Upload Material'),
+          );
+
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: isWide
+                ? Row(
+                    children: [
+                      Expanded(child: infoRow),
+                      const SizedBox(width: 16),
+                      cta,
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      infoRow,
+                      const SizedBox(height: 12),
+                      cta,
+                    ],
+                  ),
+          );
+        },
       ),
     );
   }

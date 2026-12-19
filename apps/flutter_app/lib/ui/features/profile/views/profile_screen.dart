@@ -3,8 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/domain/models/app_user.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
-import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
+import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -111,12 +111,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context, _) {
         final user = deps.authRepository.user;
 
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 820),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-              children: [
+        return StickyFooterScrollView(
+          maxWidth: 820,
+          topPadding: 20,
+          children: [
                 Wrap(
                   spacing: 12,
                   runSpacing: 8,
@@ -171,10 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onDeleteAccount: _deleting ? null : _confirmAndDeleteAccount,
                   ),
                 ],
-                const AppFooter(),
               ],
-            ),
-          ),
         );
       },
     );
@@ -339,78 +334,91 @@ class _MetricsPlaceholderCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 220),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerLowest,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$cachedCount cached PDFs',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '$cachedSizeLabel stored encrypted on device',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: onOpenOffline,
-                          child: const Text('Open Offline Library'),
-                        ),
-                      ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final cardA = Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: theme.colorScheme.outlineVariant,
                     ),
                   ),
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 220),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerLowest,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$cachedCount cached PDFs',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Subject Time & Insights',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$cachedSizeLabel stored encrypted on device',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Coming soon — track hours spent per course & exam prep.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: onOpenOffline,
+                        child: const Text('Open Offline Library'),
+                      ),
+                    ],
+                  ),
+                );
+                final cardB = Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: theme.colorScheme.outlineVariant,
                     ),
                   ),
-                ),
-              ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Subject Time & Insights',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Coming soon — track hours spent per course & exam prep.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+
+                if (constraints.maxWidth >= 520) {
+                  return IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: cardA),
+                        const SizedBox(width: 12),
+                        Expanded(child: cardB),
+                      ],
+                    ),
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    cardA,
+                    const SizedBox(height: 12),
+                    cardB,
+                  ],
+                );
+              },
             ),
           ],
         ),

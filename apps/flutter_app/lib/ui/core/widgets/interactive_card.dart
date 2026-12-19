@@ -6,7 +6,7 @@ class InteractiveCard extends StatefulWidget {
     super.key,
     required this.child,
     required this.onTap,
-    this.borderRadius = 16,
+    this.borderRadius = 12,
     this.accentColor,
   });
 
@@ -26,9 +26,14 @@ class _InteractiveCardState extends State<InteractiveCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final accent = widget.accentColor ?? theme.colorScheme.primary;
     final radius = BorderRadius.circular(widget.borderRadius);
     final active = _hovered || _focused;
+    final baseBg = theme.colorScheme.surfaceContainerLowest;
+    final hoverBg = isDark
+        ? Color.alphaBlend(accent.withValues(alpha: 0.06), baseBg)
+        : Color.alphaBlend(accent.withValues(alpha: 0.035), baseBg);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -38,20 +43,20 @@ class _InteractiveCardState extends State<InteractiveCard> {
         duration: const Duration(milliseconds: 160),
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerLowest,
+          color: active ? hoverBg : baseBg,
           borderRadius: radius,
           border: Border.all(
             width: _focused ? 2 : 1,
             color: active
-                ? accent.withValues(alpha: _focused ? 0.9 : 0.55)
+                ? accent.withValues(alpha: _focused ? 0.9 : 0.65)
                 : theme.colorScheme.outlineVariant,
           ),
           boxShadow: active
               ? [
                   BoxShadow(
-                    color: accent.withValues(alpha: 0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                    color: accent.withValues(alpha: isDark ? 0.12 : 0.07),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
                   ),
                 ]
               : const [],

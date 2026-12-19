@@ -5,6 +5,7 @@ import 'package:lpu_notes/data/services/encrypted_cache_service.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
+import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 
 class OfflineLibraryScreen extends StatefulWidget {
   const OfflineLibraryScreen({super.key});
@@ -50,46 +51,65 @@ class _OfflineLibraryScreenState extends State<OfflineLibraryScreen> {
     final maxMb = (cache.maxBytes / (1024 * 1024)).round();
     final theme = Theme.of(context);
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 900),
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Row(
+    return StickyFooterScrollView(
+      maxWidth: 900,
+      topPadding: 20,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 560;
+            final heading = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Offline Encrypted Library',
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Stored encrypted inside your app sandbox — zero re-downloads when unchanged.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Offline Encrypted Library',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: _entries.isEmpty
-                      ? null
-                      : () async {
-                          await cache.clearUnpinned();
-                          await _load();
-                        },
-                  icon: const Icon(Icons.cleaning_services_outlined),
-                  label: const Text('Clear Unpinned'),
+                const SizedBox(height: 4),
+                Text(
+                  'Stored encrypted inside your app sandbox — zero re-downloads when unchanged.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
-            ),
+            );
+            final clearButton = TextButton.icon(
+              onPressed: _entries.isEmpty
+                  ? null
+                  : () async {
+                      await cache.clearUnpinned();
+                      await _load();
+                    },
+              icon: const Icon(Icons.cleaning_services_outlined),
+              label: const Text('Clear Unpinned'),
+            );
+
+            if (isWide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: heading),
+                  const SizedBox(width: 12),
+                  clearButton,
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                heading,
+                const SizedBox(height: 8),
+                clearButton,
+              ],
+            );
+          },
+        ),
             const SizedBox(height: 14),
             Card(
               color: theme.colorScheme.surfaceContainerLow,
@@ -199,9 +219,7 @@ class _OfflineLibraryScreenState extends State<OfflineLibraryScreen> {
                   ),
                 );
               }),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

@@ -323,11 +323,11 @@ class _LpuShellFrame extends StatelessWidget {
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
+                                      Color(0xFFF97316),
                                       Color(0xFFC2410C),
-                                      Color(0xFF9A3412),
                                     ],
                                   ),
-                                  borderRadius: BorderRadius.circular(9),
+                                  borderRadius: BorderRadius.circular(8),
                                   boxShadow: [
                                     BoxShadow(
                                       color: theme.colorScheme.primary
@@ -430,14 +430,18 @@ class _LpuShellFrame extends StatelessWidget {
                   const SizedBox(width: 4),
                   if (user.isGuest)
                     Padding(
-                      padding: const EdgeInsets.only(right: 12),
+                      padding: const EdgeInsets.only(right: 10),
                       child: FilledButton.tonalIcon(
                         onPressed: () => ensureAuthenticated(
                           context,
                           actionLabel: 'sync & unlock full notes',
                         ),
                         icon: const Icon(Icons.login_rounded, size: 18),
-                        label: const Text('Google Sign-In'),
+                        label: Text(
+                          constraints.maxWidth < 460
+                              ? 'Sign In'
+                              : 'Google Sign-In',
+                        ),
                       ),
                     )
                   else

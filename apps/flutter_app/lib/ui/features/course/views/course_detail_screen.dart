@@ -6,10 +6,10 @@ import 'package:lpu_notes/config/app_config.dart';
 import 'package:lpu_notes/domain/models/course_models.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
-import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 import 'package:lpu_notes/ui/core/widgets/school_visuals.dart';
+import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 import 'package:lpu_notes/ui/features/explorer/views/widgets/material_card.dart';
 
 class CourseDetailScreen extends StatefulWidget {
@@ -144,14 +144,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           typeCounts[m.type] = (typeCounts[m.type] ?? 0) + 1;
         }
 
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1020),
-            child: RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
-                children: [
+        return StickyFooterScrollView(
+          maxWidth: 1020,
+          onRefresh: _load,
+          children: [
                   // Back links for direct deep-link visitors
                   Align(
                     alignment: Alignment.centerLeft,
@@ -180,107 +176,132 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   const SizedBox(height: 6),
                   // Course header
                   Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Wrap(
-                        spacing: 14,
-                        runSpacing: 14,
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 580),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: style.accent.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(13),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 740;
+                        final headerInfo = Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: style.accent.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                style.icon,
+                                color: style.accent,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      course.title,
+                                      style: theme.textTheme.headlineSmall,
+                                    ),
                                   ),
-                                  child: Icon(style.icon,
-                                      color: style.accent, size: 24),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
                                     children: [
-                                      Semantics(
-                                        header: true,
-                                        child: Text(
-                                          course.title,
-                                          style: theme.textTheme.headlineSmall,
+                                      _Pill(
+                                        label: course.code,
+                                        mono: true,
+                                        color: style.accent,
+                                      ),
+                                      _Pill(
+                                        label: course.subjectCategory,
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                      if (course.credits != null)
+                                        _Pill(
+                                          label: '${course.credits} Credits',
+                                          color: theme.colorScheme.primary,
                                         ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: 6,
-                                        children: [
-                                          _Pill(
-                                            label: course.code,
-                                            mono: true,
-                                            color: style.accent,
-                                          ),
-                                          _Pill(
-                                            label: course.subjectCategory,
-                                            color: theme.colorScheme.onSurfaceVariant,
-                                          ),
-                                          if (course.credits != null)
-                                            _Pill(
-                                              label: '${course.credits} Credits',
-                                              color: theme.colorScheme.primary,
-                                            ),
-                                          if (course.ltp != null)
-                                            _Pill(
-                                              label: 'L-T-P ${course.ltp}',
-                                              color: theme.colorScheme.onSurfaceVariant,
-                                            ),
-                                        ],
-                                      ),
+                                      if (course.ltp != null)
+                                        _Pill(
+                                          label: 'L-T-P ${course.ltp}',
+                                          color: theme
+                                              .colorScheme.onSurfaceVariant,
+                                        ),
                                     ],
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              IconButton.outlined(
-                                tooltip: 'Copy share link',
-                                onPressed: _copyShareLink,
-                                icon: const Icon(Icons.share_outlined, size: 18),
-                              ),
-                              isSaved
-                                  ? FilledButton.tonalIcon(
-                                      onPressed: () => _toggleSave(course),
-                                      icon: const Icon(Icons.bookmark_added_rounded,
-                                          size: 18),
-                                      label: const Text('In My Courses'),
-                                    )
-                                  : OutlinedButton.icon(
-                                      onPressed: () => _toggleSave(course),
-                                      icon: const Icon(Icons.bookmark_add_outlined,
-                                          size: 18),
-                                      label: const Text('Add to My Courses'),
+                          ],
+                        );
+
+                        final actionBar = Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            IconButton.outlined(
+                              tooltip: 'Copy share link',
+                              onPressed: _copyShareLink,
+                              icon:
+                                  const Icon(Icons.share_outlined, size: 18),
+                            ),
+                            isSaved
+                                ? FilledButton.tonalIcon(
+                                    onPressed: () => _toggleSave(course),
+                                    icon: const Icon(
+                                      Icons.bookmark_added_rounded,
+                                      size: 18,
                                     ),
-                              FilledButton.icon(
-                                onPressed: () => context.push(
-                                  '/upload?course=${course.code}',
-                                ),
-                                icon: const Icon(Icons.upload_file_rounded, size: 18),
-                                label: const Text('Upload Material'),
+                                    label: const Text('In My Courses'),
+                                  )
+                                : OutlinedButton.icon(
+                                    onPressed: () => _toggleSave(course),
+                                    icon: const Icon(
+                                      Icons.bookmark_add_outlined,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Add to My Courses'),
+                                  ),
+                            FilledButton.icon(
+                              onPressed: () => context.push(
+                                '/upload?course=${course.code}',
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
+                              icon: const Icon(
+                                Icons.upload_file_rounded,
+                                size: 18,
+                              ),
+                              label: const Text('Upload Material'),
+                            ),
+                          ],
+                        );
+
+                        return Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: isWide
+                              ? Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(child: headerInfo),
+                                    const SizedBox(width: 16),
+                                    actionBar,
+                                  ],
+                                )
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    headerInfo,
+                                    const SizedBox(height: 14),
+                                    actionBar,
+                                  ],
+                                ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -414,12 +435,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         ),
                       ),
                     ),
-
-                  const AppFooter(),
                 ],
-              ),
-            ),
-          ),
         );
       },
     );
@@ -446,27 +462,24 @@ class _SyllabusHighlightCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1F1915) : const Color(0xFFFFF5ED),
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? const Color(0xFF21180F) : const Color(0xFFFFF7ED),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: theme.colorScheme.primary.withValues(alpha: 0.35),
         ),
       ),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 620;
+          final info = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.menu_book_rounded,
@@ -474,8 +487,7 @@ class _SyllabusHighlightCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -505,9 +517,10 @@ class _SyllabusHighlightCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          Wrap(
+          );
+          final actions = Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               if (extraVersions > 0)
                 TextButton(
@@ -520,8 +533,27 @@ class _SyllabusHighlightCard extends StatelessWidget {
                 label: const Text('Open Syllabus'),
               ),
             ],
-          ),
-        ],
+          );
+
+          if (isWide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: info),
+                const SizedBox(width: 14),
+                actions,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              info,
+              const SizedBox(height: 12),
+              actions,
+            ],
+          );
+        },
       ),
     );
   }

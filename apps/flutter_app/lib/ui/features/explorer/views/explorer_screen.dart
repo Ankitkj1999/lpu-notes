@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:lpu_notes/domain/models/course_models.dart';
 import 'package:lpu_notes/domain/models/suggestion_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
-import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 import 'package:lpu_notes/ui/core/widgets/interactive_card.dart';
 import 'package:lpu_notes/ui/core/widgets/school_visuals.dart';
+import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 
 enum _ExploreMode { courses, curricula }
 
@@ -194,68 +194,81 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
         );
         final curricula = catalog.curriculaForSchool(_selectedSchoolId);
 
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1080),
-            child: RefreshIndicator(
-              onRefresh: catalog.loadCatalog,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
-                children: [
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+        return StickyFooterScrollView(
+          maxWidth: 1080,
+          onRefresh: catalog.loadCatalog,
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 700;
+                final heading = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Explore Courses & Curricula',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${catalog.visibleCourses.length} verified LPU courses · Add any subject to My Courses',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                );
+                final modeToggle = SegmentedButton<_ExploreMode>(
+                  segments: const [
+                    ButtonSegment(
+                      value: _ExploreMode.courses,
+                      icon: Icon(Icons.search_rounded, size: 17),
+                      label: Text('By Code'),
+                    ),
+                    ButtonSegment(
+                      value: _ExploreMode.curricula,
+                      icon: Icon(Icons.layers_outlined, size: 17),
+                      label: Text('Schools & Curricula'),
+                    ),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (next) {
+                    final selected = next.first;
+                    setState(() => _mode = selected);
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.go(
+                        selected == _ExploreMode.curricula
+                            ? '/explore?view=curricula'
+                            : '/explore',
+                      );
+                    }
+                  },
+                );
+
+                if (isWide) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              'Explore Courses & Curricula',
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${catalog.visibleCourses.length} verified LPU courses · Add any subject to My Courses',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SegmentedButton<_ExploreMode>(
-                        segments: const [
-                          ButtonSegment(
-                            value: _ExploreMode.courses,
-                            icon: Icon(Icons.search_rounded, size: 17),
-                            label: Text('By Code'),
-                          ),
-                          ButtonSegment(
-                            value: _ExploreMode.curricula,
-                            icon: Icon(Icons.layers_outlined, size: 17),
-                            label: Text('Schools & Curricula'),
-                          ),
-                        ],
-                        selected: {_mode},
-                        onSelectionChanged: (next) {
-                          final selected = next.first;
-                          setState(() => _mode = selected);
-                          if (GoRouter.maybeOf(context) != null) {
-                            context.go(
-                              selected == _ExploreMode.curricula
-                                  ? '/explore?view=curricula'
-                                  : '/explore',
-                            );
-                          }
-                        },
-                      ),
+                      Expanded(child: heading),
+                      const SizedBox(width: 16),
+                      modeToggle,
                     ],
-                  ),
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    heading,
+                    const SizedBox(height: 12),
+                    modeToggle,
+                  ],
+                );
+              },
+            ),
                   const SizedBox(height: 16),
 
                   if (_mode == _ExploreMode.courses) ...[
@@ -401,12 +414,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                         ),
                       ),
                   ],
-
-                  const AppFooter(),
                 ],
-              ),
-            ),
-          ),
         );
       },
     );
@@ -443,32 +451,79 @@ class _CourseListRow extends StatelessWidget {
     return InteractiveCard(
       accentColor: style.accent,
       onTap: onOpen,
-      child: ListTile(
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: style.accent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Icon(style.icon, color: style.accent, size: 20),
-        ),
-        title: Text(
-          '${course.code} · ${course.title}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(metaParts.join(' · ')),
-        trailing: isSaved
-            ? FilledButton.tonalIcon(
-                onPressed: onToggleSave,
-                icon: const Icon(Icons.check_rounded, size: 16),
-                label: const Text('Added'),
-              )
-            : OutlinedButton.icon(
-                onPressed: onToggleSave,
-                icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Add'),
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < 460;
+          final actionButton = isSaved
+              ? FilledButton.tonalIcon(
+                  onPressed: onToggleSave,
+                  icon: const Icon(Icons.check_rounded, size: 16),
+                  label: const Text('Added'),
+                )
+              : OutlinedButton.icon(
+                  onPressed: onToggleSave,
+                  icon: const Icon(Icons.add_rounded, size: 16),
+                  label: const Text('Add'),
+                );
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: style.accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(style.icon, color: style.accent, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${course.code} · ${course.title}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            metaParts.join(' · '),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!isCompact) ...[
+                      const SizedBox(width: 12),
+                      actionButton,
+                    ],
+                  ],
+                ),
+                if (isCompact) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: actionButton,
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -560,35 +615,50 @@ class _CurriculumCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: sem.courseCodes.map((code) {
-                    final course = courseLookup(code);
-                    final saved = isSaved(code);
-                    return InputChip(
-                      label: Text(
-                        course != null ? '$code · ${course.title}' : code,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      selected: saved,
-                      onPressed: () => onOpenCourse(code),
-                      avatar: Icon(
-                        saved ? Icons.check_circle_rounded : Icons.add_circle_outline,
-                        size: 16,
-                        color: saved
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
-                      onDeleted: course == null ? null : () => onToggleCourse(course),
-                      deleteIcon: Icon(
-                        saved ? Icons.remove_rounded : Icons.add_rounded,
-                        size: 16,
-                      ),
-                      deleteButtonTooltipMessage:
-                          saved ? 'Remove $code' : 'Add $code to My Courses',
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final chipMaxWidth =
+                        (constraints.maxWidth - 76).clamp(120.0, 420.0);
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: sem.courseCodes.map((code) {
+                        final course = courseLookup(code);
+                        final saved = isSaved(code);
+                        return InputChip(
+                          label: ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: chipMaxWidth),
+                            child: Text(
+                              course != null ? '$code · ${course.title}' : code,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          selected: saved,
+                          onPressed: () => onOpenCourse(code),
+                          avatar: Icon(
+                            saved
+                                ? Icons.check_circle_rounded
+                                : Icons.add_circle_outline,
+                            size: 16,
+                            color: saved
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                          onDeleted: course == null
+                              ? null
+                              : () => onToggleCourse(course),
+                          deleteIcon: Icon(
+                            saved ? Icons.remove_rounded : Icons.add_rounded,
+                            size: 16,
+                          ),
+                          deleteButtonTooltipMessage: saved
+                              ? 'Remove $code'
+                              : 'Add $code to My Courses',
+                        );
+                      }).toList(),
                     );
-                  }).toList(),
+                  },
                 ),
               ],
             ),

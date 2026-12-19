@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
+import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 
 class _InfoSectionData {
   const _InfoSectionData({
@@ -340,12 +341,10 @@ class _EditorialInfoView extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 920),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
-          children: [
+    return StickyFooterScrollView(
+      maxWidth: 920,
+      topPadding: 20,
+      children: [
             Row(
               children: [
                 TextButton.icon(
@@ -359,13 +358,13 @@ class _EditorialInfoView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(14),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: isDark
-                      ? const [Color(0xFF1A222C), Color(0xFF121820)]
-                      : const [Color(0xFFFFF5EE), Color(0xFFFDFBF8)],
+                      ? const [Color(0xFF171717), Color(0xFF21180F)]
+                      : const [Color(0xFFFFF7ED), Color(0xFFF1F5F9)],
                 ),
                 border: Border.all(color: theme.colorScheme.outlineVariant),
               ),
@@ -495,10 +494,7 @@ class _EditorialInfoView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
             ],
-            const AppFooter(),
           ],
-        ),
-      ),
     );
   }
 }

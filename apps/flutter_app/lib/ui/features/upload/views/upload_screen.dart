@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
+import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 import 'package:lpu_notes/ui/features/upload/view_models/upload_view_model.dart';
 
 class UploadScreen extends StatefulWidget {
@@ -110,12 +111,9 @@ class _UploadScreenState extends State<UploadScreen> {
             ? const <String>[]
             : vm.matchingCourseSuggestions(vm.courseCode);
 
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
-              children: [
+        return StickyFooterScrollView(
+          maxWidth: 720,
+          children: [
                 Semantics(
                   header: true,
                   child: Text(
@@ -433,8 +431,6 @@ class _UploadScreenState extends State<UploadScreen> {
                   ),
                 ),
               ],
-            ),
-          ),
         );
       },
     );
