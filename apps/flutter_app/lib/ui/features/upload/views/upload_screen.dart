@@ -48,6 +48,27 @@ class _UploadScreenState extends State<UploadScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant UploadScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final vm = _vm;
+    if (vm == null) return;
+    final courseChanged = widget.initialCourseCode != oldWidget.initialCourseCode;
+    final typeChanged =
+        widget.initialType != oldWidget.initialType && widget.initialType != null;
+    if (!courseChanged && !typeChanged) return;
+
+    final nextCode = (widget.initialCourseCode ?? '').trim().toUpperCase();
+    if (courseChanged && _courseCtrl.text != nextCode) {
+      _courseCtrl.text = nextCode;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (courseChanged) vm.setCourseCode(nextCode);
+      if (typeChanged) vm.setType(StudyMaterialType.fromValue(widget.initialType));
+    });
+  }
+
+  @override
   void dispose() {
     _courseCtrl.dispose();
     _titleCtrl.dispose();

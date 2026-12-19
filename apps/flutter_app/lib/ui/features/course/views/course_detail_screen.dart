@@ -152,6 +152,32 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
                 children: [
+                  // Back links for direct deep-link visitors
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Wrap(
+                      spacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go('/home');
+                            }
+                          },
+                          icon: const Icon(Icons.arrow_back_rounded, size: 17),
+                          label: const Text('Back'),
+                        ),
+                        TextButton(
+                          onPressed: () => context.go('/explore'),
+                          child: const Text('Explore Catalog'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   // Course header
                   Card(
                     child: Padding(
@@ -246,7 +272,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                                     ),
                               FilledButton.icon(
                                 onPressed: () => context.push(
-                                  '/contribute?course=${course.code}',
+                                  '/upload?course=${course.code}',
                                 ),
                                 icon: const Icon(Icons.upload_file_rounded, size: 18),
                                 label: const Text('Upload Material'),
@@ -281,7 +307,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                           'Syllabus PDF not uploaded yet · Upload Syllabus',
                         ),
                         onPressed: () => context.push(
-                          '/contribute?course=${course.code}&type=syllabus',
+                          '/upload?course=${course.code}&type=syllabus',
                         ),
                       ),
                     ),
@@ -354,7 +380,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                           'Share a PDF, PowerPoint, handwritten photo, or PYQ directly from your device.',
                       actionLabel: 'Upload First Material',
                       onAction: () => context.push(
-                        '/contribute?course=${course.code}'
+                        '/upload?course=${course.code}'
                         '${_typeFilter != null ? '&type=${_typeFilter!.value}' : ''}',
                       ),
                     )

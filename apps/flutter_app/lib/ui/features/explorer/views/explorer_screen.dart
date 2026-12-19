@@ -243,7 +243,15 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                         ],
                         selected: {_mode},
                         onSelectionChanged: (next) {
-                          setState(() => _mode = next.first);
+                          final selected = next.first;
+                          setState(() => _mode = selected);
+                          if (GoRouter.maybeOf(context) != null) {
+                            context.go(
+                              selected == _ExploreMode.curricula
+                                  ? '/explore?view=curricula'
+                                  : '/explore',
+                            );
+                          }
                         },
                       ),
                     ],

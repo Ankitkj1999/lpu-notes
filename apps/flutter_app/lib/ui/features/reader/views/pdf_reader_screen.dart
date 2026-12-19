@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import 'package:lpu_notes/config/app_config.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
+import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 import 'package:lpu_notes/ui/features/reader/view_models/reader_view_model.dart';
 
 class PdfReaderScreen extends StatefulWidget {
@@ -26,6 +29,13 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   ReaderViewModel? _vm;
   final PdfViewerController _pdfController = PdfViewerController();
 
+  bool get _needsAuthGate {
+    final deps = AppScope.of(context);
+    return AppConfig.isFirebaseConfigured &&
+        AppConfig.requireAuthToRead &&
+        deps.authRepository.user.isGuest;
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -37,7 +47,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
         authRepo: deps.authRepository,
         initialItem: widget.initialItem,
       );
-      _vm!.loadDocument();
+      if (!_needsAuthGate) {
+        _vm!.loadDocument();
+      }
     }
   }
 
@@ -128,7 +140,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     final vm = _vm!;
 
     return ListenableBuilder(
-      listenable: vm,
+      listenable: Listenable.merge([vm, deps.authRepository]),
       builder: (context, _) {
         final item = vm.item;
         final canInvert = item?.format == MaterialFormat.pdf;
@@ -139,7 +151,10 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item?.title ?? 'Loading Document...',
+                  item?.title ??
+                      (_needsAuthGate
+                          ? 'Sign In Required'
+                          : 'Loading Document...'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
@@ -203,6 +218,29 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
 
   Widget _buildBody(BuildContext context, ReaderViewModel vm) {
     final theme = Theme.of(context);
+    if (_needsAuthGate) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: EmptyStateCard(
+            icon: Icons.lock_outline_rounded,
+            title: 'Sign in to view this document',
+            message:
+                'Sign in with Google to open study materials, syllabi, and offline exam caches.',
+            actionLabel: 'Continue with Google',
+            onAction: () async {
+              final ok = await ensureAuthenticated(
+                context,
+                actionLabel: 'view this document',
+              );
+              if (ok && mounted) {
+                await vm.loadDocument();
+              }
+            },
+          ),
+        ),
+      );
+    }
     if (vm.isLoading) {
       return const Center(
         child: Column(

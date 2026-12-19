@@ -101,6 +101,13 @@ void main() {
 
     expect(find.text('B.Tech CSE — AI, ML & Data Science'), findsOneWidget);
     expect(find.textContaining('Add all'), findsWidgets);
+    final exploreRouter = GoRouter.of(
+      tester.element(find.text('Explore Courses & Curricula')),
+    );
+    expect(
+      exploreRouter.routeInformationProvider.value.uri.toString(),
+      '/explore?view=curricula',
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

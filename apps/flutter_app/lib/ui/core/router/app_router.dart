@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
+import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 import 'package:lpu_notes/ui/features/admin/views/admin_screen.dart';
 import 'package:lpu_notes/ui/features/course/views/course_detail_screen.dart';
 import 'package:lpu_notes/ui/features/explorer/views/explorer_screen.dart';
@@ -19,7 +20,22 @@ GoRouter buildAppRouter(AppDependencies deps) {
   GoRouter.optionURLReflectsImperativeAPIs = true;
   return GoRouter(
     initialLocation: '/home',
-    refreshListenable: deps.authRepository,
+    errorBuilder: (context, state) => _LpuShellFrame(
+      currentPath: state.uri.path,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: EmptyStateCard(
+            icon: Icons.link_off_rounded,
+            title: 'Page not found',
+            message:
+                'We could not find "${state.uri.path}". Return to your courses or explore the catalog.',
+            actionLabel: 'Back to My Courses',
+            onAction: () => context.go('/home'),
+          ),
+        ),
+      ),
+    ),
     routes: [
       GoRoute(
         path: '/',
@@ -100,7 +116,7 @@ GoRouter buildAppRouter(AppDependencies deps) {
       GoRoute(
         path: '/upload',
         builder: (context, state) => _LpuShellFrame(
-          currentPath: '/contribute',
+          currentPath: '/upload',
           body: UploadScreen(
             initialCourseCode: state.uri.queryParameters['course'] ??
                 state.uri.queryParameters['node'],
@@ -194,7 +210,8 @@ class _LpuShellFrame extends StatelessWidget {
         final shellIdx = navigationShell?.currentIndex ??
             (currentPath.startsWith('/explore')
                 ? 1
-                : currentPath.startsWith('/contribute')
+                : (currentPath.startsWith('/contribute') ||
+                        currentPath.startsWith('/upload'))
                     ? 2
                     : currentPath.startsWith('/library')
                         ? 3
