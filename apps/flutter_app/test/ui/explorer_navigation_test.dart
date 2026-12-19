@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lpu_notes/app.dart';
 import 'package:lpu_notes/data/repositories/auth_repository.dart';
 import 'package:lpu_notes/data/repositories/catalog_repository.dart';
@@ -57,6 +58,9 @@ void main() {
     expect(find.text('Computer Networks'), findsOneWidget);
     expect(find.text('Open Syllabus'), findsOneWidget);
     expect(find.text('PPTX'), findsOneWidget);
+    expect(GoRouter.optionURLReflectsImperativeAPIs, isTrue);
+    final router = GoRouter.of(tester.element(find.text('Computer Networks')));
+    expect(router.routeInformationProvider.value.uri.path, '/course/CSE306');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

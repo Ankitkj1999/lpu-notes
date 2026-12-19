@@ -16,6 +16,7 @@ import 'package:lpu_notes/ui/features/reader/views/pdf_reader_screen.dart';
 import 'package:lpu_notes/ui/features/upload/views/upload_screen.dart';
 
 GoRouter buildAppRouter(AppDependencies deps) {
+  GoRouter.optionURLReflectsImperativeAPIs = true;
   return GoRouter(
     initialLocation: '/home',
     refreshListenable: deps.authRepository,
