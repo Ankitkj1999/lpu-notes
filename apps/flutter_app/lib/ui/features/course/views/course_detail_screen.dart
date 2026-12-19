@@ -1,0 +1,535 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lpu_notes/config/app_config.dart';
+import 'package:lpu_notes/domain/models/course_models.dart';
+import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
+import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
+import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
+import 'package:lpu_notes/ui/core/widgets/school_visuals.dart';
+import 'package:lpu_notes/ui/features/explorer/views/widgets/material_card.dart';
+
+class CourseDetailScreen extends StatefulWidget {
+  const CourseDetailScreen({super.key, required this.courseCode});
+  final String courseCode;
+
+  @override
+  State<CourseDetailScreen> createState() => _CourseDetailScreenState();
+}
+
+class _CourseDetailScreenState extends State<CourseDetailScreen> {
+  bool _loading = true;
+  String? _error;
+  List<MaterialItem> _materials = const [];
+  final Map<String, bool> _cachedFlags = {};
+  StudyMaterialType? _typeFilter;
+
+  String get _code => widget.courseCode.trim().toUpperCase();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void didUpdateWidget(covariant CourseDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.courseCode != widget.courseCode) {
+      _typeFilter = null;
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final repo = AppScope.of(context).materialRepository;
+    try {
+      final list = await repo.listPublishedForCourse(_code);
+      final flags = <String, bool>{};
+      for (final m in list) {
+        flags[m.id] = await repo.cacheService.isCached(m.id, m.sha256);
+      }
+      if (!mounted) return;
+      setState(() {
+        _materials = list;
+        _cachedFlags
+          ..clear()
+          ..addAll(flags);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'Could not load study materials yet: $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _openMaterial(MaterialItem item) async {
+    if (AppConfig.requireAuthToRead) {
+      final ok = await ensureAuthenticated(context, actionLabel: 'view notes');
+      if (!ok || !mounted) return;
+    }
+    if (!mounted) return;
+    context.push('/reader/${item.id}', extra: item);
+  }
+
+  Future<void> _toggleSave(CourseItem course) async {
+    final deps = AppScope.of(context);
+    final auth = deps.authRepository;
+    final added = await deps.catalogRepository.toggleSavedCourse(
+      course.code,
+      onSyncRemote: auth.user.isGuest ? null : auth.saveMyCourses,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 2),
+        content: Text(
+          added
+              ? 'Pinned ${course.code} to My Courses'
+              : 'Removed ${course.code} from My Courses',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _copyShareLink() async {
+    final url = 'https://lpunotes.web.app/course/$_code';
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Copied link for $_code')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deps = AppScope.of(context);
+    final catalog = deps.catalogRepository;
+    final theme = Theme.of(context);
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([catalog, deps.authRepository]),
+      builder: (context, _) {
+        final course = catalog.getCourse(_code) ??
+            CourseItem(
+              code: _code,
+              title: _code,
+              prefix: _code.replaceAll(RegExp(r'\d.*$'), ''),
+              subjectCategory: 'Course',
+            );
+        final isSaved = catalog.isCourseSaved(course.code);
+        final style = visualStyleForCourse(
+          course,
+          fallbackPrimary: theme.colorScheme.primary,
+        );
+
+        final syllabi = _materials
+            .where((m) => m.type == StudyMaterialType.syllabus)
+            .toList();
+        final primarySyllabus = syllabi.isNotEmpty ? syllabi.first : null;
+        final filtered = _typeFilter == null
+            ? _materials
+            : _materials.where((m) => m.type == _typeFilter).toList();
+
+        final typeCounts = <StudyMaterialType, int>{};
+        for (final m in _materials) {
+          typeCounts[m.type] = (typeCounts[m.type] ?? 0) + 1;
+        }
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1020),
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
+                children: [
+                  // Course header
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Wrap(
+                        spacing: 14,
+                        runSpacing: 14,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 580),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: style.accent.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(13),
+                                  ),
+                                  child: Icon(style.icon,
+                                      color: style.accent, size: 24),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Semantics(
+                                        header: true,
+                                        child: Text(
+                                          course.title,
+                                          style: theme.textTheme.headlineSmall,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: [
+                                          _Pill(
+                                            label: course.code,
+                                            mono: true,
+                                            color: style.accent,
+                                          ),
+                                          _Pill(
+                                            label: course.subjectCategory,
+                                            color: theme.colorScheme.onSurfaceVariant,
+                                          ),
+                                          if (course.credits != null)
+                                            _Pill(
+                                              label: '${course.credits} Credits',
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                          if (course.ltp != null)
+                                            _Pill(
+                                              label: 'L-T-P ${course.ltp}',
+                                              color: theme.colorScheme.onSurfaceVariant,
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              IconButton.outlined(
+                                tooltip: 'Copy share link',
+                                onPressed: _copyShareLink,
+                                icon: const Icon(Icons.share_outlined, size: 18),
+                              ),
+                              isSaved
+                                  ? FilledButton.tonalIcon(
+                                      onPressed: () => _toggleSave(course),
+                                      icon: const Icon(Icons.bookmark_added_rounded,
+                                          size: 18),
+                                      label: const Text('In My Courses'),
+                                    )
+                                  : OutlinedButton.icon(
+                                      onPressed: () => _toggleSave(course),
+                                      icon: const Icon(Icons.bookmark_add_outlined,
+                                          size: 18),
+                                      label: const Text('Add to My Courses'),
+                                    ),
+                              FilledButton.icon(
+                                onPressed: () => context.push(
+                                  '/contribute?course=${course.code}',
+                                ),
+                                icon: const Icon(Icons.upload_file_rounded, size: 18),
+                                label: const Text('Upload Material'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Syllabus document pinned at top
+                  if (primarySyllabus != null)
+                    _SyllabusHighlightCard(
+                      item: primarySyllabus,
+                      extraVersions: syllabi.length - 1,
+                      onOpen: () => _openMaterial(primarySyllabus),
+                      onShowAll: () =>
+                          setState(() => _typeFilter = StudyMaterialType.syllabus),
+                    )
+                  else if (!_loading)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActionChip(
+                        avatar: Icon(
+                          Icons.menu_book_outlined,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                        label: const Text(
+                          'Syllabus PDF not uploaded yet · Upload Syllabus',
+                        ),
+                        onPressed: () => context.push(
+                          '/contribute?course=${course.code}&type=syllabus',
+                        ),
+                      ),
+                    ),
+
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            'Study Materials (${_materials.length})',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                      ),
+                      if (_loading)
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        FilterChip(
+                          label: Text('All (${_materials.length})'),
+                          selected: _typeFilter == null,
+                          onSelected: (_) => setState(() => _typeFilter = null),
+                        ),
+                        const SizedBox(width: 8),
+                        ...StudyMaterialType.values.map((t) {
+                          final count = typeCounts[t] ?? 0;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: Text(count > 0 ? '${t.label} ($count)' : t.label),
+                              selected: _typeFilter == t,
+                              onSelected: (_) => setState(
+                                () => _typeFilter = _typeFilter == t ? null : t,
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  if (_error != null && !_loading)
+                    EmptyStateCard(
+                      icon: Icons.cloud_off_outlined,
+                      title: 'Materials service still warming up',
+                      message:
+                          'Could not load live documents right now. Tap Retry to check again.',
+                      actionLabel: 'Retry',
+                      onAction: _load,
+                    )
+                  else if (filtered.isEmpty && !_loading)
+                    EmptyStateCard(
+                      icon: Icons.upload_file_outlined,
+                      title: _typeFilter == null
+                          ? 'No study materials uploaded for $_code yet'
+                          : 'No ${_typeFilter!.label} uploaded yet',
+                      message:
+                          'Share a PDF, PowerPoint, handwritten photo, or PYQ directly from your device.',
+                      actionLabel: 'Upload First Material',
+                      onAction: () => context.push(
+                        '/contribute?course=${course.code}'
+                        '${_typeFilter != null ? '&type=${_typeFilter!.value}' : ''}',
+                      ),
+                    )
+                  else
+                    ...filtered.map(
+                      (m) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: MaterialCard(
+                          item: m,
+                          isCachedOffline: _cachedFlags[m.id] ?? false,
+                          onOpen: () => _openMaterial(m),
+                          onUpvote: () async {
+                            final ok = await ensureAuthenticated(
+                              context,
+                              actionLabel: 'upvote notes',
+                            );
+                            if (!ok || !context.mounted) return;
+                            final upvoted = await deps.materialRepository
+                                .toggleUpvote(m.id, deps.authRepository.user.uid);
+                            if (!mounted) return;
+                            setState(() {
+                              _materials = _materials.map((item) {
+                                if (item.id != m.id) return item;
+                                return item.copyWith(
+                                  upvotes: (item.upvotes + (upvoted ? 1 : -1))
+                                      .clamp(0, 999999),
+                                );
+                              }).toList();
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+
+                  const AppFooter(),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SyllabusHighlightCard extends StatelessWidget {
+  const _SyllabusHighlightCard({
+    required this.item,
+    required this.extraVersions,
+    required this.onOpen,
+    required this.onShowAll,
+  });
+
+  final MaterialItem item;
+  final int extraVersions;
+  final VoidCallback onOpen;
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1F1915) : const Color(0xFFFFF5ED),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  Icons.menu_book_rounded,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Course Syllabus (${item.formatBadgeLabel}'
+                      '${item.term != null ? ' · ${item.term}' : ''})',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      item.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      item.pageCount > 0
+                          ? '${item.pageCount} pages · ${item.formattedSize}'
+                          : item.formattedSize,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              if (extraVersions > 0)
+                TextButton(
+                  onPressed: onShowAll,
+                  child: Text('+$extraVersions older'),
+                ),
+              FilledButton.icon(
+                onPressed: onOpen,
+                icon: const Icon(Icons.visibility_outlined, size: 18),
+                label: const Text('Open Syllabus'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.label,
+    required this.color,
+    this.mono = false,
+  });
+
+  final String label;
+  final Color color;
+  final bool mono;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: color.withValues(alpha: 0.32)),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurface,
+          fontWeight: FontWeight.w700,
+          fontFamily: mono ? 'monospace' : null,
+        ),
+      ),
+    );
+  }
+}

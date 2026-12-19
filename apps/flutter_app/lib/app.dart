@@ -16,9 +16,32 @@ class LpuNotesApp extends StatefulWidget {
 
 class _LpuNotesAppState extends State<LpuNotesApp> {
   late final GoRouter _router = buildAppRouter(widget.deps);
+  String? _lastMergedUid;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.deps.authRepository.addListener(_syncSavedCourses);
+    _syncSavedCourses();
+  }
+
+  void _syncSavedCourses() {
+    final user = widget.deps.authRepository.user;
+    if (user.isGuest) {
+      _lastMergedUid = null;
+      return;
+    }
+    if (_lastMergedUid != user.uid) {
+      _lastMergedUid = user.uid;
+      widget.deps.catalogRepository.mergeRemoteSavedCourses(
+        user.savedCourseCodes,
+      );
+    }
+  }
 
   @override
   void dispose() {
+    widget.deps.authRepository.removeListener(_syncSavedCourses);
     _router.dispose();
     super.dispose();
   }

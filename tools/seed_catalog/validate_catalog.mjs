@@ -1,61 +1,70 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const VALID_KINDS = new Set([
-  'school',
-  'program',
-  'scheme',
-  'semester',
-  'course',
-  'folder',
-]);
-
 const seedPath = path.resolve(
   path.dirname(new URL(import.meta.url).pathname),
   'lpu_catalog_seed.json',
 );
 
 const raw = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-if (!Array.isArray(raw.nodes)) {
-  throw new Error('Expected nodes array in seed JSON');
+
+if (Array.isArray(raw.courses)) {
+  const seenCodes = new Set();
+  for (const course of raw.courses) {
+    if (!course.code || !/^[A-Z0-9]{3,16}$/.test(course.code)) {
+      throw new Error(`Invalid course code: ${JSON.stringify(course)}`);
+    }
+    if (seenCodes.has(course.code)) {
+      throw new Error(`Duplicate course code: ${course.code}`);
+    }
+    if (!course.title || typeof course.title !== 'string') {
+      throw new Error(`Missing title on course ${course.code}`);
+    }
+    if (!course.subjectCategory || typeof course.subjectCategory !== 'string') {
+      throw new Error(`Missing subjectCategory on course ${course.code}`);
+    }
+    seenCodes.add(course.code);
+  }
+
+  const schoolIds = new Set(
+    Array.isArray(raw.schools) ? raw.schools.map((s) => s.id) : [],
+  );
+
+  for (const course of raw.courses) {
+    if (course.schoolId && schoolIds.size > 0 && !schoolIds.has(course.schoolId)) {
+      throw new Error(
+        `Course ${course.code} references unknown schoolId: ${course.schoolId}`,
+      );
+    }
+  }
+
+  const currIds = new Set();
+  for (const curr of raw.curricula || []) {
+    if (!curr.id || currIds.has(curr.id)) {
+      throw new Error(`Invalid or duplicate curriculum id: ${curr.id}`);
+    }
+    currIds.add(curr.id);
+    if (curr.schoolId && schoolIds.size > 0 && !schoolIds.has(curr.schoolId)) {
+      throw new Error(
+        `Curriculum ${curr.id} references unknown schoolId: ${curr.schoolId}`,
+      );
+    }
+    for (const sem of curr.semesters || []) {
+      for (const code of sem.courseCodes || []) {
+        if (!seenCodes.has(code)) {
+          throw new Error(
+            `Curriculum ${curr.id} (${sem.label}) references missing course code: ${code}`,
+          );
+        }
+      }
+    }
+  }
+
+  console.log(
+    `Catalog seed valid (v2 flat): ${raw.courses.length} courses, ` +
+      `${(raw.curricula || []).length} curricula, ${schoolIds.size} schools`,
+  );
+  process.exit(0);
 }
 
-const byId = new Map();
-for (const node of raw.nodes) {
-  if (!node.id || typeof node.id !== 'string') {
-    throw new Error(`Invalid node id: ${JSON.stringify(node)}`);
-  }
-  if (byId.has(node.id)) {
-    throw new Error(`Duplicate node id: ${node.id}`);
-  }
-  if (!VALID_KINDS.has(node.kind)) {
-    throw new Error(`Invalid kind "${node.kind}" on node ${node.id}`);
-  }
-  byId.set(node.id, node);
-}
-
-for (const node of raw.nodes) {
-  if (node.parentId !== null && !byId.has(node.parentId)) {
-    throw new Error(
-      `Node ${node.id} references missing parentId: ${node.parentId}`,
-    );
-  }
-  if (node.linkTargetId && !byId.has(node.linkTargetId)) {
-    throw new Error(
-      `Node ${node.id} references missing linkTargetId: ${node.linkTargetId}`,
-    );
-  }
-  if (node.linkTargetId === node.id) {
-    throw new Error(`Node ${node.id} cannot symlink to itself`);
-  }
-}
-
-const counts = {};
-for (const node of raw.nodes) {
-  counts[node.kind] = (counts[node.kind] || 0) + 1;
-}
-
-console.log(
-  `Catalog seed valid: ${raw.nodes.length} nodes`,
-  JSON.stringify(counts),
-);
+throw new Error('Expected flat v2 catalog with "courses" array');

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lpu_notes/data/repositories/auth_repository.dart';
 import 'package:lpu_notes/data/repositories/material_repository.dart';
+import 'package:lpu_notes/data/services/file_download_stub.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 
 class ReaderViewModel extends ChangeNotifier {
@@ -21,11 +22,14 @@ class ReaderViewModel extends ChangeNotifier {
   MaterialItem? _item;
   MaterialItem? get item => _item;
 
-  Uint8List? _pdfBytes;
-  Uint8List? get pdfBytes => _pdfBytes;
+  Uint8List? _bytes;
+  Uint8List? get bytes => _bytes;
 
   bool _isLoading = true;
   bool get isLoading => _isLoading;
+
+  bool _isDownloading = false;
+  bool get isDownloading => _isDownloading;
 
   String? _error;
   String? get error => _error;
@@ -58,7 +62,7 @@ class ReaderViewModel extends ChangeNotifier {
       }
 
       final idToken = await _authRepo.getIdToken();
-      _pdfBytes = await _materialRepo.loadPdfBytes(
+      _bytes = await _materialRepo.loadMaterialBytes(
         target,
         idToken: idToken,
         pinOffline: _isPinnedOffline,
@@ -67,6 +71,30 @@ class ReaderViewModel extends ChangeNotifier {
       _error = 'Unable to load document: $e';
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> downloadCurrentFile() async {
+    final target = _item;
+    final data = _bytes;
+    if (target == null) return null;
+    _isDownloading = true;
+    notifyListeners();
+    try {
+      final fileBytes = data ??
+          await _materialRepo.loadMaterialBytes(
+            target,
+            idToken: await _authRepo.getIdToken(),
+            asAttachment: true,
+          );
+      return saveOrDownloadFile(
+        filename: target.downloadFileName,
+        mimeType: target.mimeType,
+        bytes: fileBytes,
+      );
+    } finally {
+      _isDownloading = false;
       notifyListeners();
     }
   }

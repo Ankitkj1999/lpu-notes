@@ -25,30 +25,30 @@ function buildSitemapXml() {
   const staticEntries = [
     { loc: `${BASE_URL}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${BASE_URL}/explore`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${BASE_URL}/contribute`, changefreq: 'weekly', priority: '0.7' },
     { loc: `${BASE_URL}/about`, changefreq: 'monthly', priority: '0.8' },
     { loc: `${BASE_URL}/privacy`, changefreq: 'monthly', priority: '0.5' },
     { loc: `${BASE_URL}/terms`, changefreq: 'monthly', priority: '0.5' },
     { loc: `${BASE_URL}/delete-account`, changefreq: 'monthly', priority: '0.4' },
   ];
 
-  const priorityByKind = {
-    school: '0.8',
-    program: '0.7',
-    scheme: '0.6',
-    semester: '0.6',
-    course: '0.7',
-    folder: '0.5',
-  };
+  const courseEntries = Array.isArray(seed.courses)
+    ? seed.courses
+        .filter((c) => c && c.isVisible !== false && c.code)
+        .map((c) => ({
+          loc: `${BASE_URL}/course/${encodeURIComponent(c.code)}`,
+          changefreq: 'weekly',
+          priority: '0.8',
+        }))
+    : (seed.nodes || [])
+        .filter((n) => n && n.isVisible !== false && !n.linkTargetId)
+        .map((n) => ({
+          loc: `${BASE_URL}/explore?node=${encodeURIComponent(n.id)}`,
+          changefreq: 'weekly',
+          priority: '0.6',
+        }));
 
-  const nodeEntries = seed.nodes
-    .filter((n) => n && n.isVisible !== false && !n.linkTargetId)
-    .map((n) => ({
-      loc: `${BASE_URL}/explore?node=${encodeURIComponent(n.id)}`,
-      changefreq: 'weekly',
-      priority: priorityByKind[n.kind] || '0.6',
-    }));
-
-  const entries = [...staticEntries, ...nodeEntries];
+  const entries = [...staticEntries, ...courseEntries];
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

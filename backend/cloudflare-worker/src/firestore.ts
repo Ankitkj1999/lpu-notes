@@ -188,13 +188,26 @@ export class FirestoreClient {
     const data = await this.getDocument(`materials/${materialId}`, idToken);
     return {
       id: materialId,
-      nodeId: String(data.nodeId ?? ''),
+      nodeId: typeof data.nodeId === 'string' ? data.nodeId : null,
       courseCode:
         typeof data.courseCode === 'string' ? data.courseCode : null,
       title: String(data.title ?? ''),
       r2Key: String(data.r2Key ?? ''),
       thumbR2Key:
         typeof data.thumbR2Key === 'string' ? data.thumbR2Key : null,
+      format:
+        data.format === 'pdf' ||
+        data.format === 'image' ||
+        data.format === 'office' ||
+        data.format === 'text'
+          ? data.format
+          : undefined,
+      mimeType: typeof data.mimeType === 'string' ? data.mimeType : null,
+      fileExt: typeof data.fileExt === 'string' ? data.fileExt : null,
+      originalFileName:
+        typeof data.originalFileName === 'string'
+          ? data.originalFileName
+          : null,
       sha256: String(data.sha256 ?? ''),
       sizeBytes: Number(data.sizeBytes ?? 0),
       status: (data.status as MaterialRecord['status']) ?? 'pending',
@@ -203,14 +216,18 @@ export class FirestoreClient {
     };
   }
 
-  async listVisibleNodes(idToken: string): Promise<Record<string, unknown>[]> {
-    const allNodes: Record<string, unknown>[] = [];
+  async listVisibleCollection(
+    collectionName: string,
+    idToken: string,
+    idField = 'id',
+  ): Promise<Record<string, unknown>[]> {
+    const items: Record<string, unknown>[] = [];
     let pageToken: string | undefined;
 
     do {
       const params = new URLSearchParams({ pageSize: '500' });
       if (pageToken) params.set('pageToken', pageToken);
-      const url = `${FIRESTORE_API}/${this.docPath('nodes')}?${params.toString()}`;
+      const url = `${FIRESTORE_API}/${this.docPath(collectionName)}?${params.toString()}`;
       const response = await this.fetchFn(url, {
         headers: { Authorization: `Bearer ${idToken}` },
       });
@@ -219,7 +236,7 @@ export class FirestoreClient {
         const text = await response.text();
         throw new FirestoreHttpError(
           response.status,
-          `Firestore list nodes failed (${response.status}): ${text}`,
+          `Firestore list ${collectionName} failed (${response.status}): ${text}`,
         );
       }
 
@@ -230,18 +247,39 @@ export class FirestoreClient {
 
       for (const doc of payload.documents ?? []) {
         const decoded = decodeFirestoreFields(doc.fields ?? {});
-        if (!decoded.id && doc.name) {
-          decoded.id = doc.name.split('/').pop();
+        if (!decoded[idField] && doc.name) {
+          decoded[idField] = doc.name.split('/').pop();
         }
         if (decoded.isVisible !== false) {
-          allNodes.push(decoded);
+          items.push(decoded);
         }
       }
 
       pageToken = payload.nextPageToken;
     } while (pageToken);
 
-    allNodes.sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
-    return allNodes;
+    return items;
+  }
+
+  async listVisibleCourses(idToken: string): Promise<Record<string, unknown>[]> {
+    const courses = await this.listVisibleCollection('courses', idToken, 'code');
+    courses.sort((a, b) =>
+      String(a.code ?? '').localeCompare(String(b.code ?? '')),
+    );
+    return courses;
+  }
+
+  async listVisibleCurricula(
+    idToken: string,
+  ): Promise<Record<string, unknown>[]> {
+    const curricula = await this.listVisibleCollection(
+      'curricula',
+      idToken,
+      'id',
+    );
+    curricula.sort((a, b) =>
+      String(a.title ?? '').localeCompare(String(b.title ?? '')),
+    );
+    return curricula;
   }
 }

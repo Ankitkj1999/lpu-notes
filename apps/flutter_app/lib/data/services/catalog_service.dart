@@ -6,21 +6,33 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lpu_notes/config/app_config.dart';
-import 'package:lpu_notes/domain/models/academic_node.dart';
+import 'package:lpu_notes/domain/models/course_models.dart';
 import 'package:lpu_notes/domain/models/suggestion_item.dart';
+
+class CatalogSnapshotData {
+  const CatalogSnapshotData({
+    required this.schools,
+    required this.courses,
+    required this.curricula,
+  });
+
+  final List<SchoolInfo> schools;
+  final List<CourseItem> courses;
+  final List<CurriculumItem> curricula;
+}
 
 class CatalogService {
   CatalogService({http.Client? httpClient})
       : _httpClient = httpClient ?? http.Client();
 
-  static const _cachedSnapshotKey = 'lpu_catalog_snapshot_json_v1';
-  static const _cachedEtagKey = 'lpu_catalog_snapshot_etag_v1';
+  static const _cachedSnapshotKey = 'lpu_catalog_snapshot_json_v2';
+  static const _cachedEtagKey = 'lpu_catalog_snapshot_etag_v2';
 
   final http.Client _httpClient;
 
-  /// Fetches catalog tree from edge-cached Worker JSON first (0 Firestore reads),
-  /// falling back to local device cache and bundled starter_catalog.json.
-  Future<List<AcademicNode>> loadCatalogNodes() async {
+  /// Fetches flat v2 catalog snapshot from edge-cached Worker JSON first
+  /// (0 Firestore reads), falling back to local cache and bundled starter asset.
+  Future<CatalogSnapshotData> loadCatalog() async {
     final prefs = await SharedPreferences.getInstance();
 
     if (AppConfig.isWorkerConfigured) {
@@ -38,17 +50,23 @@ class CatalogService {
         );
 
         if (res.statusCode == 200) {
-          await prefs.setString(_cachedSnapshotKey, res.body);
-          final etag = res.headers['etag'];
-          if (etag != null) {
-            await prefs.setString(_cachedEtagKey, etag);
+          final parsed = _parseCatalogJson(res.body);
+          if (parsed.courses.isNotEmpty) {
+            await prefs.setString(_cachedSnapshotKey, res.body);
+            final etag = res.headers['etag'];
+            if (etag != null) {
+              await prefs.setString(_cachedEtagKey, etag);
+            }
+            return parsed;
           }
-          return _parseCatalogJson(res.body);
         }
 
         if (res.statusCode == 304) {
           final cached = prefs.getString(_cachedSnapshotKey);
-          if (cached != null) return _parseCatalogJson(cached);
+          if (cached != null && cached.isNotEmpty) {
+            final parsed = _parseCatalogJson(cached);
+            if (parsed.courses.isNotEmpty) return parsed;
+          }
         }
       } catch (_) {
         // Fall through to cached or bundled starter catalog
@@ -58,7 +76,8 @@ class CatalogService {
     final localCached = prefs.getString(_cachedSnapshotKey);
     if (localCached != null && localCached.isNotEmpty) {
       try {
-        return _parseCatalogJson(localCached);
+        final parsed = _parseCatalogJson(localCached);
+        if (parsed.courses.isNotEmpty) return parsed;
       } catch (_) {}
     }
 
@@ -66,37 +85,74 @@ class CatalogService {
     return _parseCatalogJson(assetJson);
   }
 
-  List<AcademicNode> _parseCatalogJson(String jsonStr) {
+  CatalogSnapshotData _parseCatalogJson(String jsonStr) {
     final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
-    final rawNodes = decoded['nodes'] as List<dynamic>? ?? const [];
-    return rawNodes
+    final rawSchools = decoded['schools'] as List<dynamic>? ?? const [];
+    final rawCourses = decoded['courses'] as List<dynamic>? ?? const [];
+    final rawCurricula = decoded['curricula'] as List<dynamic>? ?? const [];
+
+    final schools = rawSchools
         .whereType<Map>()
-        .map((m) => AcademicNode.fromMap(Map<String, dynamic>.from(m)))
+        .map((m) => SchoolInfo.fromMap(Map<String, dynamic>.from(m)))
         .toList()
       ..sort((a, b) => a.order.compareTo(b.order));
+
+    final courses = rawCourses
+        .whereType<Map>()
+        .map((m) => CourseItem.fromMap(Map<String, dynamic>.from(m)))
+        .toList()
+      ..sort((a, b) => a.code.compareTo(b.code));
+
+    final curricula = rawCurricula
+        .whereType<Map>()
+        .map((m) => CurriculumItem.fromMap(Map<String, dynamic>.from(m)))
+        .toList()
+      ..sort((a, b) => a.title.compareTo(b.title));
+
+    return CatalogSnapshotData(
+      schools: schools,
+      courses: courses,
+      curricula: curricula,
+    );
   }
 
-  /// Admin/Moderator live read directly from Firestore (includes hidden draft nodes).
-  Future<List<AcademicNode>> loadLiveFirestoreNodes() async {
+  /// Admin/Moderator live read directly from Firestore (includes hidden drafts).
+  Future<CatalogSnapshotData> loadLiveFirestoreCatalog() async {
     if (!AppConfig.isFirebaseConfigured) {
-      return loadCatalogNodes();
+      return loadCatalog();
     }
-    final snap = await FirebaseFirestore.instance
-        .collection('nodes')
-        .orderBy('order')
+    final coursesSnap = await FirebaseFirestore.instance
+        .collection('courses')
+        .orderBy('code')
         .get();
-    return snap.docs.map((d) {
+    final curriculaSnap = await FirebaseFirestore.instance
+        .collection('curricula')
+        .get();
+
+    final assetFallback = await loadCatalog();
+    final courses = coursesSnap.docs.map((d) {
+      final map = Map<String, dynamic>.from(d.data());
+      map['code'] ??= d.id;
+      return CourseItem.fromMap(map);
+    }).toList();
+    final curricula = curriculaSnap.docs.map((d) {
       final map = Map<String, dynamic>.from(d.data());
       map['id'] ??= d.id;
-      return AcademicNode.fromMap(map);
+      return CurriculumItem.fromMap(map);
     }).toList();
+
+    return CatalogSnapshotData(
+      schools: assetFallback.schools,
+      courses: courses,
+      curricula: curricula,
+    );
   }
 
-  Future<void> upsertNode(AcademicNode node, {required String actorUid}) async {
+  Future<void> upsertCourse(CourseItem course, {required String actorUid}) async {
     if (!AppConfig.isFirebaseConfigured) return;
-    final ref = FirebaseFirestore.instance.collection('nodes').doc(node.id);
+    final ref = FirebaseFirestore.instance.collection('courses').doc(course.code);
     final snap = await ref.get();
-    final data = node.toMap();
+    final data = course.toMap();
     data['updatedBy'] = actorUid;
     data['updatedAt'] = FieldValue.serverTimestamp();
     if (!snap.exists) {
@@ -106,9 +162,12 @@ class CatalogService {
     await ref.set(data, SetOptions(merge: true));
   }
 
-  Future<void> deleteNode(String nodeId) async {
+  Future<void> deleteCourse(String courseCode) async {
     if (!AppConfig.isFirebaseConfigured) return;
-    await FirebaseFirestore.instance.collection('nodes').doc(nodeId).delete();
+    await FirebaseFirestore.instance
+        .collection('courses')
+        .doc(courseCode.trim().toUpperCase())
+        .delete();
   }
 
   Future<void> submitSuggestion({
@@ -117,6 +176,7 @@ class CatalogService {
     required String details,
     required String submitterUid,
     required String submitterName,
+    String? courseCode,
     String? parentNodeId,
     String? targetNodeId,
     String? syllabusText,
@@ -125,6 +185,7 @@ class CatalogService {
     final doc = FirebaseFirestore.instance.collection('suggestions').doc();
     await doc.set({
       'id': doc.id,
+      'courseCode': courseCode?.trim().toUpperCase(),
       'parentNodeId': parentNodeId,
       'targetNodeId': targetNodeId,
       'suggestionType': type.value,

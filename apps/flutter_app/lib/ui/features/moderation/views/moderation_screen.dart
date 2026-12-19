@@ -117,7 +117,7 @@ class _ModerationScreenState extends State<ModerationScreen>
             icon: Icons.admin_panel_settings_outlined,
             title: 'Moderator Access Required',
             message:
-                'Sign in with a Moderator or Admin account to review pending uploads and curriculum suggestions.',
+                'Sign in with a Moderator or Admin account to review pending uploads and course requests.',
           ),
         ),
       );
@@ -150,8 +150,8 @@ class _ModerationScreenState extends State<ModerationScreen>
             TabBar(
               controller: _tabs,
               tabs: [
-                Tab(text: 'Pending PDFs (${_pendingMaterials.length})'),
-                Tab(text: 'Folder / Syllabus Ideas (${_suggestions.length})'),
+                Tab(text: 'Pending Files (${_pendingMaterials.length})'),
+                Tab(text: 'Course Requests (${_suggestions.length})'),
               ],
             ),
             Expanded(
@@ -196,14 +196,14 @@ class _ModerationScreenState extends State<ModerationScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.title,
+                  '${item.courseCode} · ${item.title}',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${item.type.label} · ${item.pageCount} pages · '
+                  '${item.type.label} · ${item.formatBadgeLabel} · '
                   '${item.formattedSize} · By ${item.uploaderName}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
@@ -216,7 +216,9 @@ class _ModerationScreenState extends State<ModerationScreen>
                       onPressed: () =>
                           context.push('/reader/${item.id}', extra: item),
                       icon: const Icon(Icons.visibility_outlined, size: 18),
-                      label: const Text('Inspect PDF'),
+                      label: Text(
+                        item.isInlineViewable ? 'Inspect File' : 'Open / Download',
+                      ),
                     ),
                     FilledButton.icon(
                       onPressed: () => _moderate(item, 'approve'),
@@ -244,8 +246,8 @@ class _ModerationScreenState extends State<ModerationScreen>
         padding: EdgeInsets.all(24),
         child: EmptyStateCard(
           icon: Icons.lightbulb_outline,
-          title: 'No pending suggestions',
-          message: 'Student folder and syllabus proposals appear here.',
+          title: 'No pending requests',
+          message: 'Missing course and curriculum requests appear here.',
         ),
       );
     }
@@ -269,19 +271,9 @@ class _ModerationScreenState extends State<ModerationScreen>
                         fontWeight: FontWeight.w700,
                       ),
                 ),
-                const SizedBox(height: 4),
-                Text(sug.details),
-                if (sug.syllabusText != null && sug.syllabusText!.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(sug.syllabusText!),
-                  ),
+                if (sug.details.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(sug.details),
                 ],
                 const SizedBox(height: 10),
                 Row(

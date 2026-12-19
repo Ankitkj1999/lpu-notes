@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Seeds tools/seed_catalog/lpu_catalog_seed.json into Firestore `nodes/{id}`
- * using a Google Cloud Service Account key (zero npm dependencies).
+ * Seeds tools/seed_catalog/lpu_catalog_seed.json (v2 flat schema) into
+ * Firestore `courses/{code}` and `curricula/{id}` collections.
  *
  * Usage:
  *   GOOGLE_APPLICATION_CREDENTIALS=/path/to/sa.json node tools/seed_catalog/seed_firestore.mjs
@@ -91,37 +91,61 @@ const seedPath = path.resolve(
 const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
 const token = await getAccessToken();
 
-const writes = seed.nodes.map((node) => {
-  const fullFields = {
-    id: node.id,
-    parentId: node.parentId ?? null,
-    kind: node.kind,
-    title: node.title,
-    code: node.code ?? null,
-    slug: node.slug,
-    order: node.order ?? 0,
-    pathIds: node.pathIds ?? [],
-    linkTargetId: node.linkTargetId ?? null,
-    blocks: node.blocks ?? {},
-    isVisible: node.isVisible ?? true,
-    materialCount: node.materialCount ?? 0,
+const writes = [];
+
+for (const course of seed.courses || []) {
+  const fields = {
+    code: course.code,
+    title: course.title,
+    prefix: course.prefix ?? course.code.replace(/\d+.*$/, ''),
+    subjectCategory: course.subjectCategory,
+    schoolId: course.schoolId ?? null,
+    credits: course.credits ?? null,
+    ltp: course.ltp ?? null,
+    semesterHint: course.semesterHint ?? null,
+    syllabusPdfCount: course.syllabusPdfCount ?? 0,
+    syllabusSourceTag: course.syllabusSourceTag ?? null,
+    isVisible: course.isVisible ?? true,
+    materialCount: course.materialCount ?? 0,
     createdBy: 'seed-script',
     updatedBy: 'seed-script',
   };
-
-  return {
+  writes.push({
     update: {
-      name: `projects/${projectId}/databases/(default)/documents/nodes/${node.id}`,
-      fields: encodeValue(fullFields).mapValue.fields,
+      name: `projects/${projectId}/databases/(default)/documents/courses/${course.code}`,
+      fields: encodeValue(fields).mapValue.fields,
     },
     updateTransforms: [
       { fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' },
       { fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' },
     ],
-  };
-});
+  });
+}
 
-// Firestore commit limit is 500 writes per batch
+for (const curr of seed.curricula || []) {
+  const fields = {
+    id: curr.id,
+    title: curr.title,
+    programCode: curr.programCode ?? null,
+    schoolId: curr.schoolId ?? null,
+    scheme: curr.scheme ?? null,
+    semesters: curr.semesters ?? [],
+    isVisible: true,
+    createdBy: 'seed-script',
+    updatedBy: 'seed-script',
+  };
+  writes.push({
+    update: {
+      name: `projects/${projectId}/databases/(default)/documents/curricula/${curr.id}`,
+      fields: encodeValue(fields).mapValue.fields,
+    },
+    updateTransforms: [
+      { fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' },
+      { fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' },
+    ],
+  });
+}
+
 for (let i = 0; i < writes.length; i += 400) {
   const chunk = writes.slice(i, i + 400);
   const res = await fetch(
@@ -140,4 +164,6 @@ for (let i = 0; i < writes.length; i += 400) {
   }
 }
 
-console.log(`Seeded ${writes.length} academic nodes into Firestore (${projectId}).`);
+console.log(
+  `Seeded ${(seed.courses || []).length} courses and ${(seed.curricula || []).length} curricula into Firestore (${projectId}).`,
+);

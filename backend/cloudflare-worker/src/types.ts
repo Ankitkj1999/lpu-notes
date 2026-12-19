@@ -1,5 +1,7 @@
 export type UserRole = 'student' | 'moderator' | 'admin';
 
+export type MaterialFormat = 'pdf' | 'image' | 'office' | 'text';
+
 export interface Env {
   NOTES_BUCKET: R2Bucket;
   FIREBASE_PROJECT_ID: string;
@@ -22,11 +24,15 @@ export interface AuthenticatedUser {
 
 export interface MaterialRecord {
   id: string;
-  nodeId: string;
+  nodeId?: string | null;
   courseCode?: string | null;
   title: string;
   r2Key: string;
   thumbR2Key?: string | null;
+  format?: MaterialFormat;
+  mimeType?: string | null;
+  fileExt?: string | null;
+  originalFileName?: string | null;
   sha256: string;
   sizeBytes: number;
   status: 'pending' | 'published' | 'rejected' | 'archived';
@@ -36,9 +42,14 @@ export interface MaterialRecord {
 
 export interface CatalogSnapshot {
   version: number;
+  schema: 'flat_courses_v2';
   updatedAt: string;
+  courseCount: number;
+  curriculumCount: number;
   nodeCount: number;
-  nodes: Record<string, unknown>[];
+  schools: Record<string, unknown>[];
+  courses: Record<string, unknown>[];
+  curricula: Record<string, unknown>[];
 }
 
 export type TokenVerifier = (

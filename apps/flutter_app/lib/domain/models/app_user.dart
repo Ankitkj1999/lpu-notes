@@ -28,6 +28,7 @@ class AppUser {
     required this.role,
     this.photoUrl,
     this.isLpuVerified = false,
+    this.savedCourseCodes = const <String>[],
     this.programNodeId,
     this.schemeNodeId,
     this.semester,
@@ -41,8 +42,9 @@ class AppUser {
   final UserRole role;
   final String? photoUrl;
   final bool isLpuVerified;
+  final List<String> savedCourseCodes;
 
-  // Academic & Phase-2 extensibility fields
+  // Academic & extensibility fields
   final String? programNodeId;
   final String? schemeNodeId;
   final int? semester;
@@ -71,6 +73,7 @@ class AppUser {
   }
 
   factory AppUser.fromMap(Map<String, dynamic> map) {
+    final rawSaved = map['savedCourseCodes'];
     return AppUser(
       uid: (map['uid'] as String?) ?? '',
       email: (map['email'] as String?) ?? '',
@@ -78,6 +81,9 @@ class AppUser {
       role: UserRole.fromValue(map['role'] as String?),
       photoUrl: map['photoUrl'] as String?,
       isLpuVerified: (map['isLpuVerified'] as bool?) ?? false,
+      savedCourseCodes: rawSaved is List
+          ? rawSaved.map((e) => e.toString().trim().toUpperCase()).toList()
+          : const <String>[],
       programNodeId: map['programNodeId'] as String?,
       schemeNodeId: map['schemeNodeId'] as String?,
       semester: (map['semester'] as num?)?.toInt(),

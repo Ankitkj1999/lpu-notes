@@ -36,7 +36,7 @@ jobs:
       - working-directory: apps/flutter_app
         run: |
           failed=0
-          for f in test/data/repositories/catalog_repository_test.dart test/data/services/encrypted_cache_service_test.dart test/data/services/pdf_optimizer_service_test.dart test/ui/optional_blocks_section_test.dart test/ui/info_pages_test.dart test/ui/explorer_navigation_test.dart test/ui/accessibility_test.dart; do
+          for f in test/domain/models/material_item_test.dart test/data/repositories/catalog_repository_test.dart test/data/services/encrypted_cache_service_test.dart test/data/services/pdf_optimizer_service_test.dart test/ui/course_detail_and_reader_test.dart test/ui/info_pages_test.dart test/ui/explorer_navigation_test.dart test/ui/accessibility_test.dart; do
             echo "=== Running $f ==="
             timeout -k 5 35 flutter test -r expanded "$f" || failed=1
           done

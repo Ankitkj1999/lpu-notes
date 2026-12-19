@@ -133,6 +133,26 @@
         await idbClear();
       } catch (_) {}
       return true;
+    },
+
+    downloadBytes(filename, mimeType, uint8Bytes) {
+      try {
+        const blob = new Blob([new Uint8Array(uint8Bytes)], {
+          type: mimeType || 'application/octet-stream',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = sanitizeKey(filename || 'lpu-notes-file');
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
   };
 })();

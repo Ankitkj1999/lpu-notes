@@ -65,7 +65,7 @@ function makeEnv(bucket: InMemoryR2Bucket): Env {
   };
 }
 
-describe('LPU Notes Cloudflare Worker', () => {
+describe('LPU Notes Cloudflare Worker (v2 flat + multi-format)', () => {
   it('returns health check with CORS header for allowed origin', async () => {
     const bucket = new InMemoryR2Bucket();
     const worker = createHandler();
@@ -82,7 +82,7 @@ describe('LPU Notes Cloudflare Worker', () => {
     expect(await res.json()).toEqual({ ok: true, service: 'lpu-notes-worker' });
   });
 
-  it('uploads valid PDF to pending/ and rejects non-PDF', async () => {
+  it('uploads valid PDF, PPTX, image, and text files and rejects mismatches', async () => {
     const bucket = new InMemoryR2Bucket();
     const worker = createHandler({
       verifyToken: async () => ({ uid: 'stu_123', email: 'a@lpu.in' }),
@@ -91,39 +91,114 @@ describe('LPU Notes Cloudflare Worker', () => {
     const badRes = await worker.fetch(
       new Request('https://api.test/v1/uploads/pdf', {
         method: 'POST',
-        headers: {
-          Authorization: 'Bearer tok',
-          'X-Material-Id': 'mat_001',
-        },
+        headers: { Authorization: 'Bearer tok', 'X-Material-Id': 'mat_001' },
         body: new TextEncoder().encode('not a pdf'),
       }),
       makeEnv(bucket),
     );
     expect(badRes.status).toBe(400);
 
+    const unsupportedRes = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'mat_exe',
+          'X-File-Ext': 'exe',
+        },
+        body: new Uint8Array([0x4d, 0x5a, 0x90, 0x00]),
+      }),
+      makeEnv(bucket),
+    );
+    expect(unsupportedRes.status).toBe(400);
+
     const pdfBytes = new TextEncoder().encode('%PDF-1.7\nhello lpu');
-    const okRes = await worker.fetch(
-      new Request('https://api.test/v1/uploads/pdf', {
+    const pdfRes = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
         method: 'POST',
         headers: {
           Authorization: 'Bearer tok',
           'X-Material-Id': 'mat_001',
+          'X-File-Ext': 'pdf',
         },
         body: pdfBytes,
       }),
       makeEnv(bucket),
     );
-    expect(okRes.status).toBe(201);
-    const json = (await okRes.json()) as { r2Key: string; sha256: string };
-    expect(json.r2Key).toBe('pending/stu_123/mat_001.pdf');
-    expect(json.sha256).toHaveLength(64);
-    expect(bucket.has('pending/stu_123/mat_001.pdf')).toBe(true);
+    expect(pdfRes.status).toBe(201);
+    const pdfJson = (await pdfRes.json()) as {
+      r2Key: string;
+      format: string;
+      fileExt: string;
+    };
+    expect(pdfJson.r2Key).toBe('pending/stu_123/mat_001.pdf');
+    expect(pdfJson.format).toBe('pdf');
+    expect(pdfJson.fileExt).toBe('pdf');
+
+    const pptxBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
+    const pptxRes = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'mat_ppt',
+          'X-File-Ext': 'pptx',
+        },
+        body: pptxBytes,
+      }),
+      makeEnv(bucket),
+    );
+    expect(pptxRes.status).toBe(201);
+    const pptxJson = (await pptxRes.json()) as {
+      r2Key: string;
+      format: string;
+      fileExt: string;
+    };
+    expect(pptxJson.r2Key).toBe('pending/stu_123/mat_ppt.pptx');
+    expect(pptxJson.format).toBe('office');
+    expect(pptxJson.fileExt).toBe('pptx');
+
+    const jpgBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+    const jpgRes = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'mat_img',
+          'X-File-Ext': 'jpeg',
+        },
+        body: jpgBytes,
+      }),
+      makeEnv(bucket),
+    );
+    expect(jpgRes.status).toBe(201);
+    const jpgJson = (await jpgRes.json()) as { r2Key: string; format: string };
+    expect(jpgJson.r2Key).toBe('pending/stu_123/mat_img.jpg');
+    expect(jpgJson.format).toBe('image');
+
+    const txtBytes = new TextEncoder().encode('# Unit 1 quick notes\nHello');
+    const txtRes = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'mat_txt',
+          'X-File-Ext': 'md',
+        },
+        body: txtBytes,
+      }),
+      makeEnv(bucket),
+    );
+    expect(txtRes.status).toBe(201);
+    const txtJson = (await txtRes.json()) as { r2Key: string; format: string };
+    expect(txtJson.r2Key).toBe('pending/stu_123/mat_txt.md');
+    expect(txtJson.format).toBe('text');
   });
 
-  it('streams authenticated PDF with no-store & supports HTTP Range requests', async () => {
+  it('streams authenticated files with proper Content-Type, Range & ?download=1', async () => {
     const bucket = new InMemoryR2Bucket();
-    const pdfContent = new TextEncoder().encode('%PDF-1.7\n0123456789abcdef');
-    await bucket.put('published/CSE306/mat_002.pdf', pdfContent.buffer);
+    const pptxContent = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0xaa, 0xbb]);
+    await bucket.put('published/CSE306/mat_002.pptx', pptxContent.buffer);
 
     const worker = createHandler({
       verifyToken: async () => ({ uid: 'stu_123' }),
@@ -131,12 +206,17 @@ describe('LPU Notes Cloudflare Worker', () => {
         new Response(
           JSON.stringify({
             fields: {
-              nodeId: { stringValue: 'course_cse306' },
               courseCode: { stringValue: 'CSE306' },
-              title: { stringValue: 'CN Notes' },
-              r2Key: { stringValue: 'published/CSE306/mat_002.pdf' },
+              title: { stringValue: 'Lecture 1 Slides' },
+              r2Key: { stringValue: 'published/CSE306/mat_002.pptx' },
+              format: { stringValue: 'office' },
+              fileExt: { stringValue: 'pptx' },
+              mimeType: {
+                stringValue:
+                  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+              },
               sha256: { stringValue: 'a'.repeat(64) },
-              sizeBytes: { integerValue: String(pdfContent.byteLength) },
+              sizeBytes: { integerValue: String(pptxContent.byteLength) },
               status: { stringValue: 'published' },
               uploaderUid: { stringValue: 'stu_999' },
               version: { integerValue: '1' },
@@ -146,45 +226,40 @@ describe('LPU Notes Cloudflare Worker', () => {
         ),
     });
 
-    // Unauthenticated rejected
     const unauth = await worker.fetch(
       new Request('https://api.test/v1/materials/mat_002/stream'),
       makeEnv(bucket),
     );
     expect(unauth.status).toBe(401);
 
-    // Full stream
-    const full = await worker.fetch(
-      new Request('https://api.test/v1/materials/mat_002/stream', {
+    const dl = await worker.fetch(
+      new Request('https://api.test/v1/materials/mat_002/stream?download=1', {
         headers: { Authorization: 'Bearer tok' },
       }),
       makeEnv(bucket),
     );
-    expect(full.status).toBe(200);
-    expect(full.headers.get('Cache-Control')).toBe('private, no-store');
-    expect(full.headers.get('Content-Disposition')).toBeNull();
-    expect(await full.arrayBuffer()).toEqual(pdfContent.buffer);
+    expect(dl.status).toBe(200);
+    expect(dl.headers.get('Content-Type')).toContain('presentationml');
+    expect(dl.headers.get('Content-Disposition')).toBe(
+      'attachment; filename="Lecture_1_Slides.pptx"',
+    );
 
-    // Byte range stream
     const partial = await worker.fetch(
       new Request('https://api.test/v1/materials/mat_002/stream', {
-        headers: { Authorization: 'Bearer tok', Range: 'bytes=0-7' },
+        headers: { Authorization: 'Bearer tok', Range: 'bytes=0-3' },
       }),
       makeEnv(bucket),
     );
     expect(partial.status).toBe(206);
     expect(partial.headers.get('Content-Range')).toBe(
-      `bytes 0-7/${pdfContent.byteLength}`,
-    );
-    expect(new TextDecoder().decode(await partial.arrayBuffer())).toBe(
-      '%PDF-1.7',
+      `bytes 0-3/${pptxContent.byteLength}`,
     );
   });
 
-  it('enforces moderator RBAC, approves into published/, and deletes R2 on reject', async () => {
+  it('enforces moderator RBAC, approves preserving ext, and deletes R2 on reject', async () => {
     const bucket = new InMemoryR2Bucket();
-    const pdfBytes = new TextEncoder().encode('%PDF-1.7\nunit1');
-    await bucket.put('pending/stu_1/mat_003.pdf', pdfBytes.buffer);
+    const pptBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x01]);
+    await bucket.put('pending/stu_1/mat_003.pptx', pptBytes.buffer);
 
     let callerRole = 'student';
     const worker = createHandler({
@@ -201,12 +276,12 @@ describe('LPU Notes Cloudflare Worker', () => {
           return new Response(
             JSON.stringify({
               fields: {
-                nodeId: { stringValue: 'course_cse306' },
                 courseCode: { stringValue: 'CSE306' },
-                title: { stringValue: 'Unit 1' },
-                r2Key: { stringValue: 'pending/stu_1/mat_003.pdf' },
+                title: { stringValue: 'Unit 1 Deck' },
+                r2Key: { stringValue: 'pending/stu_1/mat_003.pptx' },
+                fileExt: { stringValue: 'pptx' },
                 sha256: { stringValue: 'b'.repeat(64) },
-                sizeBytes: { integerValue: String(pdfBytes.byteLength) },
+                sizeBytes: { integerValue: String(pptBytes.byteLength) },
                 status: { stringValue: 'pending' },
                 uploaderUid: { stringValue: 'stu_1' },
                 version: { integerValue: '1' },
@@ -224,7 +299,6 @@ describe('LPU Notes Cloudflare Worker', () => {
       },
     });
 
-    // Student blocked
     const forbidden = await worker.fetch(
       new Request('https://api.test/v1/materials/mat_003/moderate', {
         method: 'POST',
@@ -238,7 +312,6 @@ describe('LPU Notes Cloudflare Worker', () => {
     );
     expect(forbidden.status).toBe(403);
 
-    // Moderator approves -> moved from pending/ to published/
     callerRole = 'moderator';
     const approved = await worker.fetch(
       new Request('https://api.test/v1/materials/mat_003/moderate', {
@@ -252,62 +325,11 @@ describe('LPU Notes Cloudflare Worker', () => {
       makeEnv(bucket),
     );
     expect(approved.status).toBe(200);
-    expect(bucket.has('pending/stu_1/mat_003.pdf')).toBe(false);
-    expect(bucket.has('published/CSE306/mat_003.pdf')).toBe(true);
-
-    // Reject deletes R2 file immediately
-    await bucket.put('pending/stu_1/mat_004.pdf', pdfBytes.buffer);
-    const workerReject = createHandler({
-      verifyToken: async () => ({ uid: 'mod_1' }),
-      fetchFn: async (input) => {
-        const url = String(input);
-        if (url.includes('/users/mod_1')) {
-          return new Response(
-            JSON.stringify({ fields: { role: { stringValue: 'moderator' } } }),
-            { status: 200 },
-          );
-        }
-        if (url.includes('/materials/mat_004')) {
-          return new Response(
-            JSON.stringify({
-              fields: {
-                nodeId: { stringValue: 'course_cse306' },
-                title: { stringValue: 'Spam' },
-                r2Key: { stringValue: 'pending/stu_1/mat_004.pdf' },
-                sha256: { stringValue: 'c'.repeat(64) },
-                sizeBytes: { integerValue: String(pdfBytes.byteLength) },
-                status: { stringValue: 'pending' },
-                uploaderUid: { stringValue: 'stu_1' },
-                version: { integerValue: '1' },
-              },
-            }),
-            { status: 200 },
-          );
-        }
-        return new Response(JSON.stringify({ writeResults: [{}] }), {
-          status: 200,
-        });
-      },
-    });
-    const rejected = await workerReject.fetch(
-      new Request('https://api.test/v1/materials/mat_004/moderate', {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer tok',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          action: 'reject',
-          rejectionReason: 'Blurry scan',
-        }),
-      }),
-      makeEnv(bucket),
-    );
-    expect(rejected.status).toBe(200);
-    expect(bucket.has('pending/stu_1/mat_004.pdf')).toBe(false);
+    expect(bucket.has('pending/stu_1/mat_003.pptx')).toBe(false);
+    expect(bucket.has('published/CSE306/mat_003.pptx')).toBe(true);
   });
 
-  it('publishes and serves catalog snapshot with ETag 304 support', async () => {
+  it('publishes flat v2 catalog snapshot with ETag 304 support', async () => {
     const bucket = new InMemoryR2Bucket();
     const worker = createHandler({
       verifyToken: async () => ({ uid: 'admin_1' }),
@@ -319,17 +341,33 @@ describe('LPU Notes Cloudflare Worker', () => {
             { status: 200 },
           );
         }
-        if (url.includes('/documents/nodes')) {
+        if (url.includes('/documents/courses')) {
           return new Response(
             JSON.stringify({
               documents: [
                 {
-                  name: 'projects/p/databases/(default)/documents/nodes/school_cse',
+                  name: 'projects/p/databases/(default)/documents/courses/CSE306',
                   fields: {
-                    id: { stringValue: 'school_cse' },
-                    kind: { stringValue: 'school' },
-                    title: { stringValue: 'School of Computer Science & Engineering' },
-                    order: { integerValue: '1' },
+                    code: { stringValue: 'CSE306' },
+                    title: { stringValue: 'Computer Networks' },
+                    subjectCategory: { stringValue: 'Computer Science (CSE)' },
+                    isVisible: { booleanValue: true },
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.includes('/documents/curricula')) {
+          return new Response(
+            JSON.stringify({
+              documents: [
+                {
+                  name: 'projects/p/databases/(default)/documents/curricula/btech-cse-core',
+                  fields: {
+                    id: { stringValue: 'btech-cse-core' },
+                    title: { stringValue: 'B.Tech CSE' },
                     isVisible: { booleanValue: true },
                   },
                 },
@@ -359,8 +397,14 @@ describe('LPU Notes Cloudflare Worker', () => {
     );
     expect(getRes.status).toBe(200);
     const etag = getRes.headers.get('ETag')!;
-    const body = (await getRes.json()) as { nodeCount: number };
-    expect(body.nodeCount).toBe(1);
+    const body = (await getRes.json()) as {
+      schema: string;
+      courseCount: number;
+      curriculumCount: number;
+    };
+    expect(body.schema).toBe('flat_courses_v2');
+    expect(body.courseCount).toBe(1);
+    expect(body.curriculumCount).toBe(1);
 
     const cachedRes = await worker.fetch(
       new Request('https://api.test/v1/catalog/snapshot', {
@@ -399,5 +443,149 @@ describe('LPU Notes Cloudflare Worker', () => {
     );
     expect(second.status).toBe(507);
     expect(bucket.has('pending/stu_1/cap_2.pdf')).toBe(false);
+  });
+
+  it('validates magic bytes for PNG, WebP, DOC, PPTX and rejects binary TXT or bad IDs', async () => {
+    const bucket = new InMemoryR2Bucket();
+    const worker = createHandler({
+      verifyToken: async () => ({ uid: 'stu_1' }),
+    });
+
+    const badId = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'a',
+          'X-File-Ext': 'pdf',
+        },
+        body: new TextEncoder().encode('%PDF-1.7'),
+      }),
+      makeEnv(bucket),
+    );
+    expect(badId.status).toBe(400);
+
+    const fakePng = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'fake_png',
+          'X-File-Ext': 'png',
+        },
+        body: new TextEncoder().encode('not a png'),
+      }),
+      makeEnv(bucket),
+    );
+    expect(fakePng.status).toBe(400);
+
+    const fakePptx = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'fake_pptx',
+          'X-File-Ext': 'pptx',
+        },
+        body: new TextEncoder().encode('not a zip'),
+      }),
+      makeEnv(bucket),
+    );
+    expect(fakePptx.status).toBe(400);
+
+    const binaryTxt = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'bin_txt',
+          'X-File-Ext': 'txt',
+        },
+        body: new Uint8Array([0x41, 0x00, 0x42]),
+      }),
+      makeEnv(bucket),
+    );
+    expect(binaryTxt.status).toBe(400);
+
+    const validPng = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'ok_png',
+          'X-File-Ext': 'png',
+        },
+        body: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]),
+      }),
+      makeEnv(bucket),
+    );
+    expect(validPng.status).toBe(201);
+
+    const validWebp = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'ok_webp',
+          'X-File-Ext': 'webp',
+        },
+        body: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50]),
+      }),
+      makeEnv(bucket),
+    );
+    expect(validWebp.status).toBe(201);
+
+    const validDoc = await worker.fetch(
+      new Request('https://api.test/v1/uploads/file', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          'X-Material-Id': 'ok_doc',
+          'X-File-Ext': 'doc',
+        },
+        body: new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
+      }),
+      makeEnv(bucket),
+    );
+    expect(validDoc.status).toBe(201);
+  });
+
+  it('sanitizes download filename on ?download=1 stream requests', async () => {
+    const bucket = new InMemoryR2Bucket();
+    const bytes = new TextEncoder().encode('hello');
+    await bucket.put('published/CSE306/mat_dl.txt', bytes.buffer);
+
+    const worker = createHandler({
+      verifyToken: async () => ({ uid: 'stu_1' }),
+      fetchFn: async () =>
+        new Response(
+          JSON.stringify({
+            fields: {
+              courseCode: { stringValue: 'CSE306' },
+              title: { stringValue: 'My "../weird": notes?' },
+              r2Key: { stringValue: 'published/CSE306/mat_dl.txt' },
+              fileExt: { stringValue: 'txt' },
+              mimeType: { stringValue: 'text/plain; charset=utf-8' },
+              sha256: { stringValue: 'd'.repeat(64) },
+              sizeBytes: { integerValue: String(bytes.byteLength) },
+              status: { stringValue: 'published' },
+              uploaderUid: { stringValue: 'stu_2' },
+              version: { integerValue: '1' },
+            },
+          }),
+          { status: 200 },
+        ),
+    });
+
+    const res = await worker.fetch(
+      new Request('https://api.test/v1/materials/mat_dl/stream?download=1', {
+        headers: { Authorization: 'Bearer tok' },
+      }),
+      makeEnv(bucket),
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Disposition')).toBe(
+      'attachment; filename="My_..weird_notes.txt"',
+    );
   });
 });

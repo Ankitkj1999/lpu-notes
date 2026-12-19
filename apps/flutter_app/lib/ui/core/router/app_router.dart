@@ -5,7 +5,9 @@ import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/features/admin/views/admin_screen.dart';
+import 'package:lpu_notes/ui/features/course/views/course_detail_screen.dart';
 import 'package:lpu_notes/ui/features/explorer/views/explorer_screen.dart';
+import 'package:lpu_notes/ui/features/home/views/my_courses_screen.dart';
 import 'package:lpu_notes/ui/features/info/views/info_pages.dart';
 import 'package:lpu_notes/ui/features/library/views/offline_library_screen.dart';
 import 'package:lpu_notes/ui/features/moderation/views/moderation_screen.dart';
@@ -15,12 +17,12 @@ import 'package:lpu_notes/ui/features/upload/views/upload_screen.dart';
 
 GoRouter buildAppRouter(AppDependencies deps) {
   return GoRouter(
-    initialLocation: '/explore',
+    initialLocation: '/home',
     refreshListenable: deps.authRepository,
     routes: [
       GoRoute(
         path: '/',
-        redirect: (_, _) => '/explore',
+        redirect: (_, _) => '/home',
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -33,9 +35,28 @@ GoRouter buildAppRouter(AppDependencies deps) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/home',
+                builder: (context, state) => const MyCoursesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/explore',
                 builder: (context, state) => ExplorerScreen(
-                  initialNodeId: state.uri.queryParameters['node'],
+                  initialView: state.uri.queryParameters['view'],
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/contribute',
+                builder: (context, state) => UploadScreen(
+                  initialCourseCode: state.uri.queryParameters['course'],
+                  initialType: state.uri.queryParameters['type'],
                 ),
               ),
             ],
@@ -65,6 +86,26 @@ GoRouter buildAppRouter(AppDependencies deps) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/course/:code',
+        builder: (context, state) => _LpuShellFrame(
+          currentPath: state.uri.path,
+          body: CourseDetailScreen(
+            courseCode: state.pathParameters['code'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/upload',
+        builder: (context, state) => _LpuShellFrame(
+          currentPath: '/contribute',
+          body: UploadScreen(
+            initialCourseCode: state.uri.queryParameters['course'] ??
+                state.uri.queryParameters['node'],
+            initialType: state.uri.queryParameters['type'],
+          ),
+        ),
       ),
       GoRoute(
         path: '/about',
@@ -114,13 +155,6 @@ GoRouter buildAppRouter(AppDependencies deps) {
           );
         },
       ),
-      GoRoute(
-        path: '/upload',
-        builder: (context, state) {
-          final nodeId = state.uri.queryParameters['node'] ?? '';
-          return UploadScreen(targetNodeId: nodeId);
-        },
-      ),
     ],
   );
 }
@@ -148,18 +182,24 @@ class _LpuShellFrame extends StatelessWidget {
         final showStaffTabs = user.role.canModerate;
 
         final visibleBranchIndices = <int>[
-          0,
-          1,
-          if (showStaffTabs) 2,
-          if (showStaffTabs) 3,
+          0, // My Courses
+          1, // Explore
+          2, // Contribute
+          3, // Offline
+          if (showStaffTabs) 4, // Review
+          if (showStaffTabs) 5, // CMS
         ];
 
-        final shellIdx = navigationShell?.currentIndex ?? 0;
-        final selectedVisibleIdx =
-            visibleBranchIndices.indexOf(shellIdx);
-        final safeIndex = navigationShell != null && selectedVisibleIdx >= 0
-            ? selectedVisibleIdx
-            : 0;
+        final shellIdx = navigationShell?.currentIndex ??
+            (currentPath.startsWith('/explore')
+                ? 1
+                : currentPath.startsWith('/contribute')
+                    ? 2
+                    : currentPath.startsWith('/library')
+                        ? 3
+                        : 0);
+        final selectedVisibleIdx = visibleBranchIndices.indexOf(shellIdx);
+        final safeIndex = selectedVisibleIdx >= 0 ? selectedVisibleIdx : 0;
 
         void onSelect(int visibleIdx) {
           final branchIndex = visibleBranchIndices[visibleIdx];
@@ -170,15 +210,32 @@ class _LpuShellFrame extends StatelessWidget {
             );
             return;
           }
-          const routes = ['/explore', '/library', '/moderation', '/admin'];
+          const routes = [
+            '/home',
+            '/explore',
+            '/contribute',
+            '/library',
+            '/moderation',
+            '/admin',
+          ];
           context.go(routes[branchIndex]);
         }
 
         final destinations = <NavigationDestination>[
           const NavigationDestination(
+            icon: Icon(Icons.bookmarks_outlined),
+            selectedIcon: Icon(Icons.bookmarks_rounded),
+            label: 'Courses',
+          ),
+          const NavigationDestination(
             icon: Icon(Icons.explore_outlined),
             selectedIcon: Icon(Icons.explore_rounded),
             label: 'Explore',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.upload_file_outlined),
+            selectedIcon: Icon(Icons.upload_file_rounded),
+            label: 'Upload',
           ),
           const NavigationDestination(
             icon: Icon(Icons.offline_pin_outlined),
@@ -223,10 +280,10 @@ class _LpuShellFrame extends StatelessWidget {
                 ),
                 title: Semantics(
                   button: true,
-                  label: 'LPU Notes, go to Explore home',
+                  label: 'LPU Notes, go to My Courses home',
                   child: InkWell(
                     borderRadius: BorderRadius.circular(10),
-                    onTap: () => context.go('/explore'),
+                    onTap: () => context.go('/home'),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48),
                       child: Padding(

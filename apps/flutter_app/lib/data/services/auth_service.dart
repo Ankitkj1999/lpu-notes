@@ -137,12 +137,15 @@ class AuthService {
     String? programNodeId,
     String? schemeNodeId,
     int? semester,
+    List<String>? savedCourseCodes,
   }) async {
     if (!AppConfig.isFirebaseConfigured) return;
     await FirebaseFirestore.instance.collection('users').doc(uid).update({
       if (programNodeId != null) 'programNodeId': programNodeId,
       if (schemeNodeId != null) 'schemeNodeId': schemeNodeId,
       if (semester != null) 'semester': semester,
+      if (savedCourseCodes != null)
+        'savedCourseCodes': savedCourseCodes.take(50).toList(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }

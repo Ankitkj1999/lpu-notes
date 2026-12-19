@@ -63,6 +63,14 @@ class AuthRepository extends ChangeNotifier {
     );
   }
 
+  Future<void> saveMyCourses(List<String> courseCodes) async {
+    if (_user.isGuest) return;
+    await _authService.updateAcademicPreferences(
+      uid: _user.uid,
+      savedCourseCodes: courseCodes,
+    );
+  }
+
   Future<void> signOut() async {
     await _authService.signOut();
     _user = AppUser.guest;

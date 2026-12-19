@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lpu_notes/config/app_config.dart';
-import 'package:lpu_notes/domain/models/academic_node.dart';
+import 'package:lpu_notes/domain/models/course_models.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 
@@ -34,7 +34,7 @@ class _AdminScreenState extends State<AdminScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Published $count nodes to Cloudflare R2 Edge Cache!'),
+            content: Text('Published $count courses to Cloudflare R2 Edge Cache!'),
           ),
         );
       }
@@ -49,76 +49,92 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  Future<void> _openNodeEditor({AcademicNode? existing}) async {
+  Future<void> _openCourseEditor({CourseItem? existing}) async {
     final deps = AppScope.of(context);
-    final titleCtrl = TextEditingController(text: existing?.title ?? '');
     final codeCtrl = TextEditingController(text: existing?.code ?? '');
-    final parentCtrl = TextEditingController(text: existing?.parentId ?? '');
-    final linkCtrl = TextEditingController(text: existing?.linkTargetId ?? '');
-    final noticeCtrl = TextEditingController(
-      text: existing?.blocks.notice?.body ?? '',
+    final titleCtrl = TextEditingController(text: existing?.title ?? '');
+    final categoryCtrl = TextEditingController(
+      text: existing?.subjectCategory ?? 'Computer Science (CSE)',
     );
-    var kind = existing?.kind ?? AcademicNodeKind.course;
-    final order = existing?.order ?? 1;
+    final creditsCtrl = TextEditingController(
+      text: existing?.credits?.toString() ?? '',
+    );
+    final ltpCtrl = TextEditingController(text: existing?.ltp ?? '');
+    var schoolId = existing?.schoolId ?? 'school_cse';
     var isVisible = existing?.isVisible ?? true;
 
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(existing == null ? 'Create Academic Node' : 'Edit Node'),
+          title: Text(existing == null ? 'Add Course' : 'Edit ${existing.code}'),
           content: SizedBox(
-            width: 460,
+            width: 440,
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  DropdownButtonFormField<AcademicNodeKind>(
-                    initialValue: kind,
-                    decoration: const InputDecoration(labelText: 'Folder Type'),
-                    items: AcademicNodeKind.values
-                        .map(
-                          (k) => DropdownMenuItem(value: k, child: Text(k.label)),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setDialogState(() => kind = v);
-                    },
+                  TextField(
+                    controller: codeCtrl,
+                    enabled: existing == null,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      labelText: 'Course Code *',
+                      hintText: 'e.g. CSE306',
+                    ),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: titleCtrl,
-                    decoration: const InputDecoration(labelText: 'Title *'),
+                    decoration: const InputDecoration(labelText: 'Course Title *'),
                   ),
                   const SizedBox(height: 10),
                   TextField(
-                    controller: codeCtrl,
+                    controller: categoryCtrl,
                     decoration: const InputDecoration(
-                      labelText: 'Course / Program Code (optional)',
-                      hintText: 'e.g. CSE306 or P132',
+                      labelText: 'Subject Category *',
+                      hintText: 'e.g. Computer Science (CSE)',
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: parentCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Parent Node ID (blank for top-level School)',
-                    ),
+                  DropdownButtonFormField<String>(
+                    initialValue: schoolId,
+                    decoration: const InputDecoration(labelText: 'School'),
+                    items: deps.catalogRepository.schools
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s.id,
+                            child: Text(s.shortName),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) setDialogState(() => schoolId = v);
+                    },
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: linkCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Symlink Target ID (optional shared course)',
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: noticeCtrl,
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Optional Notice Block',
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: creditsCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Credits (optional)',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          controller: ltpCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'L-T-P (optional)',
+                            hintText: 'e.g. 3-0-2',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   SwitchListTile.adaptive(
@@ -138,54 +154,33 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
             FilledButton(
               onPressed: () async {
+                final code = codeCtrl.text.trim().toUpperCase();
                 final title = titleCtrl.text.trim();
-                if (title.isEmpty) return;
+                final category = categoryCtrl.text.trim();
+                if (code.isEmpty || title.isEmpty || category.isEmpty) return;
 
-                final slugBase = title
-                    .toLowerCase()
-                    .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-                    .replaceAll(RegExp(r'^-|-$'), '');
-                final slug = slugBase.isEmpty ? 'node' : slugBase;
-                final id = existing?.id ??
-                    '${kind.value}_${slug}_${DateTime.now().millisecondsSinceEpoch % 100000}';
-                final parentId = parentCtrl.text.trim().isEmpty
-                    ? null
-                    : parentCtrl.text.trim();
-                final linkTarget = linkCtrl.text.trim().isEmpty
-                    ? null
-                    : linkCtrl.text.trim();
-                final noticeBody = noticeCtrl.text.trim();
-
-                final node = AcademicNode(
-                  id: id,
-                  parentId: parentId,
-                  kind: kind,
+                final course = CourseItem(
+                  code: code,
                   title: title,
-                  code: codeCtrl.text.trim().isEmpty
-                      ? null
-                      : codeCtrl.text.trim(),
-                  slug: existing?.slug.isNotEmpty == true ? existing!.slug : slug,
-                  order: order,
-                  pathIds: existing?.pathIds ?? const [],
-                  linkTargetId: linkTarget,
-                  blocks: NodeBlocks(
-                    syllabus: existing?.blocks.syllabus,
-                    info: existing?.blocks.info,
-                    notice: noticeBody.isEmpty
-                        ? null
-                        : NoticeBlock(title: 'Note', body: noticeBody),
-                  ),
+                  prefix: code.replaceAll(RegExp(r'\d.*$'), ''),
+                  subjectCategory: category,
+                  schoolId: schoolId,
+                  credits: int.tryParse(creditsCtrl.text.trim()),
+                  ltp: ltpCtrl.text.trim().isEmpty ? null : ltpCtrl.text.trim(),
+                  semesterHint: existing?.semesterHint,
+                  syllabusPdfCount: existing?.syllabusPdfCount ?? 0,
+                  syllabusSourceTag: existing?.syllabusSourceTag,
                   isVisible: isVisible,
                   materialCount: existing?.materialCount ?? 0,
                 );
 
-                await deps.catalogRepository.upsertNode(
-                  node,
+                await deps.catalogRepository.upsertCourse(
+                  course,
                   actorUid: deps.authRepository.user.uid,
                 );
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
-              child: const Text('Save Node'),
+              child: const Text('Save Course'),
             ),
           ],
         ),
@@ -206,7 +201,7 @@ class _AdminScreenState extends State<AdminScreen> {
             icon: Icons.tune_outlined,
             title: 'Admin / Moderator CMS',
             message:
-                'Sign in with a Moderator or Admin account to dynamically add/edit programs, schemes, semesters, courses, and optional blocks.',
+                'Sign in with a Moderator or Admin account to add or edit courses and publish the R2 catalog snapshot.',
           ),
         ),
       );
@@ -215,7 +210,7 @@ class _AdminScreenState extends State<AdminScreen> {
     return ListenableBuilder(
       listenable: deps.catalogRepository,
       builder: (context, _) {
-        final nodes = deps.catalogRepository.allNodes;
+        final courses = deps.catalogRepository.courses;
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1020),
@@ -232,14 +227,14 @@ class _AdminScreenState extends State<AdminScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Dynamic Curriculum CMS',
+                          'Course Catalog CMS',
                           style: Theme.of(context)
                               .textTheme
                               .headlineSmall
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         Text(
-                          '${nodes.length} nodes loaded · Supports Schemes with Semesters, Symlinks & Optional Blocks',
+                          '${courses.length} flat courses · ${deps.catalogRepository.curricula.length} curricula loaded',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
@@ -248,9 +243,9 @@ class _AdminScreenState extends State<AdminScreen> {
                       spacing: 8,
                       children: [
                         OutlinedButton.icon(
-                          onPressed: () => _openNodeEditor(),
+                          onPressed: () => _openCourseEditor(),
                           icon: const Icon(Icons.add_rounded),
-                          label: const Text('New Folder / Course'),
+                          label: const Text('Add Course'),
                         ),
                         FilledButton.icon(
                           onPressed: _publishing ? null : _publishSnapshot,
@@ -268,23 +263,22 @@ class _AdminScreenState extends State<AdminScreen> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                ...nodes.take(120).map(
-                      (node) => Padding(
+                ...courses.take(200).map(
+                      (course) => Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Card(
                           child: ListTile(
                             title: Text(
-                              node.title,
+                              '${course.code} · ${course.title}',
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                             subtitle: Text(
-                              '${node.kind.label} · id: ${node.id}'
-                              '${node.parentId != null ? ' · parent: ${node.parentId}' : ''}'
-                              '${node.isSymlink ? ' · symlink -> ${node.linkTargetId}' : ''}',
+                              '${course.subjectCategory}'
+                              '${course.credits != null ? ' · ${course.credits} cr' : ''}',
                             ),
                             trailing: IconButton(
                               icon: const Icon(Icons.edit_outlined),
-                              onPressed: () => _openNodeEditor(existing: node),
+                              onPressed: () => _openCourseEditor(existing: course),
                             ),
                           ),
                         ),

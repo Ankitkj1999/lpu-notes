@@ -11,28 +11,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late CatalogRepository catalogRepo;
-
-  setUpAll(() async {
-    SharedPreferences.setMockInitialValues({});
-    catalogRepo = CatalogRepository();
-    await catalogRepo.loadCatalog();
-  });
-
-  Finder verticalExplorerScrollable() => find.descendant(
-        of: find.byType(RefreshIndicator),
-        matching: find.byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-        ),
-      );
-
-  testWidgets('clicking folder card updates ExplorerScreen view in-place',
+  testWidgets('student adds a course from Home and opens its syllabus view',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
     SharedPreferences.setMockInitialValues({});
+    final catalogRepo = CatalogRepository();
+    await catalogRepo.loadCatalog();
+
     final deps = AppDependencies(
       authRepository: AuthRepository(),
       catalogRepository: catalogRepo,
@@ -43,48 +31,39 @@ void main() {
     await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
     await tester.pumpAndSettle();
 
-    final scse = find.text('School of Computer Science & Engineering');
-    await tester.scrollUntilVisible(
-      scse,
-      300,
-      scrollable: verticalExplorerScrollable(),
-    );
-    await tester.pumpAndSettle();
-    expect(scse, findsOneWidget);
+    // First-time empty My Courses shows intro + search
+    expect(find.textContaining('Pin your semester courses'), findsOneWidget);
 
-    await tester.tap(scse);
+    // Add CSE306 straight from starter card
+    await tester.tap(find.text('Add').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('B.Tech Computer Science & Engineering'), findsOneWidget);
+    // Returning view now opens straight to My Courses grid
+    expect(find.text('My Courses'), findsOneWidget);
+    expect(find.text('Open Syllabus →'), findsOneWidget);
 
-    await tester.tap(find.text('B.Tech Computer Science & Engineering'));
+    // Open CSE306 course detail page -> shows pinned Syllabus card & PPTX
+    await tester.tap(find.text('Open Syllabus →'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2025 Curriculum Scheme'), findsOneWidget);
-
-    await tester.tap(find.text('LPU'));
-    await tester.pumpAndSettle();
-
-    final seee = find.text('School of Electronics & Electrical Engineering');
-    await tester.scrollUntilVisible(
-      seee,
-      300,
-      scrollable: verticalExplorerScrollable(),
-    );
-    await tester.pumpAndSettle();
-    expect(seee, findsOneWidget);
+    expect(find.text('Computer Networks'), findsOneWidget);
+    expect(find.text('Open Syllabus'), findsOneWidget);
+    expect(find.text('PPTX'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
 
-  testWidgets('hero featured CTA jumps directly to CSE306 syllabus view',
+  testWidgets('Explore tab switches cleanly between By Code and Schools & Curricula',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
     SharedPreferences.setMockInitialValues({});
+    final catalogRepo = CatalogRepository();
+    await catalogRepo.loadCatalog();
+
     final deps = AppDependencies(
       authRepository: AuthRepository(),
       catalogRepository: catalogRepo,
@@ -95,11 +74,17 @@ void main() {
     await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Preview'));
+    await tester.tap(find.text('Explore').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Computer Networks'), findsOneWidget);
-    expect(find.text('Course Syllabus'), findsOneWidget);
+    expect(find.text('Explore Courses & Curricula'), findsOneWidget);
+    expect(find.text('By Code'), findsOneWidget);
+
+    await tester.tap(find.text('Schools & Curricula'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('B.Tech Computer Science & Engineering'), findsOneWidget);
+    expect(find.textContaining('Add all'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

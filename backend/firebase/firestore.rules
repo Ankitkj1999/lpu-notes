@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // =============================================================================
-// Assumed Data Model (LPU Notes Platform)
+// Assumed Data Model (LPU Notes v2 Flat Schema)
 // =============================================================================
 //
 // This security rules file assumes the following Cloud Firestore collections,
@@ -30,6 +30,8 @@ rules_version = '2';
 //   - semester: int or null (optional, 1..12)
 //   - graduationYear: int or null (optional, 2005..2040)
 //   - isAlumni: bool (required; false on create)
+//   - savedCourseCodes: list<string> (optional, <= 50 items of 1..20 chars
+//       matching ^[A-Z0-9_-]{2,20}$; absent or empty on create; owner editable)
 //   - createdAt: timestamp (required, == request.time on create, immutable)
 //   - updatedAt: timestamp (required, == request.time on create & update)
 //
@@ -41,21 +43,39 @@ rules_version = '2';
 //   - createdAt: timestamp (required, == request.time on create)
 //
 // -----------------------------------------------------------------------------
-// Collection: nodes/{nodeId}
-// Document ID: nodeId
+// Collection: courses/{courseCode}
+// Document ID: courseCode (1..20 chars, matching ^[A-Z0-9_-]{2,20}$)
 // Fields:
-//   - id: string (required, 1..128, == nodeId, immutable)
-//   - parentId: string or null (required key, 1..128 if non-null)
-//   - kind: string (required, 'school'|'program'|'scheme'|'semester'|'course'|'folder')
+//   - code: string (required, == courseCode, immutable)
 //   - title: string (required, 1..200)
-//   - code: string or null (optional, <= 32)
-//   - slug: string (required, 1..120)
-//   - order: int (required, 0..1000000)
-//   - pathIds: list<string> (required, <= 12 items of 1..128 chars)
-//   - linkTargetId: string or null (optional, 1..128, != nodeId)
-//   - blocks: map or null (optional, keys in ['syllabus', 'notice', 'info'])
+//   - prefix: string (required, 1..16)
+//   - subjectCategory: string (required, 1..120)
+//   - schoolId: string or null (optional, 1..64)
+//   - credits: int or null (optional, 0..30)
+//   - ltp: string or null (optional, 1..32)
+//   - semesterHint: string or null (optional, 1..32)
+//   - syllabusPdfCount: int (optional, 0..1000)
+//   - syllabusSourceTag: string or null (optional, 1..64)
 //   - isVisible: bool (required)
-//   - materialCount: int (required, 0..10000000)
+//   - materialCount: int (required, 0..1000000)
+//   - createdBy: string (required, 1..128, == auth.uid on create, immutable)
+//   - updatedBy: string (required, 1..128, == auth.uid on create & update)
+//   - createdAt: timestamp (required, == request.time on create, immutable)
+//   - updatedAt: timestamp (required, == request.time on create & update)
+//
+// -----------------------------------------------------------------------------
+// Collection: curricula/{curriculumId}
+// Document ID: curriculumId (1..128 chars)
+// Fields:
+//   - id: string (required, 1..128, == curriculumId, immutable)
+//   - title: string (required, 1..200)
+//   - programCode: string or null (optional, 1..32)
+//   - schoolId: string or null (optional, 1..64)
+//   - scheme: string or null (optional, 1..100)
+//   - semesters: list<map> (optional, <= 16 maps; each map has required keys
+//       semester: int 1..20, label: string 1..100, courseCodes: list <= 40;
+//       shallow bounds + first/last code checks due to CEL no-loop limit)
+//   - isVisible: bool (required)
 //   - createdBy: string (required, 1..128, == auth.uid on create, immutable)
 //   - updatedBy: string (required, 1..128, == auth.uid on create & update)
 //   - createdAt: timestamp (required, == request.time on create, immutable)
@@ -66,16 +86,21 @@ rules_version = '2';
 // Document ID: materialId
 // Fields:
 //   - id: string (required, 1..128, == materialId, immutable)
-//   - nodeId: string (required, 1..128)
-//   - courseCode: string or null (optional, <= 32)
+//   - courseCode: string (required, 1..32)
+//   - nodeId: string or null (optional, 1..128, legacy compatibility)
 //   - title: string (required, 1..200)
 //   - description: string or null (optional, <= 2000)
 //   - type: string (required, 'notes'|'ppt'|'pyq'|'lab'|'syllabus'|'cheatsheet')
+//   - format: string (optional, 'pdf'|'image'|'office'|'text')
+//   - mimeType: string or null (optional, 1..128)
+//   - fileExt: string or null (optional, 1..16)
+//   - originalFileName: string or null (optional, 1..200, immutable)
+//   - term: string or null (optional, 1..64)
 //   - r2Key: string (required, 1..500, no '..', '^pending/<uid>/.*' on create)
 //   - thumbR2Key: string or null (optional, 1..500 if non-null, no '..')
 //   - sha256: string (required, 64 hex chars, immutable)
 //   - sizeBytes: int (required, 1..26214400, immutable)
-//   - pageCount: int (required, 1..5000, immutable)
+//   - pageCount: int (required, 0..5000, immutable)
 //   - status: string (required, 'pending'|'published'|'rejected'|'archived';
 //       'pending' on create)
 //   - rejectionReason: string or null (optional, <= 500; null/absent on create)
@@ -101,9 +126,11 @@ rules_version = '2';
 // Document ID: suggestionId
 // Fields:
 //   - id: string (required, 1..128, == suggestionId, immutable)
+//   - courseCode: string or null (optional, 1..32 if non-null)
 //   - parentNodeId: string or null (optional, 1..128 if non-null)
 //   - targetNodeId: string or null (optional, 1..128 if non-null)
-//   - suggestionType: string (required, 'new_folder'|'new_course'|'syllabus_update'|'correction')
+//   - suggestionType: string (required,
+//       'new_course'|'curriculum_update'|'correction'|'new_folder'|'syllabus_update')
 //   - title: string (required, 1..200)
 //   - details: string (required, <= 2000)
 //   - syllabusText: string or null (optional, <= 20000)
@@ -251,6 +278,13 @@ service cloud.firestore {
         !key.matches('.*\\.\\..*');
     }
 
+    function isValidCourseCode(code) {
+      return code is string &&
+        code.size() >= 1 &&
+        code.size() <= 20 &&
+        code.matches('^[A-Z0-9_-]{2,20}$');
+    }
+
     // Deep array inspection helpers (Firestore Rules CEL has no loop/lambda).
     function isValidIdAt(list, idx) {
       return list.size() <= idx ||
@@ -270,14 +304,6 @@ service cloud.firestore {
         isValidIdAt(list, offset + 9);
     }
 
-    function isValidIdListUpTo12(list) {
-      return list is list &&
-        list.size() <= 12 &&
-        isValidIdSlice10(list, 0) &&
-        isValidIdAt(list, 10) &&
-        isValidIdAt(list, 11);
-    }
-
     function isValidIdListUpTo50(list) {
       return list is list &&
         list.size() <= 50 &&
@@ -288,6 +314,33 @@ service cloud.firestore {
         isValidIdSlice10(list, 40);
     }
 
+    function isValidCourseCodeAt(list, idx) {
+      return list.size() <= idx || isValidCourseCode(list[idx]);
+    }
+
+    function isValidCourseCodeSlice10(list, offset) {
+      return isValidCourseCodeAt(list, offset) &&
+        isValidCourseCodeAt(list, offset + 1) &&
+        isValidCourseCodeAt(list, offset + 2) &&
+        isValidCourseCodeAt(list, offset + 3) &&
+        isValidCourseCodeAt(list, offset + 4) &&
+        isValidCourseCodeAt(list, offset + 5) &&
+        isValidCourseCodeAt(list, offset + 6) &&
+        isValidCourseCodeAt(list, offset + 7) &&
+        isValidCourseCodeAt(list, offset + 8) &&
+        isValidCourseCodeAt(list, offset + 9);
+    }
+
+    function isValidCourseCodeListUpTo50(list) {
+      return list is list &&
+        list.size() <= 50 &&
+        isValidCourseCodeSlice10(list, 0) &&
+        isValidCourseCodeSlice10(list, 10) &&
+        isValidCourseCodeSlice10(list, 20) &&
+        isValidCourseCodeSlice10(list, 30) &&
+        isValidCourseCodeSlice10(list, 40);
+    }
+
     // =========================================================================
     // Domain Validators (Called in BOTH create and update rules)
     // =========================================================================
@@ -296,7 +349,8 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'uid', 'email', 'displayName', 'photoUrl', 'isLpuVerified',
           'role', 'moderatedNodeIds', 'programNodeId', 'schemeNodeId',
-          'semester', 'graduationYear', 'isAlumni', 'createdAt', 'updatedAt'
+          'semester', 'graduationYear', 'isAlumni', 'savedCourseCodes',
+          'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'uid', 'email', 'displayName', 'isLpuVerified',
@@ -315,6 +369,7 @@ service cloud.firestore {
         isOptionalNullableInt(data, 'semester', 1, 12) &&
         isOptionalNullableInt(data, 'graduationYear', 2005, 2040) &&
         data.isAlumni is bool &&
+        (!('savedCourseCodes' in data) || isValidCourseCodeListUpTo50(data.savedCourseCodes)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -327,120 +382,100 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
-    function isValidTopicAt(list, idx) {
-      return list.size() <= idx ||
-        isNonEmptyString(list[idx], 0, 300);
-    }
-
-    function isValidSyllabusUnit(u) {
-      return u is map &&
-        u.keys().hasOnly(['unit', 'title', 'topics']) &&
-        hasRequiredFieldsInMap(u, ['unit', 'title']) &&
-        u.unit is int &&
-        u.unit >= 0 &&
-        u.unit <= 100 &&
-        isNonEmptyString(u.title, 0, 200) &&
-        (!('topics' in u) || u.topics == null ||
-         (u.topics is list &&
-          u.topics.size() <= 50 &&
-          isValidTopicAt(u.topics, 0) &&
-          isValidTopicAt(u.topics, 1) &&
-          isValidTopicAt(u.topics, 2)));
-    }
-
-    function hasRequiredFieldsInMap(m, fields) {
-      return m.keys().hasAll(fields);
-    }
-
-    function isValidSyllabusUnitAt(units, idx) {
-      return units.size() <= idx || isValidSyllabusUnit(units[idx]);
-    }
-
-    function isValidSyllabusUnitsSlice10(units, offset) {
-      return isValidSyllabusUnitAt(units, offset) &&
-        isValidSyllabusUnitAt(units, offset + 1) &&
-        isValidSyllabusUnitAt(units, offset + 2) &&
-        isValidSyllabusUnitAt(units, offset + 3) &&
-        isValidSyllabusUnitAt(units, offset + 4) &&
-        isValidSyllabusUnitAt(units, offset + 5) &&
-        isValidSyllabusUnitAt(units, offset + 6) &&
-        isValidSyllabusUnitAt(units, offset + 7) &&
-        isValidSyllabusUnitAt(units, offset + 8) &&
-        isValidSyllabusUnitAt(units, offset + 9);
-    }
-
-    function isValidSyllabusBlock(val) {
-      return val == null ||
-        (val is string && val.size() <= 20000) ||
-        (val is map &&
-         val.keys().hasOnly(['version', 'syllabusPdfMaterialId', 'units']) &&
-         isOptionalNullableString(val, 'version', 0, 64) &&
-         isOptionalNullableString(val, 'syllabusPdfMaterialId', 1, 128) &&
-         (!('units' in val) || val.units == null ||
-          (val.units is list &&
-           val.units.size() <= 20 &&
-           isValidSyllabusUnitsSlice10(val.units, 0) &&
-           isValidSyllabusUnitsSlice10(val.units, 10))));
-    }
-
-    function isValidNoticeBlock(val) {
-      return val == null ||
-        (val is string && val.size() <= 5000) ||
-        (val is map &&
-         val.keys().hasOnly(['title', 'body']) &&
-         isOptionalNullableString(val, 'title', 0, 200) &&
-         isOptionalNullableString(val, 'body', 0, 5000));
-    }
-
-    function isValidInfoBlock(val) {
-      return val == null ||
-        (val is string && val.size() <= 5000) ||
-        (val is map &&
-         val.keys().hasOnly(['degreeLevel', 'duration', 'credits', 'category', 'summary']) &&
-         isOptionalNullableString(val, 'degreeLevel', 0, 64) &&
-         isOptionalNullableString(val, 'duration', 0, 64) &&
-         isOptionalNullableInt(val, 'credits', 0, 500) &&
-         isOptionalNullableString(val, 'category', 0, 120) &&
-         isOptionalNullableString(val, 'summary', 0, 2000));
-    }
-
-    function isValidNodeBlocks(blocks) {
-      return blocks is map &&
-        blocks.keys().hasOnly(['syllabus', 'notice', 'info']) &&
-        (!('syllabus' in blocks) || isValidSyllabusBlock(blocks.syllabus)) &&
-        (!('notice' in blocks) || isValidNoticeBlock(blocks.notice)) &&
-        (!('info' in blocks) || isValidInfoBlock(blocks.info));
-    }
-
-    function isValidNode(data, nodeId) {
-      return hasOnlyAllowedFields([
-          'id', 'parentId', 'kind', 'title', 'code', 'slug', 'order',
-          'pathIds', 'linkTargetId', 'blocks', 'isVisible', 'materialCount',
+    function isValidCourse(data, courseCode) {
+      return isValidCourseCode(courseCode) &&
+        hasOnlyAllowedFields([
+          'code', 'title', 'prefix', 'subjectCategory', 'schoolId',
+          'credits', 'ltp', 'semesterHint', 'syllabusPdfCount',
+          'syllabusSourceTag', 'isVisible', 'materialCount',
           'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
-          'id', 'parentId', 'kind', 'title', 'slug', 'order',
-          'pathIds', 'isVisible', 'materialCount',
-          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+          'code', 'title', 'prefix', 'subjectCategory', 'isVisible',
+          'materialCount', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
         ]) &&
-        isNonEmptyString(data.id, 1, 128) &&
-        data.id == nodeId &&
-        (data.parentId == null || (isNonEmptyString(data.parentId, 1, 128) && data.parentId != nodeId)) &&
-        data.kind in ['school', 'program', 'scheme', 'semester', 'course', 'folder'] &&
+        data.code is string &&
+        data.code == courseCode &&
         isNonEmptyString(data.title, 1, 200) &&
-        isOptionalNullableString(data, 'code', 0, 32) &&
-        isNonEmptyString(data.slug, 1, 120) &&
-        data.order is int &&
-        data.order >= 0 &&
-        data.order <= 1000000 &&
-        isValidIdListUpTo12(data.pathIds) &&
-        (!('linkTargetId' in data) || data.linkTargetId == null ||
-         (isNonEmptyString(data.linkTargetId, 1, 128) && data.linkTargetId != nodeId)) &&
-        (!('blocks' in data) || data.blocks == null || isValidNodeBlocks(data.blocks)) &&
+        isNonEmptyString(data.prefix, 1, 16) &&
+        isNonEmptyString(data.subjectCategory, 1, 120) &&
+        isOptionalNullableString(data, 'schoolId', 1, 64) &&
+        isOptionalNullableInt(data, 'credits', 0, 30) &&
+        isOptionalNullableString(data, 'ltp', 1, 32) &&
+        isOptionalNullableString(data, 'semesterHint', 1, 32) &&
+        (!('syllabusPdfCount' in data) ||
+         (data.syllabusPdfCount is int &&
+          data.syllabusPdfCount >= 0 &&
+          data.syllabusPdfCount <= 1000)) &&
+        isOptionalNullableString(data, 'syllabusSourceTag', 1, 64) &&
         data.isVisible is bool &&
         data.materialCount is int &&
         data.materialCount >= 0 &&
-        data.materialCount <= 10000000 &&
+        data.materialCount <= 1000000 &&
+        isNonEmptyString(data.createdBy, 1, 128) &&
+        isNonEmptyString(data.updatedBy, 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSemesterEntry(s) {
+      return s is map &&
+        s.keys().hasOnly(['semester', 'label', 'courseCodes']) &&
+        s.keys().hasAll(['semester', 'label', 'courseCodes']) &&
+        s.semester is int &&
+        s.semester >= 1 &&
+        s.semester <= 20 &&
+        isNonEmptyString(s.label, 1, 100) &&
+        s.courseCodes is list &&
+        s.courseCodes.size() <= 40 &&
+        (s.courseCodes.size() == 0 ||
+         (isValidCourseCode(s.courseCodes[0]) &&
+          isValidCourseCode(s.courseCodes[s.courseCodes.size() - 1])));
+    }
+
+    function isValidSemesterAt(list, idx) {
+      return list.size() <= idx || isValidSemesterEntry(list[idx]);
+    }
+
+    function isValidSemestersList(list) {
+      return list is list &&
+        list.size() <= 16 &&
+        isValidSemesterAt(list, 0) &&
+        isValidSemesterAt(list, 1) &&
+        isValidSemesterAt(list, 2) &&
+        isValidSemesterAt(list, 3) &&
+        isValidSemesterAt(list, 4) &&
+        isValidSemesterAt(list, 5) &&
+        isValidSemesterAt(list, 6) &&
+        isValidSemesterAt(list, 7) &&
+        isValidSemesterAt(list, 8) &&
+        isValidSemesterAt(list, 9) &&
+        isValidSemesterAt(list, 10) &&
+        isValidSemesterAt(list, 11) &&
+        isValidSemesterAt(list, 12) &&
+        isValidSemesterAt(list, 13) &&
+        isValidSemesterAt(list, 14) &&
+        isValidSemesterAt(list, 15);
+    }
+
+    function isValidCurriculum(data, curriculumId) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'programCode', 'schoolId', 'scheme', 'semesters',
+          'isVisible', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'title', 'isVisible',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(curriculumId, 1, 128) &&
+        isNonEmptyString(data.id, 1, 128) &&
+        data.id == curriculumId &&
+        isNonEmptyString(data.title, 1, 200) &&
+        isOptionalNullableString(data, 'programCode', 1, 32) &&
+        isOptionalNullableString(data, 'schoolId', 1, 64) &&
+        isOptionalNullableString(data, 'scheme', 1, 100) &&
+        (!('semesters' in data) || isValidSemestersList(data.semesters)) &&
+        data.isVisible is bool &&
         isNonEmptyString(data.createdBy, 1, 128) &&
         isNonEmptyString(data.updatedBy, 1, 128) &&
         data.createdAt is timestamp &&
@@ -449,33 +484,39 @@ service cloud.firestore {
 
     function isValidMaterial(data, materialId) {
       return hasOnlyAllowedFields([
-          'id', 'nodeId', 'courseCode', 'title', 'description', 'type',
+          'id', 'courseCode', 'nodeId', 'title', 'description', 'type',
+          'format', 'mimeType', 'fileExt', 'originalFileName', 'term',
           'r2Key', 'thumbR2Key', 'sha256', 'sizeBytes', 'pageCount', 'status',
           'rejectionReason', 'uploaderUid', 'uploaderName',
           'uploaderIsLpuVerified', 'reviewedBy', 'upvotes', 'version',
           'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
-          'id', 'nodeId', 'title', 'type', 'r2Key', 'sha256', 'sizeBytes',
+          'id', 'courseCode', 'title', 'type', 'r2Key', 'sha256', 'sizeBytes',
           'pageCount', 'status', 'uploaderUid', 'uploaderName',
           'uploaderIsLpuVerified', 'upvotes', 'version',
           'createdAt', 'updatedAt'
         ]) &&
         isNonEmptyString(data.id, 1, 128) &&
         data.id == materialId &&
-        isNonEmptyString(data.nodeId, 1, 128) &&
-        isOptionalNullableString(data, 'courseCode', 0, 32) &&
+        isNonEmptyString(data.courseCode, 1, 32) &&
+        isOptionalNullableString(data, 'nodeId', 1, 128) &&
         isNonEmptyString(data.title, 1, 200) &&
         isOptionalNullableString(data, 'description', 0, 2000) &&
         data.type in ['notes', 'ppt', 'pyq', 'lab', 'syllabus', 'cheatsheet'] &&
+        (!('format' in data) || data.format in ['pdf', 'image', 'office', 'text']) &&
+        isOptionalNullableString(data, 'mimeType', 1, 128) &&
+        isOptionalNullableString(data, 'fileExt', 1, 16) &&
+        isOptionalNullableString(data, 'originalFileName', 1, 200) &&
+        isOptionalNullableString(data, 'term', 1, 64) &&
         isSafeR2Key(data.r2Key) &&
         (!('thumbR2Key' in data) || data.thumbR2Key == null || isSafeR2Key(data.thumbR2Key)) &&
         isValidSha256(data.sha256) &&
         data.sizeBytes is int &&
-        data.sizeBytes > 0 &&
+        data.sizeBytes >= 1 &&
         data.sizeBytes <= 26214400 &&
         data.pageCount is int &&
-        data.pageCount >= 1 &&
+        data.pageCount >= 0 &&
         data.pageCount <= 5000 &&
         data.status in ['pending', 'published', 'rejected', 'archived'] &&
         isOptionalNullableString(data, 'rejectionReason', 0, 500) &&
@@ -522,8 +563,8 @@ service cloud.firestore {
 
     function isValidSuggestion(data, suggestionId) {
       return hasOnlyAllowedFields([
-          'id', 'parentNodeId', 'targetNodeId', 'suggestionType', 'title',
-          'details', 'syllabusText', 'status', 'submitterUid',
+          'id', 'courseCode', 'parentNodeId', 'targetNodeId', 'suggestionType',
+          'title', 'details', 'syllabusText', 'status', 'submitterUid',
           'submitterName', 'reviewedBy', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -532,9 +573,13 @@ service cloud.firestore {
         ]) &&
         isNonEmptyString(data.id, 1, 128) &&
         data.id == suggestionId &&
+        isOptionalNullableString(data, 'courseCode', 1, 32) &&
         isOptionalNullableString(data, 'parentNodeId', 1, 128) &&
         isOptionalNullableString(data, 'targetNodeId', 1, 128) &&
-        data.suggestionType in ['new_folder', 'new_course', 'syllabus_update', 'correction'] &&
+        data.suggestionType in [
+          'new_course', 'curriculum_update', 'correction',
+          'new_folder', 'syllabus_update'
+        ] &&
         isNonEmptyString(data.title, 1, 200) &&
         data.details is string &&
         data.details.size() <= 2000 &&
@@ -597,13 +642,15 @@ service cloud.firestore {
       allow read: if isAuthenticated() && (request.auth.uid == uid || isModOrAdmin());
 
       // Self-registration: force role == 'student', isAlumni == false, empty/absent
-      // moderatedNodeIds, server timestamps, and token-verified LPU status.
+      // moderatedNodeIds & savedCourseCodes, server timestamps, and token-verified LPU status.
       allow create: if isOwner(uid) &&
         isValidUser(request.resource.data, uid) &&
         request.resource.data.role == 'student' &&
         request.resource.data.isAlumni == false &&
         (!('moderatedNodeIds' in request.resource.data) ||
          request.resource.data.moderatedNodeIds.size() == 0) &&
+        (!('savedCourseCodes' in request.resource.data) ||
+         request.resource.data.savedCourseCodes.size() == 0) &&
         request.resource.data.isLpuVerified == isTokenLpuVerified() &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.updatedAt == request.time;
@@ -619,7 +666,8 @@ service cloud.firestore {
             areImmutableFieldsUnchanged(['role', 'moderatedNodeIds']) &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               'displayName', 'photoUrl', 'programNodeId', 'schemeNodeId',
-              'semester', 'graduationYear', 'isAlumni', 'updatedAt'
+              'semester', 'graduationYear', 'isAlumni', 'savedCourseCodes',
+              'updatedAt'
             ])
           ) ||
           (
@@ -652,21 +700,44 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // 2. nodes/{nodeId}
+    // 2. courses/{courseCode}
     // -------------------------------------------------------------------------
-    match /nodes/{nodeId} {
-      // Guests may browse visible catalog nodes; moderators/admins see all nodes.
+    match /courses/{courseCode} {
+      // Guests may browse visible courses; moderators/admins see all courses.
       allow read: if resource.data.isVisible == true || isModOrAdmin();
 
       allow create: if isModOrAdmin() &&
-        isValidNode(request.resource.data, nodeId) &&
+        isValidCourse(request.resource.data, courseCode) &&
         request.resource.data.createdBy == request.auth.uid &&
         request.resource.data.updatedBy == request.auth.uid &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.updatedAt == request.time;
 
       allow update: if isModOrAdmin() &&
-        isValidNode(request.resource.data, nodeId) &&
+        isValidCourse(request.resource.data, courseCode) &&
+        areImmutableFieldsUnchanged(['code', 'createdBy', 'createdAt']) &&
+        request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. curricula/{curriculumId}
+    // -------------------------------------------------------------------------
+    match /curricula/{curriculumId} {
+      // Guests may browse visible curricula; moderators/admins see all curricula.
+      allow read: if resource.data.isVisible == true || isModOrAdmin();
+
+      allow create: if isModOrAdmin() &&
+        isValidCurriculum(request.resource.data, curriculumId) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isModOrAdmin() &&
+        isValidCurriculum(request.resource.data, curriculumId) &&
         areImmutableFieldsUnchanged(['id', 'createdBy', 'createdAt']) &&
         request.resource.data.updatedBy == request.auth.uid &&
         request.resource.data.updatedAt == request.time;
@@ -675,7 +746,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // 3. materials/{materialId}
+    // 4. materials/{materialId}
     // -------------------------------------------------------------------------
     match /materials/{materialId} {
       // Guests/students read published materials; uploader & mods/admins read all states.
@@ -702,7 +773,7 @@ service cloud.firestore {
       //   3. Any authenticated user atomically upvoting/unvoting (+/-1) in a batch
       allow update: if isValidMaterial(request.resource.data, materialId) &&
         areImmutableFieldsUnchanged([
-          'id', 'sha256', 'sizeBytes', 'pageCount',
+          'id', 'sha256', 'sizeBytes', 'pageCount', 'originalFileName',
           'uploaderUid', 'uploaderName', 'uploaderIsLpuVerified', 'createdAt'
         ]) &&
         (
@@ -710,7 +781,8 @@ service cloud.firestore {
             isModOrAdmin() &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               'status', 'rejectionReason', 'reviewedBy', 'title', 'description',
-              'type', 'nodeId', 'courseCode', 'r2Key', 'version', 'updatedAt'
+              'type', 'nodeId', 'courseCode', 'format', 'mimeType', 'fileExt',
+              'term', 'r2Key', 'version', 'updatedAt'
             ]) &&
             // Prevent reverting reviewed materials back to pending.
             (request.resource.data.status == resource.data.status ||
@@ -736,7 +808,7 @@ service cloud.firestore {
          resource.data.status == 'pending');
 
       // -----------------------------------------------------------------------
-      // 3a. materials/{materialId}/votes/{uid}
+      // 4a. materials/{materialId}/votes/{uid}
       // -----------------------------------------------------------------------
       match /votes/{uid} {
         allow read: if isAuthenticated();
@@ -760,7 +832,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // 4. suggestions/{suggestionId}
+    // 5. suggestions/{suggestionId}
     // -------------------------------------------------------------------------
     match /suggestions/{suggestionId} {
       allow read: if isAuthenticated() &&
@@ -788,7 +860,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // 5. reports/{reportId}
+    // 6. reports/{reportId}
     // -------------------------------------------------------------------------
     match /reports/{reportId} {
       allow read: if isAuthenticated() &&
@@ -818,7 +890,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // 6. catalogMeta/{docId}
+    // 7. catalogMeta/{docId}
     // -------------------------------------------------------------------------
     match /catalogMeta/{docId} {
       // Public catalog metadata explicitly requested for guest & client sync.

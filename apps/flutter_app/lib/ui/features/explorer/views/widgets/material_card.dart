@@ -20,134 +20,163 @@ class MaterialCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final accent = _accentForFormat(item.format, theme.colorScheme.primary);
 
     return InteractiveCard(
+      accentColor: accent,
       onTap: onOpen,
       child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  _iconForType(item.type),
-                  color: theme.colorScheme.primary,
-                ),
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(11),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        _Badge(label: item.type.label),
-                        if (item.courseCode != null)
-                          _Badge(
-                            label: item.courseCode!,
-                            isMono: true,
-                          ),
-                        if (isCachedOffline)
-                          _Badge(
-                            label: 'Cached Offline',
-                            color: Colors.green.shade700,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      item.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (item.description != null &&
-                        item.description!.trim().isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        item.description!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              item.uploaderName,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            if (item.uploaderIsLpuVerified) ...[
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.verified_rounded,
-                                size: 14,
-                                color: theme.colorScheme.primary,
-                              ),
-                            ],
-                          ],
-                        ),
-                        Text(
-                          '${item.pageCount} pages · ${item.formattedSize}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              child: Icon(
+                _iconForItem(item),
+                color: accent,
               ),
-              const SizedBox(width: 10),
-              Column(
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton.outlined(
-                    onPressed: onUpvote,
-                    icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                    tooltip: 'Helpful',
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      _Badge(label: item.type.label),
+                      _Badge(
+                        label: item.formatBadgeLabel,
+                        isMono: true,
+                        color: accent,
+                      ),
+                      if (item.term != null && item.term!.isNotEmpty)
+                        _Badge(label: item.term!),
+                      if (isCachedOffline)
+                        _Badge(
+                          label: 'Offline Ready',
+                          color: Colors.green.shade700,
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 8),
                   Text(
-                    '${item.upvotes}',
-                    style: theme.textTheme.labelMedium?.copyWith(
+                    item.title,
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                  if (item.description != null &&
+                      item.description!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      item.description!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            item.uploaderName,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (item.uploaderIsLpuVerified) ...[
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.verified_rounded,
+                              size: 14,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ],
+                        ],
+                      ),
+                      Text(
+                        item.format == MaterialFormat.pdf && item.pageCount > 0
+                            ? '${item.pageCount} pages · ${item.formattedSize}'
+                            : item.formattedSize,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        item.isInlineViewable ? 'View / Download' : 'Download',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              children: [
+                IconButton.outlined(
+                  onPressed: onUpvote,
+                  icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                  tooltip: 'Helpful',
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${item.upvotes}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
+      ),
     );
   }
 
-  IconData _iconForType(StudyMaterialType type) {
-    return switch (type) {
+  Color _accentForFormat(MaterialFormat format, Color primary) {
+    return switch (format) {
+      MaterialFormat.pdf => primary,
+      MaterialFormat.image => const Color(0xFF0891B2),
+      MaterialFormat.office => const Color(0xFF4F46E5),
+      MaterialFormat.text => const Color(0xFF059669),
+    };
+  }
+
+  IconData _iconForItem(MaterialItem item) {
+    if (item.format == MaterialFormat.image) return Icons.image_outlined;
+    if (item.format == MaterialFormat.office) {
+      return item.fileExt.startsWith('ppt')
+          ? Icons.slideshow_outlined
+          : Icons.article_outlined;
+    }
+    if (item.format == MaterialFormat.text) return Icons.notes_rounded;
+    return switch (item.type) {
+      StudyMaterialType.syllabus => Icons.menu_book_outlined,
       StudyMaterialType.notes => Icons.description_outlined,
       StudyMaterialType.ppt => Icons.slideshow_outlined,
       StudyMaterialType.pyq => Icons.quiz_outlined,
       StudyMaterialType.lab => Icons.science_outlined,
-      StudyMaterialType.syllabus => Icons.menu_book_outlined,
       StudyMaterialType.cheatsheet => Icons.bolt_outlined,
     };
   }

@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:lpu_notes/domain/models/academic_node.dart';
-import 'package:lpu_notes/domain/models/suggestion_item.dart';
 import 'package:lpu_notes/data/services/catalog_service.dart';
 import 'package:lpu_notes/data/services/worker_api_service.dart';
+import 'package:lpu_notes/domain/models/course_models.dart';
+import 'package:lpu_notes/domain/models/suggestion_item.dart';
 
 class CatalogRepository extends ChangeNotifier {
   CatalogRepository({
@@ -12,12 +13,17 @@ class CatalogRepository extends ChangeNotifier {
   })  : _catalogService = catalogService ?? CatalogService(),
         _workerApiService = workerApiService ?? WorkerApiService();
 
+  static const String _savedCoursesPrefsKey = 'lpu_saved_courses_v2';
+
   final CatalogService _catalogService;
   final WorkerApiService _workerApiService;
 
-  final Map<String, AcademicNode> _byId = {};
-  final Map<String?, List<AcademicNode>> _childrenByParent = {};
-  List<AcademicNode> _allNodes = [];
+  final Map<String, CourseItem> _coursesByCode = {};
+  final Map<String, SchoolInfo> _schoolsById = {};
+  List<SchoolInfo> _schools = [];
+  List<CourseItem> _courses = [];
+  List<CurriculumItem> _curricula = [];
+  List<String> _savedCourseCodes = [];
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -25,17 +31,32 @@ class CatalogRepository extends ChangeNotifier {
   String? _error;
   String? get error => _error;
 
-  List<AcademicNode> get allNodes => _allNodes;
+  List<SchoolInfo> get schools => _schools;
+  List<CourseItem> get courses => _courses;
+  List<CourseItem> get visibleCourses =>
+      _courses.where((c) => c.isVisible).toList();
+  List<CurriculumItem> get curricula => _curricula;
+
+  List<String> get savedCourseCodes => List.unmodifiable(_savedCourseCodes);
+  List<CourseItem> get savedCourses => _savedCourseCodes
+      .map((code) => _coursesByCode[code])
+      .whereType<CourseItem>()
+      .where((c) => c.isVisible)
+      .toList();
+
+  bool isCourseSaved(String code) =>
+      _savedCourseCodes.contains(code.trim().toUpperCase());
 
   Future<void> loadCatalog({bool includeHiddenAdminView = false}) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
     try {
-      final nodes = includeHiddenAdminView
-          ? await _catalogService.loadLiveFirestoreNodes()
-          : await _catalogService.loadCatalogNodes();
-      _indexNodes(nodes);
+      await _loadLocalSavedCourses();
+      final data = includeHiddenAdminView
+          ? await _catalogService.loadLiveFirestoreCatalog()
+          : await _catalogService.loadCatalog();
+      _index(data);
     } catch (e) {
       _error = 'Could not load LPU catalog: $e';
     } finally {
@@ -44,125 +65,207 @@ class CatalogRepository extends ChangeNotifier {
     }
   }
 
-  void _indexNodes(List<AcademicNode> nodes) {
-    _allNodes = nodes;
-    _byId.clear();
-    _childrenByParent.clear();
+  void _index(CatalogSnapshotData data) {
+    _schools = data.schools;
+    _schoolsById
+      ..clear()
+      ..addEntries(data.schools.map((s) => MapEntry(s.id, s)));
 
-    for (final node in nodes) {
-      _byId[node.id] = node;
-      _childrenByParent.putIfAbsent(node.parentId, () => []).add(node);
-    }
+    _courses = data.courses;
+    _coursesByCode
+      ..clear()
+      ..addEntries(data.courses.map((c) => MapEntry(c.code, c)));
 
-    for (final list in _childrenByParent.values) {
-      list.sort((a, b) => a.order.compareTo(b.order));
-    }
+    _curricula = data.curricula;
   }
 
-  AcademicNode? getNode(String? id) {
-    if (id == null) return null;
-    return _byId[id];
-  }
-
-  /// Resolves symlinks (shared courses) safely while avoiding cycles.
-  AcademicNode? resolveEffectiveNode(AcademicNode? node) {
-    if (node == null) return null;
-    var current = node;
-    final visited = <String>{current.id};
-    while (current.isSymlink) {
-      final target = _byId[current.linkTargetId];
-      if (target == null || visited.contains(target.id)) break;
-      visited.add(target.id);
-      current = target;
-    }
-    return current;
-  }
-
-  List<AcademicNode> childrenOf(String? parentId, {bool onlyVisible = true}) {
-    final targetId = parentId == null
-        ? null
-        : (resolveEffectiveNode(_byId[parentId])?.id ?? parentId);
-    final children = _childrenByParent[targetId] ?? const <AcademicNode>[];
-    if (!onlyVisible) return children;
-    return children.where((n) => n.isVisible).toList();
-  }
-
-  List<AcademicNode> breadcrumbsFor(String? nodeId) {
-    final trail = <AcademicNode>[];
-    final visited = <String>{};
-    var current = _byId[nodeId];
-    while (current != null && !visited.contains(current.id)) {
-      visited.add(current.id);
-      trail.add(current);
-      current = current.parentId == null ? null : _byId[current.parentId];
-    }
-    return trail.reversed.toList();
-  }
-
-  List<AcademicNode> search(String query, {int limit = 30}) {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return const [];
-    final tokens = q.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
-
-    final matches = <AcademicNode>[];
-    for (final node in _allNodes) {
-      if (!node.isVisible) continue;
-      final haystack =
-          '${node.title} ${node.code ?? ''} ${node.kind.label}'.toLowerCase();
-      if (tokens.every(haystack.contains)) {
-        matches.add(node);
-        if (matches.length >= limit) break;
+  Future<void> _loadLocalSavedCourses() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_savedCoursesPrefsKey);
+      if (saved != null) {
+        _savedCourseCodes =
+            saved.map((e) => e.trim().toUpperCase()).where((e) => e.isNotEmpty).toSet().toList();
       }
-    }
-    return matches;
+    } catch (_) {}
   }
 
-  List<AcademicNode> programsList() {
-    return _allNodes
-        .where((n) => n.kind == AcademicNodeKind.program && n.isVisible)
-        .toList();
+  Future<void> _persistLocalSavedCourses() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_savedCoursesPrefsKey, _savedCourseCodes);
+    } catch (_) {}
   }
 
-  int countByKind(AcademicNodeKind kind) {
-    return _allNodes.where((n) => n.kind == kind && n.isVisible).length;
-  }
-
-  int visibleChildCount(String parentId) => childrenOf(parentId).length;
-
-  /// Returns curated courses/schemes (prioritizing syllabi & non-symlinks) for quick home jump.
-  List<AcademicNode> featuredQuickJumps({int limit = 4}) {
-    final candidates = _allNodes.where((n) {
-      if (!n.isVisible || n.isSymlink) return false;
-      return n.kind == AcademicNodeKind.course ||
-          n.kind == AcademicNodeKind.scheme;
-    }).toList()
-      ..sort((a, b) {
-        final aScore =
-            ((a.blocks.syllabus?.hasContent ?? false) ? 10 : 0) +
-                (a.kind == AcademicNodeKind.course ? 4 : 1) +
-                a.materialCount;
-        final bScore =
-            ((b.blocks.syllabus?.hasContent ?? false) ? 10 : 0) +
-                (b.kind == AcademicNodeKind.course ? 4 : 1) +
-                b.materialCount;
-        return bScore.compareTo(aScore);
-      });
-    return candidates.take(limit).toList();
-  }
-
-  Future<void> upsertNode(AcademicNode node, {required String actorUid}) async {
-    await _catalogService.upsertNode(node, actorUid: actorUid);
-    final updated = List<AcademicNode>.from(_allNodes)
-      ..removeWhere((n) => n.id == node.id)
-      ..add(node);
-    _indexNodes(updated);
+  /// Merges remote savedCourseCodes from signed-in user profile without losing
+  /// courses pinned while browsing as a guest.
+  Future<void> mergeRemoteSavedCourses(List<String> remoteCodes) async {
+    if (remoteCodes.isEmpty) return;
+    final merged = <String>[
+      ..._savedCourseCodes,
+      ...remoteCodes
+          .map((e) => e.trim().toUpperCase())
+          .where((e) => e.isNotEmpty),
+    ].toSet().toList();
+    if (listEquals(merged, _savedCourseCodes)) return;
+    _savedCourseCodes = merged;
+    await _persistLocalSavedCourses();
     notifyListeners();
   }
 
-  Future<void> deleteNode(String nodeId) async {
-    await _catalogService.deleteNode(nodeId);
-    final updated = _allNodes.where((n) => n.id != nodeId).toList();
-    _indexNodes(updated);
+  Future<bool> toggleSavedCourse(
+    String rawCode, {
+    Future<void> Function(List<String> codes)? onSyncRemote,
+  }) async {
+    final code = rawCode.trim().toUpperCase();
+    if (code.isEmpty) return false;
+    final nowSaved = !_savedCourseCodes.contains(code);
+    if (nowSaved) {
+      _savedCourseCodes = [code, ..._savedCourseCodes];
+    } else {
+      _savedCourseCodes = _savedCourseCodes.where((c) => c != code).toList();
+    }
+    await _persistLocalSavedCourses();
+    notifyListeners();
+    if (onSyncRemote != null) {
+      try {
+        await onSyncRemote(_savedCourseCodes);
+      } catch (_) {}
+    }
+    return nowSaved;
+  }
+
+  Future<void> addSavedCourses(
+    Iterable<String> rawCodes, {
+    Future<void> Function(List<String> codes)? onSyncRemote,
+  }) async {
+    final existing = _savedCourseCodes.toSet();
+    final next = List<String>.from(_savedCourseCodes);
+    var changed = false;
+    for (final raw in rawCodes) {
+      final code = raw.trim().toUpperCase();
+      if (code.isNotEmpty && existing.add(code)) {
+        next.add(code);
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    _savedCourseCodes = next;
+    await _persistLocalSavedCourses();
+    notifyListeners();
+    if (onSyncRemote != null) {
+      try {
+        await onSyncRemote(_savedCourseCodes);
+      } catch (_) {}
+    }
+  }
+
+  CourseItem? getCourse(String? rawCode) {
+    if (rawCode == null) return null;
+    return _coursesByCode[rawCode.trim().toUpperCase()];
+  }
+
+  SchoolInfo? getSchool(String? id) {
+    if (id == null) return null;
+    return _schoolsById[id];
+  }
+
+  List<String> subjectCategories() {
+    final counts = <String, int>{};
+    for (final c in visibleCourses) {
+      counts[c.subjectCategory] = (counts[c.subjectCategory] ?? 0) + 1;
+    }
+    final list = counts.keys.toList()
+      ..sort((a, b) => (counts[b] ?? 0).compareTo(counts[a] ?? 0));
+    return list;
+  }
+
+  List<CourseItem> coursesInCategory(String? category) {
+    if (category == null || category.isEmpty) return visibleCourses;
+    return visibleCourses
+        .where((c) => c.subjectCategory == category)
+        .toList();
+  }
+
+  List<CurriculumItem> curriculaForSchool(String? schoolId) {
+    if (schoolId == null || schoolId.isEmpty) return _curricula;
+    return _curricula.where((c) => c.schoolId == schoolId).toList();
+  }
+
+  List<CourseItem> searchCourses(
+    String query, {
+    String? categoryFilter,
+    int limit = 60,
+  }) {
+    final q = query.trim().toLowerCase();
+    final tokens = q.isEmpty
+        ? const <String>[]
+        : q.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+
+    final pool = coursesInCategory(categoryFilter);
+    if (tokens.isEmpty) return pool.take(limit).toList();
+
+    final exactMatches = <CourseItem>[];
+    final prefixMatches = <CourseItem>[];
+    final otherMatches = <CourseItem>[];
+
+    for (final course in pool) {
+      final hay = course.searchHaystack;
+      if (!tokens.every(hay.contains)) continue;
+      final lowerCode = course.code.toLowerCase();
+      if (lowerCode == q) {
+        exactMatches.add(course);
+      } else if (lowerCode.startsWith(q)) {
+        prefixMatches.add(course);
+      } else {
+        otherMatches.add(course);
+      }
+    }
+
+    return [...exactMatches, ...prefixMatches, ...otherMatches]
+        .take(limit)
+        .toList();
+  }
+
+  /// Curated starter courses shown before a student adds their own subjects.
+  List<CourseItem> starterHighlights({int limit = 6}) {
+    const preferred = ['CSE306', 'INT108', 'CSE202', 'MTH174', 'CSE205', 'PEA305'];
+    final picked = <CourseItem>[];
+    for (final code in preferred) {
+      final item = _coursesByCode[code];
+      if (item != null && item.isVisible) {
+        picked.add(item);
+      }
+    }
+    if (picked.length < limit) {
+      for (final c in visibleCourses) {
+        if (picked.any((p) => p.code == c.code)) continue;
+        picked.add(c);
+        if (picked.length >= limit) break;
+      }
+    }
+    return picked.take(limit).toList();
+  }
+
+  Future<void> upsertCourse(
+    CourseItem course, {
+    required String actorUid,
+  }) async {
+    await _catalogService.upsertCourse(course, actorUid: actorUid);
+    final updated = List<CourseItem>.from(_courses)
+      ..removeWhere((c) => c.code == course.code)
+      ..add(course)
+      ..sort((a, b) => a.code.compareTo(b.code));
+    _courses = updated;
+    _coursesByCode[course.code] = course;
+    notifyListeners();
+  }
+
+  Future<void> deleteCourse(String courseCode) async {
+    final clean = courseCode.trim().toUpperCase();
+    await _catalogService.deleteCourse(clean);
+    _courses = _courses.where((c) => c.code != clean).toList();
+    _coursesByCode.remove(clean);
     notifyListeners();
   }
 
@@ -178,8 +281,7 @@ class CatalogRepository extends ChangeNotifier {
     required String details,
     required String submitterUid,
     required String submitterName,
-    String? parentNodeId,
-    String? targetNodeId,
+    String? courseCode,
     String? syllabusText,
   }) {
     return _catalogService.submitSuggestion(
@@ -188,8 +290,7 @@ class CatalogRepository extends ChangeNotifier {
       details: details,
       submitterUid: submitterUid,
       submitterName: submitterName,
-      parentNodeId: parentNodeId,
-      targetNodeId: targetNodeId,
+      courseCode: courseCode,
       syllabusText: syllabusText,
     );
   }

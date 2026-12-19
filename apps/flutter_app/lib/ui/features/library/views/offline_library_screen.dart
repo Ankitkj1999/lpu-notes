@@ -179,8 +179,7 @@ class _OfflineLibraryScreenState extends State<OfflineLibraryScreen> {
                       onTap: () {
                         final stubItem = MaterialItem(
                           id: entry.materialId,
-                          nodeId: '',
-                          courseCode: entry.courseCode,
+                          courseCode: entry.courseCode ?? '',
                           title: entry.title,
                           type: StudyMaterialType.notes,
                           r2Key: '',

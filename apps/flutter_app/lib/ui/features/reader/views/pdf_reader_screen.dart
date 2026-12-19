@@ -1,11 +1,8 @@
-import 'dart:io' show Platform;
-import 'dart:math' as math;
+import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
-import 'package:screen_protector/screen_protector.dart';
 
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
@@ -30,32 +27,6 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   final PdfViewerController _pdfController = PdfViewerController();
 
   @override
-  void initState() {
-    super.initState();
-    _enableMobileScreenProtection();
-  }
-
-  Future<void> _enableMobileScreenProtection() async {
-    if (kIsWeb) return;
-    if (Platform.isAndroid || Platform.isIOS) {
-      try {
-        await ScreenProtector.preventScreenshotOn();
-        await ScreenProtector.protectDataLeakageOn();
-      } catch (_) {}
-    }
-  }
-
-  Future<void> _disableMobileScreenProtection() async {
-    if (kIsWeb) return;
-    if (Platform.isAndroid || Platform.isIOS) {
-      try {
-        await ScreenProtector.preventScreenshotOff();
-        await ScreenProtector.protectDataLeakageOff();
-      } catch (_) {}
-    }
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_vm == null) {
@@ -72,18 +43,21 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
 
   @override
   void dispose() {
-    _disableMobileScreenProtection();
     _vm?.dispose();
     super.dispose();
   }
 
-  void _showRestrictedNotice() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+  Future<void> _download() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await _vm!.downloadCurrentFile();
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
         content: Text(
-          'External download & printing are disabled. Pin offline to study inside the app anytime.',
+          saved == null
+              ? 'Could not download file on this device.'
+              : 'Downloaded: $saved',
         ),
-        duration: Duration(seconds: 2),
       ),
     );
   }
@@ -105,7 +79,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                 decoration: const InputDecoration(labelText: 'Issue'),
                 items: const [
                   DropdownMenuItem(value: 'outdated', child: Text('Outdated syllabus/notes')),
-                  DropdownMenuItem(value: 'wrong_subject', child: Text('Wrong subject/semester')),
+                  DropdownMenuItem(value: 'wrong_subject', child: Text('Wrong course code')),
                   DropdownMenuItem(value: 'poor_quality', child: Text('Unreadable / blurry scan')),
                   DropdownMenuItem(value: 'copyright', child: Text('Copyright concern')),
                   DropdownMenuItem(value: 'spam', child: Text('Spam / irrelevant')),
@@ -152,88 +126,83 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
     final vm = _vm!;
-    final watermark = deps.authRepository.user.watermarkLabel;
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyS, control: true):
-            _showRestrictedNotice,
-        const SingleActivator(LogicalKeyboardKey.keyS, meta: true):
-            _showRestrictedNotice,
-        const SingleActivator(LogicalKeyboardKey.keyP, control: true):
-            _showRestrictedNotice,
-        const SingleActivator(LogicalKeyboardKey.keyP, meta: true):
-            _showRestrictedNotice,
-      },
-      child: Focus(
-        autofocus: true,
-        child: ListenableBuilder(
-          listenable: vm,
-          builder: (context, _) {
-            final item = vm.item;
-            return Scaffold(
-              appBar: AppBar(
-                title: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item?.title ?? 'Loading Document...',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-                    if (item?.courseCode != null)
-                      Text(
-                        '${item!.courseCode} · In-App Encrypted Reader',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                  ],
+    return ListenableBuilder(
+      listenable: vm,
+      builder: (context, _) {
+        final item = vm.item;
+        final canInvert = item?.format == MaterialFormat.pdf;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item?.title ?? 'Loading Document...',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
-                actions: [
-                  IconButton(
-                    tooltip: vm.isPinnedOffline
-                        ? 'Pinned Offline'
-                        : 'Pin for Offline Study',
-                    onPressed: vm.pdfBytes == null ? null : vm.togglePinOffline,
-                    icon: Icon(
-                      vm.isPinnedOffline
-                          ? Icons.offline_pin_rounded
-                          : Icons.offline_pin_outlined,
-                      color: vm.isPinnedOffline
-                          ? Theme.of(context).colorScheme.primary
-                          : null,
-                    ),
+                if (item != null)
+                  Text(
+                    '${item.courseCode} · ${item.type.label} · ${item.formatBadgeLabel}',
+                    style: Theme.of(context).textTheme.labelSmall,
                   ),
-                  IconButton(
-                    tooltip: 'Night Reading Invert',
-                    onPressed: vm.toggleNightInvert,
-                    icon: Icon(
-                      vm.invertColors
-                          ? Icons.light_mode_outlined
-                          : Icons.dark_mode_outlined,
-                    ),
-                  ),
-                  if (!deps.authRepository.user.isGuest)
-                    IconButton(
-                      tooltip: 'Report Issue',
-                      onPressed: _openReportDialog,
-                      icon: const Icon(Icons.flag_outlined),
-                    ),
-                ],
+              ],
+            ),
+            actions: [
+              IconButton(
+                tooltip: 'Download file',
+                onPressed: vm.bytes == null || vm.isDownloading ? null : _download,
+                icon: vm.isDownloading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.download_rounded),
               ),
-              body: _buildBody(context, vm, watermark),
-            );
-          },
-        ),
-      ),
+              IconButton(
+                tooltip: vm.isPinnedOffline
+                    ? 'Pinned Offline'
+                    : 'Pin for Offline Study',
+                onPressed: vm.bytes == null ? null : vm.togglePinOffline,
+                icon: Icon(
+                  vm.isPinnedOffline
+                      ? Icons.offline_pin_rounded
+                      : Icons.offline_pin_outlined,
+                  color: vm.isPinnedOffline
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                ),
+              ),
+              if (canInvert)
+                IconButton(
+                  tooltip: 'Night Reading Invert',
+                  onPressed: vm.toggleNightInvert,
+                  icon: Icon(
+                    vm.invertColors
+                        ? Icons.light_mode_outlined
+                        : Icons.dark_mode_outlined,
+                  ),
+                ),
+              if (!deps.authRepository.user.isGuest)
+                IconButton(
+                  tooltip: 'Report Issue',
+                  onPressed: _openReportDialog,
+                  icon: const Icon(Icons.flag_outlined),
+                ),
+            ],
+          ),
+          body: _buildBody(context, vm),
+        );
+      },
     );
   }
 
-  Widget _buildBody(
-    BuildContext context,
-    ReaderViewModel vm,
-    String watermark,
-  ) {
+  Widget _buildBody(BuildContext context, ReaderViewModel vm) {
+    final theme = Theme.of(context);
     if (vm.isLoading) {
       return const Center(
         child: Column(
@@ -241,13 +210,15 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 12),
-            Text('Decrypting & loading document...'),
+            Text('Loading document...'),
           ],
         ),
       );
     }
 
-    if (vm.error != null || vm.pdfBytes == null) {
+    final item = vm.item;
+    final data = vm.bytes;
+    if (vm.error != null || item == null || data == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -257,10 +228,13 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
               Icon(
                 Icons.error_outline_rounded,
                 size: 40,
-                color: Theme.of(context).colorScheme.error,
+                color: theme.colorScheme.error,
               ),
               const SizedBox(height: 12),
-              Text(vm.error ?? 'Could not load document.', textAlign: TextAlign.center),
+              Text(
+                vm.error ?? 'Could not load document.',
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: vm.loadDocument,
@@ -272,77 +246,178 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
       );
     }
 
-    Widget viewer = PdfViewer.data(
-      vm.pdfBytes!,
-      sourceName: 'lpu_${widget.materialId}.pdf',
-      controller: _pdfController,
-      params: const PdfViewerParams(
-        textSelectionParams: PdfTextSelectionParams(enabled: false),
-        layoutStrategy: SequentialPagesLayout(
-          margin: 10,
-          spacing: 10,
-        ),
-      ),
-    );
-
-    if (vm.invertColors) {
-      viewer = ColorFiltered(
-        colorFilter: const ColorFilter.matrix([
-          -1, 0, 0, 0, 255,
-          0, -1, 0, 0, 255,
-          0, 0, -1, 0, 255,
-          0, 0, 0, 1, 0,
-        ]),
-        child: viewer,
-      );
-    }
-
-    return GestureDetector(
-      onSecondaryTap: _showRestrictedNotice,
-      child: Stack(
-        children: [
-          viewer,
-          IgnorePointer(
-            child: _WatermarkOverlay(label: watermark),
+    switch (item.format) {
+      case MaterialFormat.pdf:
+        Widget viewer = PdfViewer.data(
+          data,
+          sourceName: 'lpu_${widget.materialId}.pdf',
+          controller: _pdfController,
+          params: const PdfViewerParams(
+            layoutStrategy: SequentialPagesLayout(margin: 10, spacing: 10),
           ),
-        ],
-      ),
-    );
-  }
-}
+        );
+        if (vm.invertColors) {
+          viewer = ColorFiltered(
+            colorFilter: const ColorFilter.matrix([
+              -1, 0, 0, 0, 255,
+              0, -1, 0, 0, 255,
+              0, 0, -1, 0, 255,
+              0, 0, 0, 1, 0,
+            ]),
+            child: viewer,
+          );
+        }
+        return viewer;
 
-class _WatermarkOverlay extends StatelessWidget {
-  const _WatermarkOverlay({required this.label});
-  final String label;
+      case MaterialFormat.image:
+        return InteractiveViewer(
+          minScale: 0.5,
+          maxScale: 5,
+          child: Center(
+            child: Image.memory(
+              data,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => _DownloadFallbackView(
+                item: item,
+                subtitle: 'Could not preview this image inline.',
+                onDownload: _download,
+              ),
+            ),
+          ),
+        );
 
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return Stack(
-          children: [
-            for (var y = 60.0; y < constraints.maxHeight; y += 220)
-              for (var x = 20.0; x < constraints.maxWidth; x += 280)
-                Positioned(
-                  left: x,
-                  top: y,
-                  child: Transform.rotate(
-                    angle: -math.pi / 7,
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+      case MaterialFormat.text:
+        final text = utf8.decode(data, allowMalformed: true);
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      item.formatBadgeLabel,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w800,
                       ),
+                    ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: text));
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Copied text to clipboard.')),
+                        );
+                      },
+                      icon: const Icon(Icons.copy_rounded, size: 16),
+                      label: const Text('Copy'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: SelectableText(
+                      text,
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
                     ),
                   ),
                 ),
-          ],
+              ],
+            ),
+          ),
         );
-      },
+
+      case MaterialFormat.office:
+        return _DownloadFallbackView(
+          item: item,
+          subtitle:
+              'PowerPoint & Word files cannot render directly inside the PDF viewer. '
+              'Download it to open cleanly in PowerPoint, Google Slides, Word, or WPS.',
+          onDownload: _download,
+        );
+    }
+  }
+}
+
+class _DownloadFallbackView extends StatelessWidget {
+  const _DownloadFallbackView({
+    required this.item,
+    required this.subtitle,
+    required this.onDownload,
+  });
+
+  final MaterialItem item;
+  final String subtitle;
+  final VoidCallback onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Card(
+          margin: const EdgeInsets.all(24),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(
+                    item.fileExt.startsWith('ppt')
+                        ? Icons.slideshow_rounded
+                        : Icons.article_rounded,
+                    size: 30,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  item.title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${item.courseCode} · ${item.formatBadgeLabel} · ${item.formattedSize}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  onPressed: onDownload,
+                  icon: const Icon(Icons.download_rounded),
+                  label: Text('Download ${item.formatBadgeLabel}'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

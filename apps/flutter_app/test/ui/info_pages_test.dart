@@ -103,7 +103,7 @@ void main() {
 
     await tester.tap(find.text('Back to Explore'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Notes, unit syllabi'), findsOneWidget);
+    expect(find.text('Explore Courses & Curricula'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
