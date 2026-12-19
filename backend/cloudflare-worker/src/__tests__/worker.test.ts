@@ -588,4 +588,21 @@ describe('LPU Notes Cloudflare Worker (v2 flat + multi-format)', () => {
       'attachment; filename="My_..weird_notes.txt"',
     );
   });
+
+  it('returns 401 (never 500) when JWT verification throws any jose error', async () => {
+    const bucket = new InMemoryR2Bucket();
+    const worker = createHandler({
+      verifyToken: async () => {
+        throw new Error('Invalid Compact JWS');
+      },
+    });
+
+    const res = await worker.fetch(
+      new Request('https://api.test/v1/materials/syllabus_cse101/stream', {
+        headers: { Authorization: 'Bearer badtoken' },
+      }),
+      makeEnv(bucket),
+    );
+    expect(res.status).toBe(401);
+  });
 });

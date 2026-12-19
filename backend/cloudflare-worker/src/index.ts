@@ -291,11 +291,18 @@ export function createHandler(deps: HandlerDependencies = {}) {
         }
 
         // All routes below require valid Firebase Auth ID Token
-        const authUser = await authenticateRequest(
-          request,
-          env.FIREBASE_PROJECT_ID,
-          tokenVerifier,
-        );
+        let authUser;
+        try {
+          authUser = await authenticateRequest(
+            request,
+            env.FIREBASE_PROJECT_ID,
+            tokenVerifier,
+          );
+        } catch (authErr) {
+          const message =
+            authErr instanceof Error ? authErr.message : 'Unauthorized';
+          return jsonResponse({ error: message }, 401, request, env);
+        }
         const firestore = new FirestoreClient(env.FIREBASE_PROJECT_ID, fetchFn);
 
         // 3. Publish authoritative flat v2 catalog snapshot from Firestore -> R2 (mod/admin)

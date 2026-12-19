@@ -62,11 +62,23 @@ class ReaderViewModel extends ChangeNotifier {
       }
 
       final idToken = await _authRepo.getIdToken();
-      _bytes = await _materialRepo.loadMaterialBytes(
-        target,
-        idToken: idToken,
-        pinOffline: _isPinnedOffline,
-      );
+      try {
+        _bytes = await _materialRepo.loadMaterialBytes(
+          target,
+          idToken: idToken,
+          pinOffline: _isPinnedOffline,
+        );
+      } catch (firstErr) {
+        final refreshed = await _authRepo.getIdToken(forceRefresh: true);
+        if (refreshed == null || refreshed.isEmpty || refreshed == idToken) {
+          rethrow;
+        }
+        _bytes = await _materialRepo.loadMaterialBytes(
+          target,
+          idToken: refreshed,
+          pinOffline: _isPinnedOffline,
+        );
+      }
     } catch (e) {
       _error = 'Unable to load document: $e';
     } finally {
