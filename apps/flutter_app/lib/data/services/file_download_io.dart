@@ -26,3 +26,11 @@ Future<String?> saveOrDownloadFile({
     return null;
   }
 }
+
+/// Native platforms view inline inside the app; new-tab open is web-only.
+Future<bool> openBytesInNewTab({
+  required String mimeType,
+  required Uint8List bytes,
+}) async {
+  return false;
+}

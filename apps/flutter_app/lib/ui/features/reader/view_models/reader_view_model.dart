@@ -111,6 +111,16 @@ class ReaderViewModel extends ChangeNotifier {
     }
   }
 
+  Future<bool> openCurrentInNewTab() async {
+    final target = _item;
+    final data = _bytes;
+    if (target == null || data == null) return false;
+    return openBytesInNewTab(
+      mimeType: target.mimeType,
+      bytes: data,
+    );
+  }
+
   Future<void> togglePinOffline() async {
     final target = _item;
     if (target == null) return;

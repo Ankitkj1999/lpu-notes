@@ -153,6 +153,20 @@
       } catch (_) {
         return false;
       }
+    },
+
+    openBytesInNewTab(mimeType, uint8Bytes) {
+      try {
+        const blob = new Blob([new Uint8Array(uint8Bytes)], {
+          type: mimeType || 'application/pdf',
+        });
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank', 'noopener');
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        return Boolean(win);
+      } catch (_) {
+        return false;
+      }
     }
   };
 })();

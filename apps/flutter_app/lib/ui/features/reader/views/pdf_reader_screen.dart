@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -28,6 +29,9 @@ class PdfReaderScreen extends StatefulWidget {
 class _PdfReaderScreenState extends State<PdfReaderScreen> {
   ReaderViewModel? _vm;
   final PdfViewerController _pdfController = PdfViewerController();
+  bool _fullWidth = false;
+  int _currentPage = 1;
+  int _pageCount = 0;
 
   bool get _needsAuthGate {
     final deps = AppScope.of(context);
@@ -69,6 +73,19 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
           saved == null
               ? 'Could not download file on this device.'
               : 'Downloaded: $saved',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openInNewTab() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await _vm!.openCurrentInNewTab();
+    if (!mounted || ok) return;
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Browser blocked the new tab — use the Download button instead.',
         ),
       ),
     );
@@ -167,6 +184,12 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
               ],
             ),
             actions: [
+              if (kIsWeb && (item?.isInlineViewable ?? false))
+                IconButton(
+                  tooltip: 'Open in browser tab',
+                  onPressed: vm.bytes == null ? null : _openInNewTab,
+                  icon: const Icon(Icons.open_in_new_rounded),
+                ),
               IconButton(
                 tooltip: 'Download file',
                 onPressed: vm.bytes == null || vm.isDownloading ? null : _download,
@@ -286,12 +309,30 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
 
     switch (item.format) {
       case MaterialFormat.pdf:
+        final isDark = theme.brightness == Brightness.dark;
+        final backdrop =
+            isDark ? const Color(0xFF0E1116) : const Color(0xFFE9ECEF);
         Widget viewer = PdfViewer.data(
           data,
           sourceName: 'lpu_${widget.materialId}.pdf',
           controller: _pdfController,
-          params: const PdfViewerParams(
-            layoutStrategy: SequentialPagesLayout(margin: 10, spacing: 10),
+          params: PdfViewerParams(
+            backgroundColor: backdrop,
+            layoutStrategy: const SequentialPagesLayout(
+              margin: 16,
+              spacing: 14,
+            ),
+            onViewerReady: (document, controller) {
+              if (!mounted) return;
+              setState(() {
+                _pageCount = document.pages.length;
+                _currentPage = controller.pageNumber ?? 1;
+              });
+            },
+            onPageChanged: (pageNumber) {
+              if (!mounted || pageNumber == null) return;
+              setState(() => _currentPage = pageNumber);
+            },
           ),
         );
         if (vm.invertColors) {
@@ -305,7 +346,68 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
             child: viewer,
           );
         }
-        return viewer;
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth > 900;
+            return ColoredBox(
+              color: backdrop,
+              child: Stack(
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth:
+                            (!isWide || _fullWidth) ? double.infinity : 860,
+                      ),
+                      child: viewer,
+                    ),
+                  ),
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 16,
+                    child: Center(
+                      child: _PdfControlBar(
+                        currentPage: _currentPage,
+                        pageCount: _pageCount,
+                        showWidthToggle: isWide,
+                        fullWidth: _fullWidth,
+                        onPrevPage: () {
+                          if (_pdfController.isReady && _currentPage > 1) {
+                            _pdfController.goToPage(
+                              pageNumber: _currentPage - 1,
+                            );
+                          }
+                        },
+                        onNextPage: () {
+                          if (_pdfController.isReady &&
+                              _currentPage < _pageCount) {
+                            _pdfController.goToPage(
+                              pageNumber: _currentPage + 1,
+                            );
+                          }
+                        },
+                        onZoomOut: () {
+                          if (_pdfController.isReady) {
+                            _pdfController.zoomDown();
+                          }
+                        },
+                        onZoomIn: () {
+                          if (_pdfController.isReady) {
+                            _pdfController.zoomUp();
+                          }
+                        },
+                        onToggleWidth: () {
+                          setState(() => _fullWidth = !_fullWidth);
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
 
       case MaterialFormat.image:
         return InteractiveViewer(
@@ -454,6 +556,103 @@ class _DownloadFallbackView extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PdfControlBar extends StatelessWidget {
+  const _PdfControlBar({
+    required this.currentPage,
+    required this.pageCount,
+    required this.showWidthToggle,
+    required this.fullWidth,
+    required this.onPrevPage,
+    required this.onNextPage,
+    required this.onZoomOut,
+    required this.onZoomIn,
+    required this.onToggleWidth,
+  });
+
+  final int currentPage;
+  final int pageCount;
+  final bool showWidthToggle;
+  final bool fullWidth;
+  final VoidCallback onPrevPage;
+  final VoidCallback onNextPage;
+  final VoidCallback onZoomOut;
+  final VoidCallback onZoomIn;
+  final VoidCallback onToggleWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      elevation: 4,
+      color: theme.colorScheme.surfaceContainerHigh.withValues(alpha: 0.96),
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'Previous page',
+              onPressed: pageCount > 0 && currentPage > 1 ? onPrevPage : null,
+              icon: const Icon(Icons.chevron_left_rounded, size: 20),
+              visualDensity: VisualDensity.compact,
+            ),
+            Text(
+              pageCount > 0 ? '$currentPage / $pageCount' : '—',
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFamily: 'monospace',
+              ),
+            ),
+            IconButton(
+              tooltip: 'Next page',
+              onPressed:
+                  pageCount > 0 && currentPage < pageCount ? onNextPage : null,
+              icon: const Icon(Icons.chevron_right_rounded, size: 20),
+              visualDensity: VisualDensity.compact,
+            ),
+            SizedBox(
+              height: 20,
+              child: VerticalDivider(
+                width: 12,
+                color: theme.colorScheme.outlineVariant,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Zoom out',
+              onPressed: onZoomOut,
+              icon: const Icon(Icons.remove_rounded, size: 18),
+              visualDensity: VisualDensity.compact,
+            ),
+            IconButton(
+              tooltip: 'Zoom in',
+              onPressed: onZoomIn,
+              icon: const Icon(Icons.add_rounded, size: 18),
+              visualDensity: VisualDensity.compact,
+            ),
+            if (showWidthToggle)
+              IconButton(
+                tooltip: fullWidth ? 'Comfortable width' : 'Full width',
+                onPressed: onToggleWidth,
+                icon: Icon(
+                  fullWidth
+                      ? Icons.width_normal_outlined
+                      : Icons.width_full_outlined,
+                  size: 18,
+                ),
+                visualDensity: VisualDensity.compact,
+              ),
+          ],
         ),
       ),
     );
