@@ -105,7 +105,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     await Clipboard.setData(ClipboardData(text: url));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Copied link for $_code')),
+      SnackBar(
+        content: Text(
+          'Copied web link for $_code — opens on laptops at lpunotes.web.app',
+        ),
+      ),
     );
   }
 

@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/domain/models/app_user.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 
@@ -138,14 +141,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (user.isGuest)
+                if (user.isGuest) ...[
                   _GuestProfileCard(
                     onSignIn: () => ensureAuthenticated(
                       context,
                       actionLabel: 'view your profile & manage your account',
                     ),
-                  )
-                else ...[
+                  ),
+                  if (!kIsWeb) ...[
+                    const SizedBox(height: 14),
+                    const _WebAppHintCard(),
+                  ],
+                ] else ...[
                   _IdentityCard(user: user),
                   const SizedBox(height: 14),
                   _MetricsPlaceholderCard(
@@ -153,6 +160,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     cachedSizeLabel: _formatSize(_cachedBytes),
                     onOpenOffline: () => context.go('/library'),
                   ),
+                  if (!kIsWeb) ...[
+                    const SizedBox(height: 14),
+                    const _WebAppHintCard(),
+                  ],
                   const SizedBox(height: 14),
                   _AccountManagementCard(
                     deleting: _deleting,
@@ -422,6 +433,102 @@ class _MetricsPlaceholderCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _WebAppHintCard extends StatelessWidget {
+  const _WebAppHintCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 520;
+          final info = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.laptop_chromebook_rounded,
+                  color: theme.colorScheme.primary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Study on your laptop too',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Open ${AppFooter.webAppHost} in any desktop browser — your pinned courses stay synced with Google Sign-In.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
+          final copyButton = OutlinedButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(
+                const ClipboardData(text: AppFooter.webAppUrl),
+              );
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Copied ${AppFooter.webAppUrl} to clipboard',
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: 16),
+            label: const Text('Copy Link'),
+          );
+
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: isWide
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: info),
+                      const SizedBox(width: 14),
+                      copyButton,
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      info,
+                      const SizedBox(height: 12),
+                      copyButton,
+                    ],
+                  ),
+          );
+        },
       ),
     );
   }

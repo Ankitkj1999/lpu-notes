@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +14,8 @@ class AppFooter extends StatelessWidget {
   final double? availableWidth;
 
   static const String contactEmail = 'appatankit@gmail.com';
+  static const String webAppUrl = 'https://lpunotes.web.app';
+  static const String webAppHost = 'lpunotes.web.app';
 
   Future<void> _copyEmail(BuildContext context) async {
     await Clipboard.setData(const ClipboardData(text: contactEmail));
@@ -20,6 +23,16 @@ class AppFooter extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Copied $contactEmail to clipboard'),
+      ),
+    );
+  }
+
+  Future<void> _copyWebAppUrl(BuildContext context) async {
+    await Clipboard.setData(const ClipboardData(text: webAppUrl));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Copied $webAppHost — open on your laptop'),
       ),
     );
   }
@@ -148,10 +161,12 @@ class AppFooter extends StatelessWidget {
             tooltip: 'Copy contact email',
             onTap: () => _copyEmail(context),
           ),
-          _FooterLinkItem(
-            label: 'Delete Account',
-            onTap: () => context.go('/delete-account'),
-          ),
+          if (!kIsWeb)
+            _FooterLinkItem(
+              label: webAppHost,
+              tooltip: 'Copy web app link for laptops',
+              onTap: () => _copyWebAppUrl(context),
+            ),
         ],
       ),
     ];
