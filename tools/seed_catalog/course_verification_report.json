@@ -1,29 +1,10 @@
 {
-  "generatedAt": "2026-12-19T08:27:54Z",
-  "totalCourseDirs": 148,
-  "verifiedCount": 147,
-  "flaggedCount": 3,
+  "generatedAt": "2026-12-19T10:26:43Z",
+  "syllabiVerifiedCount": 146,
+  "addedFromCourseCodeJson": 117,
+  "totalCourses": 263,
+  "flaggedCount": 2,
   "flagged": [
-    {
-      "code": "INT213",
-      "title": "Python Programming",
-      "prefix": "INT",
-      "subjectCategory": "IT & Intelligent Systems (INT)",
-      "schoolId": "school_cse",
-      "credits": 3,
-      "ltp": "2-0-2",
-      "semesterHint": "Sem3",
-      "syllabusPdfCount": 1,
-      "syllabusSourceTag": "Rakesh9100_2020_2024",
-      "isVisible": true,
-      "materialCount": 0,
-      "status": "verified_with_note",
-      "headerCode": "INT213",
-      "primaryPdf": "data/syllabi/courses/INT213/INT213__Rakesh9100_2020_2024.pdf",
-      "flags": [
-        "HEADER_SPACE_NORMALIZED"
-      ]
-    },
     {
       "code": "INT432",
       "status": "excluded_needs_review",
@@ -39,23 +20,597 @@
     },
     {
       "code": "MGN101",
-      "title": "Principles of Management",
-      "prefix": "MGN",
-      "subjectCategory": "Business & Management",
-      "schoolId": "school_biz",
-      "credits": null,
-      "ltp": null,
-      "semesterHint": "Sem1",
-      "syllabusPdfCount": 1,
-      "syllabusSourceTag": "lpude",
-      "isVisible": true,
-      "materialCount": 0,
-      "status": "verified_with_note",
-      "headerCode": null,
-      "primaryPdf": "data/syllabi/courses/MGN101/MGN101_equiv_DCOM102_DMGT101__lpude.pdf",
+      "status": "excluded_by_policy",
       "flags": [
-        "EQUIVALENT_SYLLABUS: distance-education equivalent PDF"
+        "EXCLUDED_EQUIV"
       ]
+    }
+  ],
+  "missingSyllabiFromRef": [
+    {
+      "code": "AGR105",
+      "title": "Fundamentals of Agronomy",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "AGR114",
+      "title": "Fundamentals of Crop Physiology",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "AGR206",
+      "title": "Crop Production Technology 1 (Kharif Crop)",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "AGR207",
+      "title": "Livestock and Poultry Management",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "AGR220",
+      "title": "Crop Production Technology II Rabi Crops",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "AGR223",
+      "title": "Introductory Agrometeorology and Climate Change",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "AGR254",
+      "title": "Farming System and Sustainable Agriculture",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "AGR312",
+      "title": "Rainfed Agriculture and Watershed Management",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "AGR313",
+      "title": "Principles of Organic Farming",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "BOT126",
+      "title": "Introductory Biology",
+      "subjectCategory": "Bioengineering & Biosciences"
+    },
+    {
+      "code": "BSL902",
+      "title": "Personal Taxation",
+      "subjectCategory": "Law & Governance"
+    },
+    {
+      "code": "BTY153",
+      "title": "Fundamentals of Plant Biochemistry and Biotechnology",
+      "subjectCategory": "Bioengineering & Biosciences"
+    },
+    {
+      "code": "BTY164",
+      "title": "Agricultural Microbiology",
+      "subjectCategory": "Bioengineering & Biosciences"
+    },
+    {
+      "code": "CAP132",
+      "title": "Agriculture Informatics",
+      "subjectCategory": "Computer Applications (CAP)"
+    },
+    {
+      "code": "CHE120",
+      "title": "Environmental Studies and Disaster Management",
+      "subjectCategory": "Chemistry & Environment"
+    },
+    {
+      "code": "CHE124",
+      "title": "Engineering Chemistry",
+      "subjectCategory": "Chemistry & Environment"
+    },
+    {
+      "code": "CHE882",
+      "title": "Chemistry in Daily Life",
+      "subjectCategory": "Chemistry & Environment"
+    },
+    {
+      "code": "CHE883",
+      "title": "Environmental Chemistry",
+      "subjectCategory": "Chemistry & Environment"
+    },
+    {
+      "code": "CIV107",
+      "title": "Professional Ethics and Anticorruption Law",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV108",
+      "title": "Climate Change and Sustainability",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV218",
+      "title": "Concrete Technology",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV220",
+      "title": "Engineering Surveying",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV234",
+      "title": "Building Materials Construction and Equipments",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV238",
+      "title": "Water Supply and Waste Water Treatment",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV282",
+      "title": "Building Planning and by Laws",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV325",
+      "title": "Labour Management and Laws",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV329",
+      "title": "Structural Analysis 2",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV341",
+      "title": "Soil Mechanics",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV342",
+      "title": "Design of Steel Structures",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV356",
+      "title": "Transport Infrastructure",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CIV473",
+      "title": "Construction Project Management",
+      "subjectCategory": "Civil Engineering (CIV)"
+    },
+    {
+      "code": "CSE304",
+      "title": "Computer Graphics and Visualization",
+      "subjectCategory": "Computer Science (CSE)"
+    },
+    {
+      "code": "CSE305",
+      "title": "Computer Practicum 2",
+      "subjectCategory": "Computer Science (CSE)"
+    },
+    {
+      "code": "CSE415",
+      "title": "Compiler Design",
+      "subjectCategory": "Computer Science (CSE)"
+    },
+    {
+      "code": "ECE206",
+      "title": "Electronic Device and Circuit",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECE207",
+      "title": "Electromagnetic Field Theory",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECE241",
+      "title": "Introduction to Artificial Intelligence",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECE303",
+      "title": "Digital Signal Processing",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECE305",
+      "title": "Control Systems",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECE308",
+      "title": "Digital Communication System",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECE310",
+      "title": "Fundamentals of Microprocessors and Microcontrollers",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECE361",
+      "title": "Industrial Automation",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECE416",
+      "title": "Communication Network",
+      "subjectCategory": "Electronics & Electrical (ECE)"
+    },
+    {
+      "code": "ECO515",
+      "title": "Managerial Economics",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "ENG889",
+      "title": "Content Writing",
+      "subjectCategory": "Languages & Humanities"
+    },
+    {
+      "code": "ENT123",
+      "title": "Fundamentals of Entomology",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "ENT313",
+      "title": "Pests of Crops and Stored Grains and Their Management",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "ENT323",
+      "title": "Management of Beneficial Insects",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "FIN501",
+      "title": "Financial Management",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "FOT399",
+      "title": "Principles of Food Science and Nutrition",
+      "subjectCategory": "Bioengineering & Biosciences"
+    },
+    {
+      "code": "GPB101",
+      "title": "Fundamentals of Genetics",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "GPB201",
+      "title": "Fundamentals of Plant Breeding",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "GPB202",
+      "title": "Principles of Seed Technology",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "GPB251",
+      "title": "Micropropagation Techniques",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "GPB301",
+      "title": "Crop Improvemnt 1 Kharif",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "HRM501",
+      "title": "Human Resource Managemnt",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "HRT141",
+      "title": "Introduction to Forestry",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "HRT142",
+      "title": "Fundamentals of Horticulture",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "HRT241",
+      "title": "Production Technology of Vegetable and Spices",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "HRT242",
+      "title": "Production Technology of Ornamental Crops Maps and Landscaping",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "HRT340",
+      "title": "Landscaping",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "HRT341",
+      "title": "Production Technology of Fruit and Plantation Crop",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "HRT342",
+      "title": "Post Harvest Management",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "HRT350",
+      "title": "Hi-Tech Horticulture",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "IFD701",
+      "title": "Intelligent Building Interior",
+      "subjectCategory": "Design & Architecture"
+    },
+    {
+      "code": "INT105",
+      "title": "Computer Programming II",
+      "subjectCategory": "IT & Intelligent Systems (INT)"
+    },
+    {
+      "code": "INT243",
+      "title": "Information System Security",
+      "subjectCategory": "IT & Intelligent Systems (INT)"
+    },
+    {
+      "code": "INT246",
+      "title": "Soft Computing Techniques",
+      "subjectCategory": "IT & Intelligent Systems (INT)"
+    },
+    {
+      "code": "INT247",
+      "title": "Machine Learning Foundation",
+      "subjectCategory": "IT & Intelligent Systems (INT)"
+    },
+    {
+      "code": "INT310",
+      "title": "SAP Abap Workbench Fundamentals Practical",
+      "subjectCategory": "IT & Intelligent Systems (INT)"
+    },
+    {
+      "code": "INT417",
+      "title": "Machine Learning Algorithms",
+      "subjectCategory": "IT & Intelligent Systems (INT)"
+    },
+    {
+      "code": "INT418",
+      "title": "Mobile Computing",
+      "subjectCategory": "IT & Intelligent Systems (INT)"
+    },
+    {
+      "code": "LAW899",
+      "title": "Basic Human Right",
+      "subjectCategory": "Law & Governance"
+    },
+    {
+      "code": "MEC106",
+      "title": "Introduction to Mechanical Engineering",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC113",
+      "title": "Engineering Drawing and Graphics",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC201",
+      "title": "Mechanics of Solids",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC202",
+      "title": "Kinematics of Machines",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC203",
+      "title": "Thermodynamics",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC207",
+      "title": "Fluid Mechanics and Machinery",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC208",
+      "title": "Engineering Materials",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC233",
+      "title": "Thermofluid Systems",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC236",
+      "title": "Strength of Materials",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC301",
+      "title": "Heat Transfer",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC303",
+      "title": "Refrigeration and Air Conditioning",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC323",
+      "title": "Primary Manufacturing",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MEC466",
+      "title": "Nontraditional and Computer Aided Manufacturing",
+      "subjectCategory": "Mechanical Engineering (MEC)"
+    },
+    {
+      "code": "MGN232",
+      "title": "Entrepreneurship Development and Business Communication",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MGN223",
+      "title": "Agricultural Finance and Cooperation",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MGN313",
+      "title": "Management Practices and Organizational",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MGN504",
+      "title": "Research Methodology",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MGN514",
+      "title": "International Environment and Management",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MGN538",
+      "title": "Leadership and Organisational Behaviour",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MGN904",
+      "title": "Leadership Development",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MGN911",
+      "title": "Business Ethics",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MKT202",
+      "title": "Marketing Management",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MKT501",
+      "title": "Marketing Management",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MKT903",
+      "title": "Professional Selling Skills",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "MTH275",
+      "title": "Statistical Method",
+      "subjectCategory": "Mathematics (MTH)"
+    },
+    {
+      "code": "OPR602",
+      "title": "Production and Operations Management",
+      "subjectCategory": "Business & Management"
+    },
+    {
+      "code": "PBA397",
+      "title": "Administrative Behaviour",
+      "subjectCategory": "Law & Governance"
+    },
+    {
+      "code": "PEA515",
+      "title": "Analytical Skills 1",
+      "subjectCategory": "Placement, Comm & Soft Skills"
+    },
+    {
+      "code": "PEA516",
+      "title": "Analytical Skills II",
+      "subjectCategory": "Placement, Comm & Soft Skills"
+    },
+    {
+      "code": "PEL174",
+      "title": "Comprehension and Communication Skills in English",
+      "subjectCategory": "Placement, Comm & Soft Skills"
+    },
+    {
+      "code": "PEL184",
+      "title": "Communication Skill and Personality Development",
+      "subjectCategory": "Placement, Comm & Soft Skills"
+    },
+    {
+      "code": "PES314",
+      "title": "Soft Skills I",
+      "subjectCategory": "Placement, Comm & Soft Skills"
+    },
+    {
+      "code": "PSY802",
+      "title": "Psychology of Happiness",
+      "subjectCategory": "Languages & Humanities"
+    },
+    {
+      "code": "PTH213",
+      "title": "Fundamentals of Plant Pathology",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "PTH223",
+      "title": "Principles of Integrated Pest and Disease Management",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "PTH313",
+      "title": "Diseases of Field & Horticultural Crops and Their Management-I",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "PTH323",
+      "title": "Disease of Field and Horticultural Crop Their Management 2",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "SOL114",
+      "title": "Fundamentals of Soil Science",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "SOL123",
+      "title": "Soil and Water Conservation Technique",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "SOL214",
+      "title": "Farm Machinery and Power",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "SOL220",
+      "title": "Problematic Soil and Its Management",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "SOL314",
+      "title": "Protected Cultivation and Secondary Agriculture",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "SOL315",
+      "title": "Manure Fertilizer and Soil Fertility Management",
+      "subjectCategory": "Agriculture & Forestry"
+    },
+    {
+      "code": "URP821",
+      "title": "Elements of Human Settlement",
+      "subjectCategory": "Design & Architecture"
     }
   ],
   "items": [
@@ -73,9 +628,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CAP806",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/CAP806/CAP806__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "2e4295be9b1210c851ec3b2c034d28d4e7bd49d10c95be278db429239ef79672",
+      "sizeBytes": 87426,
+      "pageCount": 2
     },
     {
       "code": "CAP807",
@@ -91,9 +648,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CAP807",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/CAP807/CAP807__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "d6e230cebf0f0b36b01950b57609ef7f4bf96609ac1ea9396a9f668bd8343206",
+      "sizeBytes": 90014,
+      "pageCount": 3
     },
     {
       "code": "CHE110",
@@ -109,9 +668,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CHE110",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CHE110/CHE110__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "d1d19a21d456619977eff60c239b54dd6e684a8943ba08d2d6b2206e994b5d8d",
+      "sizeBytes": 147063,
+      "pageCount": 2
     },
     {
       "code": "CSC104",
@@ -127,9 +688,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSC104",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSC104/CSC104__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "7df1337ad55efeb047083fc41e475a4152b984cebff6d44fec464eed78bd7324",
+      "sizeBytes": 197330,
+      "pageCount": 2
     },
     {
       "code": "CSC301",
@@ -145,9 +708,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSC301",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSC301/CSC301__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "1871ffa4b6a79095dfaa54b4070e3a98753394c4c453f359891fd632fc1c1c86",
+      "sizeBytes": 152400,
+      "pageCount": 2
     },
     {
       "code": "CSC302",
@@ -163,9 +728,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSC302",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSC302/CSC302__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "77c152fcce102228b3e2b9886bfe8326d5ca88cb567816a55d7806cc07f7ace3",
+      "sizeBytes": 196568,
+      "pageCount": 3
     },
     {
       "code": "CSC303",
@@ -181,9 +748,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSC303",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSC303/CSC303__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "7f812bc606df53378cd92b12cbf879f3dc4960bb11ce9b3e637f7ce93fa30449",
+      "sizeBytes": 196682,
+      "pageCount": 2
     },
     {
       "code": "CSC307",
@@ -199,9 +768,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSC307",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSC307/CSC307__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "4f4a2edd61585349aaec8c10d278d24552d58275dc094ecab4ca42dc7aae3cf9",
+      "sizeBytes": 193722,
+      "pageCount": 2
     },
     {
       "code": "CSD233",
@@ -217,9 +788,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSD233",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSD233/CSD233__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "97fb6b267e0661ca4c8bc57716bee8e3412453457294027ec534d8374d19e0a1",
+      "sizeBytes": 152071,
+      "pageCount": 2
     },
     {
       "code": "CSE101",
@@ -235,9 +808,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE101",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/CSE101/CSE101__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "d95edd7e51946d3c9a31427646c99f758aeb63ffcdc12b396f1ca41f4fc6f2e5",
+      "sizeBytes": 90048,
+      "pageCount": 2
     },
     {
       "code": "CSE105",
@@ -253,9 +828,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE105",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE105/CSE105__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "d4dc7bda5f124bede514cd32465e9aef5a1e79efaf3e07acd7b9758306c53aeb",
+      "sizeBytes": 196181,
+      "pageCount": 3
     },
     {
       "code": "CSE111",
@@ -271,9 +848,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE111",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE111/CSE111__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "c4e195955abeeb011a6f51ee8b27594d13613bda80c0ab88ada4ddd9ba22e6e5",
+      "sizeBytes": 147709,
+      "pageCount": 2
     },
     {
       "code": "CSE202",
@@ -289,9 +868,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE202",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE202/CSE202__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "e3ec0ddc47bce7537ac049cdc1248e3b26b0307c43d24af35da3659220888b3f",
+      "sizeBytes": 195643,
+      "pageCount": 2
     },
     {
       "code": "CSE205",
@@ -307,9 +888,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE205",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE205/CSE205__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "9c56f67dc9636095a10bca9c0fe68a11d9d7c0c2a01cea88cbea3281cef7fd6c",
+      "sizeBytes": 195440,
+      "pageCount": 2
     },
     {
       "code": "CSE211",
@@ -325,9 +908,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE211",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE211/CSE211__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "72e4b2c21090d8e081c357a90815920dbcd30ad8b763a27d7389da893c426e63",
+      "sizeBytes": 148077,
+      "pageCount": 2
     },
     {
       "code": "CSE224",
@@ -343,9 +928,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE224",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/CSE224/CSE224__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "436804ee47e27b6aa60724bd1dc0e3c412ca88fb2de85374fb76543e731b4867",
+      "sizeBytes": 388363,
+      "pageCount": 2
     },
     {
       "code": "CSE252",
@@ -361,9 +948,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE252",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE252/CSE252__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "767a6bb1be92b3522eb864e0820cd574741a47ebd7b01f88a98bba91f6aeaa48",
+      "sizeBytes": 196969,
+      "pageCount": 2
     },
     {
       "code": "CSE253",
@@ -379,9 +968,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE253",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE253/CSE253__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "9e3e807cf9006630eecb64919c86ba7b41cfd37fe2c6f233110ef3762522ea7c",
+      "sizeBytes": 198239,
+      "pageCount": 2
     },
     {
       "code": "CSE276",
@@ -397,9 +988,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE276",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE276/CSE276__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "1bac5024ecf626d32ada0b5c05e4f538238e09ea03d91b583af3038286058458",
+      "sizeBytes": 198996,
+      "pageCount": 3
     },
     {
       "code": "CSE306",
@@ -415,9 +1008,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE306",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE306/CSE306__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "0de51c5fd8d0c419f54f8e425b4ca1ff3d35a3d0e2a5a46569ef5c6c024abbfb",
+      "sizeBytes": 195916,
+      "pageCount": 2
     },
     {
       "code": "CSE307",
@@ -433,9 +1028,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE307",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/CSE307/CSE307__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "5996af3dc1a000dbd4c2366d3764113b7480e0647f5cc96a8f8dc974d8bf52c5",
+      "sizeBytes": 89144,
+      "pageCount": 2
     },
     {
       "code": "CSE310",
@@ -451,9 +1048,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE310",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/CSE310/CSE310__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "9301061bb97be308964b85a6743d34b35d8fdcc40aa960c8a207fd5f81990995",
+      "sizeBytes": 91735,
+      "pageCount": 2
     },
     {
       "code": "CSE316",
@@ -469,9 +1068,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE316",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/CSE316/CSE316__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "2d1fbb728c7df660030346def70295273e85092ea54b786d5ed777f43bd7fdc0",
+      "sizeBytes": 111509,
+      "pageCount": 2
     },
     {
       "code": "CSE320",
@@ -487,9 +1088,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE320",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/CSE320/CSE320__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "a694d6fe9a0643a0629ac57fc5c9922ff87274a358921e641d2588a7dc9c2ab2",
+      "sizeBytes": 90505,
+      "pageCount": 2
     },
     {
       "code": "CSE322",
@@ -505,9 +1108,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE322",
+      "term": "2024-27",
       "primaryPdf": "data/syllabi/courses/CSE322/CSE322__theillogicalraaj_2024_2027.pdf",
-      "flags": []
+      "sha256": "1da4b11d59c0d994125e9c2de46bbe27ef6f2319356461e3cd27092e36d72f6a",
+      "sizeBytes": 150145,
+      "pageCount": 2
     },
     {
       "code": "CSE325",
@@ -523,9 +1128,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE325",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/CSE325/CSE325__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "6f146875212b6de93481de30ee9d3f83a38d5f98163752fd9f1f601b8f7eda68",
+      "sizeBytes": 89645,
+      "pageCount": 2
     },
     {
       "code": "CSE326",
@@ -541,9 +1148,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE326",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE326/CSE326__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "5948e7663ae3ad82f4ffdba69d543e9ad786ba3388917c0de2d4d81ac5f83f54",
+      "sizeBytes": 196512,
+      "pageCount": 2
     },
     {
       "code": "CSE329",
@@ -559,9 +1168,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE329",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE329/CSE329__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "3b09fa6fec56d45c753301c8289e0477cf11b70c2cdb7c7622c1114c381db34d",
+      "sizeBytes": 196987,
+      "pageCount": 2
     },
     {
       "code": "CSE330",
@@ -577,9 +1188,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE330",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE330/CSE330__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "3ca4a171a334e4f7fc0729173b5d9ee0d502cd90ff2633bbc24f1d376834af38",
+      "sizeBytes": 194680,
+      "pageCount": 2
     },
     {
       "code": "CSE332",
@@ -595,9 +1208,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE332",
+      "term": "2021-24",
       "primaryPdf": "data/syllabi/courses/CSE332/CSE332__SauravHathi_lpu_cse.pdf",
-      "flags": []
+      "sha256": "89ff48bea2423ce4255bfcb5147487f202e76d7f8285baf24c661acf97227f78",
+      "sizeBytes": 88517,
+      "pageCount": 2
     },
     {
       "code": "CSE333",
@@ -613,9 +1228,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE333",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE333/CSE333__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "33da7ecce0c49a738d3dc09aaafe5f74e95cd65a81cae3a0a11b483395e8e722",
+      "sizeBytes": 190969,
+      "pageCount": 2
     },
     {
       "code": "CSE376",
@@ -631,9 +1248,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE376",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE376/CSE376__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "3669b8930e42de2eba881856296a4538a90ad4528192156138f168b784c20c1d",
+      "sizeBytes": 194492,
+      "pageCount": 2
     },
     {
       "code": "CSE377",
@@ -649,9 +1268,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE377",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE377/CSE377__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "b6cb510a59dc82e89573ed420ea2798a4781630d00dcf3513543c3be05af1f45",
+      "sizeBytes": 194397,
+      "pageCount": 2
     },
     {
       "code": "CSE379",
@@ -667,9 +1288,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE379",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE379/CSE379__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "c8fc978c924e680978a771fa3a6b53c53ceef26a7de409bc10819031429c7865",
+      "sizeBytes": 194620,
+      "pageCount": 3
     },
     {
       "code": "CSE403",
@@ -685,9 +1308,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE403",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE403/CSE403__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "f94ba6e5def2ba5e7a3f5cad71a65122c855a978e40e5f2ea1d84df76a9b2d46",
+      "sizeBytes": 196880,
+      "pageCount": 2
     },
     {
       "code": "CSE406",
@@ -703,9 +1328,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE406",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE406/CSE406__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "96d326b89a7c157c401aad0707dd6f755cc60111e51732c1a4a6ca71e42c8293",
+      "sizeBytes": 197743,
+      "pageCount": 2
     },
     {
       "code": "CSE408",
@@ -721,9 +1348,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE408",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE408/CSE408__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "88d77b40d2b84d7f77806d61ffeef64a2ed8328d1f4b81c8fb4cdb81d31e44f2",
+      "sizeBytes": 198751,
+      "pageCount": 2
     },
     {
       "code": "CSE423",
@@ -739,9 +1368,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE423",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE423/CSE423__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "73081840410fa58db47a560cacba01cca5561622735826a8eb90c550427eb3c1",
+      "sizeBytes": 199231,
+      "pageCount": 2
     },
     {
       "code": "CSE427",
@@ -757,9 +1388,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE427",
+      "term": "2021-24",
       "primaryPdf": "data/syllabi/courses/CSE427/CSE427__SauravHathi_lpu_cse.pdf",
-      "flags": []
+      "sha256": "fb07a3bb31f00b2b8e1be9f66e24c704b4ecbf1d429b25a8d0f7e7d6c23c1403",
+      "sizeBytes": 91558,
+      "pageCount": 3
     },
     {
       "code": "CSE434",
@@ -775,9 +1408,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE434",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE434/CSE434__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "a35efe2a24f482f6bae769aa531a5d8f044cef2a9ba195dfa3e405b0c34bc19f",
+      "sizeBytes": 192885,
+      "pageCount": 2
     },
     {
       "code": "CSE436",
@@ -793,9 +1428,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE436",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE436/CSE436__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "e0df1f5639ec505aebc02d0e5dcdcb6d7b084b01445afaf62fa731e99dd60843",
+      "sizeBytes": 197405,
+      "pageCount": 2
     },
     {
       "code": "CSE471",
@@ -811,9 +1448,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE471",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE471/CSE471__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "fda6dc794f8b77c224f7bbf9db5f6f51d8ba3e437378b566aab7ee02da2c31f4",
+      "sizeBytes": 198708,
+      "pageCount": 2
     },
     {
       "code": "CSE472",
@@ -829,9 +1468,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE472",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE472/CSE472__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "1c5b07a9ed980c2ab83a86cf9769a4a4c245ac5be21a92e1fc0fc81e16c62ee2",
+      "sizeBytes": 196036,
+      "pageCount": 2
     },
     {
       "code": "CSE473",
@@ -847,9 +1488,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE473",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE473/CSE473__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "7faec192e756b7ecaf1da7d78cae798daa45737664ea587665abbdbef9ec7663",
+      "sizeBytes": 195665,
+      "pageCount": 2
     },
     {
       "code": "CSE476",
@@ -865,9 +1508,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE476",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE476/CSE476__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "1e78c7f9bca5d47a210f5a961637bbc627a49bf98bd43355d4a0edca79194301",
+      "sizeBytes": 196916,
+      "pageCount": 2
     },
     {
       "code": "CSE493",
@@ -883,9 +1528,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE493",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE493/CSE493__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "f11259808f435c7b5bb030e0a1938fe10105549ba84cb1fdefefe126552b4609",
+      "sizeBytes": 198174,
+      "pageCount": 3
     },
     {
       "code": "CSE494",
@@ -901,9 +1548,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSE494",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSE494/CSE494__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "c11d66c7d0b7760381509c3631d9e543fc96b720a16df3fb5c522361cb0f3c3b",
+      "sizeBytes": 194384,
+      "pageCount": 2
     },
     {
       "code": "CSG202",
@@ -919,9 +1568,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSG202",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSG202/CSG202__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "66beeb4cb19a17fbfdca647978f30c495080a840b3869570bc0eea95873a2641",
+      "sizeBytes": 193038,
+      "pageCount": 2
     },
     {
       "code": "CSR101",
@@ -937,9 +1588,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSR101",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSR101/CSR101__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "b4a66826ca38f727c43e1b82bcaff8c5301ef5d5c5449206fa2db7916da65b76",
+      "sizeBytes": 199065,
+      "pageCount": 2
     },
     {
       "code": "CSR102",
@@ -955,9 +1608,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "CSR102",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/CSR102/CSR102__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "4da1f56155d6f55f1bd6104705b533e9f42a9bf8444453e85ee9ea6ad9d36c89",
+      "sizeBytes": 148985,
+      "pageCount": 2
     },
     {
       "code": "ECE120",
@@ -973,9 +1628,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE120",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE120/ECE120__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "3883d6d66fec27541a1bc49fae41a2c9ca0a4b362168dfe1d34de6a34d5c4263",
+      "sizeBytes": 193460,
+      "pageCount": 2
     },
     {
       "code": "ECE128",
@@ -991,9 +1648,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE128",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE128/ECE128__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "8c05224ec3374c94e914113e40ae0e3bd626dddeada3965d5430fe540b988d2d",
+      "sizeBytes": 150421,
+      "pageCount": 2
     },
     {
       "code": "ECE131",
@@ -1009,9 +1668,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE131",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE131/ECE131__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "d19e800128a3fd87ed0a319735ed35093ea075e44c3ed2b1ab68aca460334f5f",
+      "sizeBytes": 149854,
+      "pageCount": 2
     },
     {
       "code": "ECE140",
@@ -1027,9 +1688,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE140",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE140/ECE140__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "a17a6a5d64353e4e6a998c0dbbcca0618c03c5ce1fa59cc445aa8a2fbed32a59",
+      "sizeBytes": 198828,
+      "pageCount": 2
     },
     {
       "code": "ECE181",
@@ -1045,9 +1708,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE181",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE181/ECE181__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "f5aa716531a4aa3ae298d6fc9d5ac1f8a669db2b72ef99e40b72486c358375a3",
+      "sizeBytes": 195219,
+      "pageCount": 2
     },
     {
       "code": "ECE183",
@@ -1063,9 +1728,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE183",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE183/ECE183__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "9ecaec501cbea547e05904eff7ecdfd594485f3f3da5ab6ac72688b14167fc03",
+      "sizeBytes": 148079,
+      "pageCount": 1
     },
     {
       "code": "ECE213",
@@ -1081,9 +1748,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE213",
+      "term": "2021-24",
       "primaryPdf": "data/syllabi/courses/ECE213/ECE213__SauravHathi_lpu_cse.pdf",
-      "flags": []
+      "sha256": "9bf1e1b68a3b07cf6fb4e8fd9f0f3b3e9e7f78a28cf5fc6b8e1f2fb5a37b6339",
+      "sizeBytes": 86058,
+      "pageCount": 1
     },
     {
       "code": "ECE216",
@@ -1099,9 +1768,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE216",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/ECE216/ECE216__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "1e2af71fca38d911df68b82db552329717c95a47d89003b55acb02e0c8795fcd",
+      "sizeBytes": 87411,
+      "pageCount": 1
     },
     {
       "code": "ECE220",
@@ -1117,9 +1788,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE220",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE220/ECE220__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "a4229250946be6f7d9105451bdb9f8dd9f4555ecc17fe36611b7255b6108a458",
+      "sizeBytes": 147862,
+      "pageCount": 2
     },
     {
       "code": "ECE237",
@@ -1135,9 +1808,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE237",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE237/ECE237__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "6ce653ca8009efbc0cc63da36b13f16055f15222da60b9c0b4e89bdbe7e8d4d8",
+      "sizeBytes": 193928,
+      "pageCount": 2
     },
     {
       "code": "ECE244",
@@ -1153,9 +1828,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE244",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE244/ECE244__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "256307080bf1db834b73008b648e6412f6e796fc5a2fc4fe6d35261d2773e957",
+      "sizeBytes": 148704,
+      "pageCount": 2
     },
     {
       "code": "ECE245",
@@ -1171,9 +1848,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE245",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE245/ECE245__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "d54fc3ca0656e0cf48ab5d717da5d5e567a03a99aa1b4e1a413499e977d99718",
+      "sizeBytes": 193544,
+      "pageCount": 2
     },
     {
       "code": "ECE246",
@@ -1189,9 +1868,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE246",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ECE246/ECE246__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "a8d39c7518303ee5f9684a074dca77533cc655a20063bcc9e20159fbdc8e0f36",
+      "sizeBytes": 149206,
+      "pageCount": 2
     },
     {
       "code": "ECE249",
@@ -1207,9 +1888,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE249",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/ECE249/ECE249__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "910b9e1829e5b661a1dd6533c26208018c5fbc31ac352a7e750926e8043bc2cf",
+      "sizeBytes": 89786,
+      "pageCount": 2
     },
     {
       "code": "ECE279",
@@ -1225,9 +1908,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ECE279",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/ECE279/ECE279__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "9e9e5f79d13de3356a86cacafca57da5081d2e93aab3f93750cf4bebf1928d7a",
+      "sizeBytes": 89487,
+      "pageCount": 2
     },
     {
       "code": "ENG608",
@@ -1243,9 +1928,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "ENG608",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/ENG608/ENG608__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "9f0e96425bc6e115a6e0a96c3f7f075e4ab453d15a006b0fff90554d0ee9d970",
+      "sizeBytes": 148154,
+      "pageCount": 2
     },
     {
       "code": "FRN602",
@@ -1261,15 +1948,17 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "FRN602",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/FRN602/FRN602__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "1bc6b5cd07238cc441ba0a951bef045f8cffb43c4fea22cb721f3e5a48386cdc",
+      "sizeBytes": 128821,
+      "pageCount": 3
     },
     {
       "code": "FST801",
       "title": "Fashion Studies",
       "prefix": "FST",
-      "subjectCategory": "Design & Fashion",
+      "subjectCategory": "Design & Architecture",
       "schoolId": "school_design",
       "credits": 3,
       "ltp": null,
@@ -1279,15 +1968,17 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "FST801",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/FST801/FST801__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "850ee8737f06ac8669a0993c2034962aa1b29e0dbfa552f888152d6fde3dd68f",
+      "sizeBytes": 146492,
+      "pageCount": 1
     },
     {
       "code": "FST803",
       "title": "Fashion Design Process",
       "prefix": "FST",
-      "subjectCategory": "Design & Fashion",
+      "subjectCategory": "Design & Architecture",
       "schoolId": "school_design",
       "credits": 3,
       "ltp": null,
@@ -1297,9 +1988,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "FST803",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/FST803/FST803__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "315792ab328c1cb61b6ccd7fbf2a73df8fe09343d97be6c5524a71b74023d7c9",
+      "sizeBytes": 191795,
+      "pageCount": 2
     },
     {
       "code": "INT108",
@@ -1315,9 +2008,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT108",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT108/INT108__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "b80693cfff18ca37f0b5075d04efdbee23c0240ee2228ef2f8d3e6bc0f68d427",
+      "sizeBytes": 199014,
+      "pageCount": 2
     },
     {
       "code": "INT213",
@@ -1332,12 +2027,12 @@
       "syllabusSourceTag": "Rakesh9100_2020_2024",
       "isVisible": true,
       "materialCount": 0,
-      "status": "verified_with_note",
-      "headerCode": "INT213",
+      "status": "verified",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/INT213/INT213__Rakesh9100_2020_2024.pdf",
-      "flags": [
-        "HEADER_SPACE_NORMALIZED"
-      ]
+      "sha256": "c7b06484fa33c44e5a272117c359d9932fe25a0ff4fa3718907602002f5a7788",
+      "sizeBytes": 124967,
+      "pageCount": 3
     },
     {
       "code": "INT217",
@@ -1353,9 +2048,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT217",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT217/INT217__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "894db6ae24ff30669a507ea781b55fd3a308d1c1a222b543d86ab9ec9740c548",
+      "sizeBytes": 91276,
+      "pageCount": 2
     },
     {
       "code": "INT219",
@@ -1371,9 +2068,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT219",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/INT219/INT219__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "cf16639f8bf92aa0c4f643e06e290111c3fdc08c1c4357ea91aca76f0ee1fd4f",
+      "sizeBytes": 91688,
+      "pageCount": 2
     },
     {
       "code": "INT220",
@@ -1389,9 +2088,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT220",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/INT220/INT220__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "5a15150d058b6811199c97a0b611c6b15dbff590dd8af29a8c6e649a46282f51",
+      "sizeBytes": 195263,
+      "pageCount": 2
     },
     {
       "code": "INT222",
@@ -1407,9 +2108,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT222",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT222/INT222__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "5274590f9ff2b4035f6a51e7199e402284584f2e9c9340812f66eb4378a6cb19",
+      "sizeBytes": 91647,
+      "pageCount": 2
     },
     {
       "code": "INT232",
@@ -1425,9 +2128,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT232",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT232/INT232__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "3eb28cde979ce5b26fe27c09ecfd0569682baacf3db7e3bb930984c665d16feb",
+      "sizeBytes": 91480,
+      "pageCount": 2
     },
     {
       "code": "INT233",
@@ -1443,9 +2148,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT233",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT233/INT233__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "98c044c038eb4b3a4d6d3f458836edbcddfae9c0c761b37176c0d1cc1c075073",
+      "sizeBytes": 195126,
+      "pageCount": 2
     },
     {
       "code": "INT234",
@@ -1461,9 +2168,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT234",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT234/INT234__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "bde7163e80e03088faff01dce8b07528d5ab676636dcfa503f11eb1ed3860e7c",
+      "sizeBytes": 200924,
+      "pageCount": 2
     },
     {
       "code": "INT242",
@@ -1479,9 +2188,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT242",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT242/INT242__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "4d4a8dd358f7afb85b981e2ba6ff01b0b38227e133b775ac61c3adf2e059b031",
+      "sizeBytes": 92160,
+      "pageCount": 2
     },
     {
       "code": "INT244",
@@ -1497,9 +2208,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT244",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT244/INT244__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "9df7ebf3154ec51e543edfa74a43c0a1f36a8db55a6478e62aae5323d2df66ac",
+      "sizeBytes": 196047,
+      "pageCount": 2
     },
     {
       "code": "INT249",
@@ -1515,9 +2228,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT249",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT249/INT249__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "e2a83a473597958d15989b5de80afb8d177f82cdddcedb411422a3d1f6572dcc",
+      "sizeBytes": 91282,
+      "pageCount": 2
     },
     {
       "code": "INT250",
@@ -1533,9 +2248,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT250",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT250/INT250__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "bdbc169b448a720b795780824574bcf61f8e123dc655c1d4aaac4c2bc63c12b8",
+      "sizeBytes": 195857,
+      "pageCount": 2
     },
     {
       "code": "INT251",
@@ -1551,9 +2268,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT251",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT251/INT251__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "9eca2b286d963ff2cd65e2c31518b9d0377f429a95b5c6ccff635ab9c4de3aee",
+      "sizeBytes": 197835,
+      "pageCount": 3
     },
     {
       "code": "INT252",
@@ -1569,9 +2288,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT252",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT252/INT252__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "2a0e36457711d3204008b1eacab03f24d0872a4430201a36081ca967ea475147",
+      "sizeBytes": 196672,
+      "pageCount": 2
     },
     {
       "code": "INT253",
@@ -1587,9 +2308,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT253",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT253/INT253__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "9115cf74e318b7281c2f504a9eaf07888373f4dcf501040a68f374bf3aa07611",
+      "sizeBytes": 196793,
+      "pageCount": 2
     },
     {
       "code": "INT254",
@@ -1605,9 +2328,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT254",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT254/INT254__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "df4bfa44fb78e5e798a8dd7b55df6135a30544bf9fe8f8e92f700ca7fae6e89e",
+      "sizeBytes": 89786,
+      "pageCount": 1
     },
     {
       "code": "INT257",
@@ -1623,9 +2348,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT257",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT257/INT257__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "6c846be6645465e6fddc5ecc82ac4bb41918bc761ca40f3474fd99cec247ca9f",
+      "sizeBytes": 195426,
+      "pageCount": 2
     },
     {
       "code": "INT306",
@@ -1641,9 +2368,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT306",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/INT306/INT306__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "8d2d12888994860baf70173e1fcdce54436325d43183c624f7917709b31d9a94",
+      "sizeBytes": 96483,
+      "pageCount": 4
     },
     {
       "code": "INT312",
@@ -1659,9 +2388,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT312",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT312/INT312__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "12e5882a6a0440aefd167501c304b35acde52d8f9c4313a18627ea53efb47387",
+      "sizeBytes": 193723,
+      "pageCount": 2
     },
     {
       "code": "INT315",
@@ -1677,9 +2408,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT315",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT315/INT315__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "93e06d5ba4e9c54095f2272c572ef3b3b307adf8957defe1d7224f3a9eba8200",
+      "sizeBytes": 194772,
+      "pageCount": 2
     },
     {
       "code": "INT328",
@@ -1695,9 +2428,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT328",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT328/INT328__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "2b8e11b26ddb0ad5326ef1c6869d8b8914610e0cb54862426eb2f623a9e95c31",
+      "sizeBytes": 197263,
+      "pageCount": 2
     },
     {
       "code": "INT330",
@@ -1713,9 +2448,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT330",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT330/INT330__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "5ba1c297f7b572bdb880e370fa3d7383097d55ad8dbd63a2763fd9671283983e",
+      "sizeBytes": 89059,
+      "pageCount": 2
     },
     {
       "code": "INT331",
@@ -1731,9 +2468,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT331",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT331/INT331__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "5b3697e7081d072b287945d14dd610f37ae7e59740b812f56a60d861b5294f04",
+      "sizeBytes": 197077,
+      "pageCount": 2
     },
     {
       "code": "INT332",
@@ -1749,9 +2488,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT332",
+      "term": "2021-24",
       "primaryPdf": "data/syllabi/courses/INT332/INT332__SauravHathi_lpu_cse.pdf",
-      "flags": []
+      "sha256": "3ab83db051745a47bc71c62ffe7187b2b113eca4f25da778547fcc71439519d2",
+      "sizeBytes": 89470,
+      "pageCount": 2
     },
     {
       "code": "INT333",
@@ -1767,9 +2508,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT333",
+      "term": "2021-24",
       "primaryPdf": "data/syllabi/courses/INT333/INT333__SauravHathi_lpu_cse.pdf",
-      "flags": []
+      "sha256": "6481554533c4ce6e990189d235d161b338461fe5c05dec53e2bbf2eaef178e75",
+      "sizeBytes": 91321,
+      "pageCount": 2
     },
     {
       "code": "INT335",
@@ -1785,9 +2528,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT335",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT335/INT335__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "8cb1a353f4d21f336fb23d157ab8c15060598598861628bb4cae6268acc09133",
+      "sizeBytes": 150313,
+      "pageCount": 2
     },
     {
       "code": "INT344",
@@ -1803,9 +2548,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT344",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT344/INT344__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "c7af0e566c3628388e76893783438e2808cf0c3a54d9c2ee4b7462760ed170d4",
+      "sizeBytes": 195472,
+      "pageCount": 2
     },
     {
       "code": "INT354",
@@ -1821,9 +2568,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT354",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT354/INT354__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "97df3128e61d51a1f44d14bc761ff3ecbcee63668ba996c93d99e07d4ed60150",
+      "sizeBytes": 90629,
+      "pageCount": 2
     },
     {
       "code": "INT362",
@@ -1839,9 +2588,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT362",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/INT362/INT362__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "460513fba33947aad9330341826135db7b3ca467ec68af180b00914cc3716de8",
+      "sizeBytes": 87132,
+      "pageCount": 2
     },
     {
       "code": "INT363",
@@ -1857,9 +2608,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT363",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT363/INT363__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "211c2d615f8798f54870dd82e4bbd7b9fb22b64eca4568676ec5ac2b5c81fa3a",
+      "sizeBytes": 192612,
+      "pageCount": 2
     },
     {
       "code": "INT364",
@@ -1875,9 +2628,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT364",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT364/INT364__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "3d57ae80d6439bf37436e007abbdc7196aa5a3f19ef9d31c0b6b0b2ac848f3c7",
+      "sizeBytes": 195706,
+      "pageCount": 2
     },
     {
       "code": "INT372",
@@ -1893,9 +2648,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT372",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT372/INT372__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "9bb5a9aa292370111eb34fc6b2fe7eefa1ad3cd5f01e934609a209e1cc41a5c3",
+      "sizeBytes": 195562,
+      "pageCount": 2
     },
     {
       "code": "INT402",
@@ -1911,9 +2668,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT402",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT402/INT402__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "b51206ef0e6689ee6b3095e5eb3470a909852e9b3b088d41df9dddb78bdb129c",
+      "sizeBytes": 197190,
+      "pageCount": 2
     },
     {
       "code": "INT404",
@@ -1929,9 +2688,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT404",
+      "term": "2021-24",
       "primaryPdf": "data/syllabi/courses/INT404/INT404__SauravHathi_lpu_cse.pdf",
-      "flags": []
+      "sha256": "7b9280f303e9f40cdc4f38ded79391dec7950813fe0da1e79e9b89d0df29906c",
+      "sizeBytes": 90121,
+      "pageCount": 1
     },
     {
       "code": "INT411",
@@ -1947,9 +2708,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT411",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT411/INT411__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "204eeb6d6bd48a3a0eb37d7914f91e4543afc047ea9e5990551ecb1452ae31a3",
+      "sizeBytes": 151342,
+      "pageCount": 2
     },
     {
       "code": "INT416",
@@ -1965,9 +2728,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT416",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT416/INT416__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "b9db98fe5e71179a18143a4a7180512811016697ab3c83a6fa45708db5225c0f",
+      "sizeBytes": 201251,
+      "pageCount": 5
     },
     {
       "code": "INT422",
@@ -1983,9 +2748,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT422",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT422/INT422__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "b4a67f4895289c05efae8094e7ca1071970423847205583cd0e9de50458fd4c9",
+      "sizeBytes": 195614,
+      "pageCount": 2
     },
     {
       "code": "INT426",
@@ -2001,9 +2768,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT426",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/INT426/INT426__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "98df553b503c086de0a27112a484c84996cbbad64ae7bf5dc19a98b474883c06",
+      "sizeBytes": 89837,
+      "pageCount": 2
     },
     {
       "code": "INT428",
@@ -2019,9 +2788,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "INT428",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/INT428/INT428__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "4a3f420dd0b32134011f51f6d3fb21d25bce6c403f95e3bb225d61a8a5445ce0",
+      "sizeBytes": 199136,
+      "pageCount": 2
     },
     {
       "code": "INT432",
@@ -2040,7 +2811,7 @@
       "code": "IXD801",
       "title": "Interaction Design",
       "prefix": "IXD",
-      "subjectCategory": "Design & Fashion",
+      "subjectCategory": "Design & Architecture",
       "schoolId": "school_design",
       "credits": 2,
       "ltp": null,
@@ -2050,9 +2821,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "IXD801",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/IXD801/IXD801__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "8d3700013dddfec143e95e75c3ebce79d22ecb960e63c0f521c4f96626cb737c",
+      "sizeBytes": 190168,
+      "pageCount": 2
     },
     {
       "code": "MEC103",
@@ -2068,9 +2841,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MEC103",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/MEC103/MEC103__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "323a8599646b564c8649f9a547b8c037a4a0f7cc880ed80badbebb0c4eb71da5",
+      "sizeBytes": 88338,
+      "pageCount": 1
     },
     {
       "code": "MEC107",
@@ -2086,9 +2861,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MEC107",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/MEC107/MEC107__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "4f4f18affe78c81827677c008acfea458ccfdf8c5978b97b3832a9e49aa34563",
+      "sizeBytes": 86149,
+      "pageCount": 1
     },
     {
       "code": "MEC135",
@@ -2104,9 +2881,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MEC135",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/MEC135/MEC135__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "e52aae40100597b06bc0965ac6548a79497808ca58d56cc83ed2897506806a13",
+      "sizeBytes": 89096,
+      "pageCount": 2
     },
     {
       "code": "MEC136",
@@ -2122,29 +2901,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MEC136",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/MEC136/MEC136__lpuverto_26271.pdf",
-      "flags": []
-    },
-    {
-      "code": "MGN101",
-      "title": "Principles of Management",
-      "prefix": "MGN",
-      "subjectCategory": "Business & Management",
-      "schoolId": "school_biz",
-      "credits": null,
-      "ltp": null,
-      "semesterHint": "Sem1",
-      "syllabusPdfCount": 1,
-      "syllabusSourceTag": "lpude",
-      "isVisible": true,
-      "materialCount": 0,
-      "status": "verified_with_note",
-      "headerCode": null,
-      "primaryPdf": "data/syllabi/courses/MGN101/MGN101_equiv_DCOM102_DMGT101__lpude.pdf",
-      "flags": [
-        "EQUIVALENT_SYLLABUS: distance-education equivalent PDF"
-      ]
+      "sha256": "3ac4fbd2ea4d05325eca29c81ebbc7de027d66251c477cd0c7409908244a025c",
+      "sizeBytes": 149747,
+      "pageCount": 2
     },
     {
       "code": "MKT309",
@@ -2160,9 +2921,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MKT309",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/MKT309/MKT309__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "898f9b8dbcf714c756483cb5b40dc37e8d43345b8decd4aeb641ced37bfb6074",
+      "sizeBytes": 149828,
+      "pageCount": 2
     },
     {
       "code": "MTH165",
@@ -2178,9 +2941,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MTH165",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/MTH165/MTH165__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "d191ae517cba01c78a8a2d6fa560b84d063838ee35188baf07093df0b16f9b62",
+      "sizeBytes": 148910,
+      "pageCount": 2
     },
     {
       "code": "MTH166",
@@ -2196,9 +2961,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MTH166",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/MTH166/MTH166__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "00ca8ea32e6945d4f6da45f504fee4bd7258edeef456b0f27918ced4329bfa8b",
+      "sizeBytes": 85784,
+      "pageCount": 1
     },
     {
       "code": "MTH174",
@@ -2214,9 +2981,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MTH174",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/MTH174/MTH174__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "d87bbd9a31f8f15ec568e1b51a2981bb03b0c96aa45893e1115ef95835f13309",
+      "sizeBytes": 147552,
+      "pageCount": 2
     },
     {
       "code": "MTH302",
@@ -2232,9 +3001,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MTH302",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/MTH302/MTH302__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "ca3594bb5693fbc1f70569474f9dee35d3c19c8b021833ca874bf570e0e146fd",
+      "sizeBytes": 89443,
+      "pageCount": 2
     },
     {
       "code": "MTH381",
@@ -2250,9 +3021,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MTH381",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/MTH381/MTH381__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "1c96c00d39fdd284ccf0bf16792cbb9acd61ebba2bdc2c352eb8963e9a4f1fe8",
+      "sizeBytes": 148633,
+      "pageCount": 2
     },
     {
       "code": "MTH401",
@@ -2268,9 +3041,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "MTH401",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/MTH401/MTH401__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "3ae961cfb52fc88ab0ed024a31afa537f503f6ae58c80cf597748bed0b284b40",
+      "sizeBytes": 148479,
+      "pageCount": 2
     },
     {
       "code": "PEA305",
@@ -2286,9 +3061,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEA305",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/PEA305/PEA305__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "7c3bad576e69c2693d48f9847bfced1bf3c46b17febfda3f7f62afbb2bf6d6fe",
+      "sizeBytes": 90435,
+      "pageCount": 2
     },
     {
       "code": "PEA306",
@@ -2304,9 +3081,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEA306",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/PEA306/PEA306__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "596a6f1637d2fbf3708c9d52879dad577f0c45d8e765352884dbf3ef3b544ab3",
+      "sizeBytes": 149097,
+      "pageCount": 2
     },
     {
       "code": "PEA307",
@@ -2322,9 +3101,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEA307",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/PEA307/PEA307__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "f49a802829c820918d056ed48e627f029de3a90390ab370262b0440eaba83d42",
+      "sizeBytes": 92436,
+      "pageCount": 2
     },
     {
       "code": "PEA308",
@@ -2340,9 +3121,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEA308",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/PEA308/PEA308__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "a1044a93eb9aa40e50d5392fcb5b723bc4783c8ff107281a8032d9e6084d2479",
+      "sizeBytes": 149839,
+      "pageCount": 2
     },
     {
       "code": "PEL121",
@@ -2358,9 +3141,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEL121",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/PEL121/PEL121__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "4db6abc1a6439aace7d837c5669ff908747aa79976e71fb3fcc69b0783f3c324",
+      "sizeBytes": 291499,
+      "pageCount": 1
     },
     {
       "code": "PEL125",
@@ -2376,9 +3161,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEL125",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/PEL125/PEL125__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "feede6a8cd01b25b218f614f074218b61d1faba269986dbdd3591b3e9c3460c0",
+      "sizeBytes": 215935,
+      "pageCount": 2
     },
     {
       "code": "PEL130",
@@ -2394,9 +3181,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEL130",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/PEL130/PEL130__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "fa72c88474ca65c1c1d1d560e1ba8dee68f4fe327c0c81741dde88c081c2f9ec",
+      "sizeBytes": 62120,
+      "pageCount": 3
     },
     {
       "code": "PEL131",
@@ -2412,9 +3201,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEL131",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/PEL131/PEL131__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "8d0a78e5b7695f7a637ab87384b07fe6c9f6e05efea08f94cbc155e861e72f1d",
+      "sizeBytes": 84720,
+      "pageCount": 1
     },
     {
       "code": "PEL132",
@@ -2430,9 +3221,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEL132",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/PEL132/PEL132__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "f012d1c9803e62b84c5ff115dd3944a4eacbb45a8fc7c4b749a3fce54f1ef91b",
+      "sizeBytes": 76588,
+      "pageCount": 1
     },
     {
       "code": "PEL134",
@@ -2448,9 +3241,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEL134",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/PEL134/PEL134__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "c4ada88839485ef7bac0edcd6d371ce95d64440e17cdeeb60c39f572ead3035a",
+      "sizeBytes": 81829,
+      "pageCount": 2
     },
     {
       "code": "PEL136",
@@ -2466,9 +3261,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEL136",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/PEL136/PEL136__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "6a2a38fdb831366013756f915638dec5975ace4e3eabf661ef3fd19ae029855f",
+      "sizeBytes": 75636,
+      "pageCount": 1
     },
     {
       "code": "PES318",
@@ -2484,9 +3281,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PES318",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/PES318/PES318__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "8de52ef5e9f8df8f24ea7d5fc3ca6e9cbe990ffddd4265fca743bb574811ed54",
+      "sizeBytes": 88819,
+      "pageCount": 1
     },
     {
       "code": "PES319",
@@ -2502,9 +3301,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PES319",
+      "term": "2021-24",
       "primaryPdf": "data/syllabi/courses/PES319/PES319__SauravHathi_lpu_cse.pdf",
-      "flags": []
+      "sha256": "e250bd1eec695bda15601647b661dc098b203434525a6410bac96f983927a435",
+      "sizeBytes": 89916,
+      "pageCount": 2
     },
     {
       "code": "PES390",
@@ -2520,9 +3321,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PES390",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/PES390/PES390__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "de04a46fc5c05e6bf0f0d1a39bc4543dbf95af3ad3b54f0a6d04513d314a5935",
+      "sizeBytes": 151757,
+      "pageCount": 2
     },
     {
       "code": "PEV106",
@@ -2538,9 +3341,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEV106",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/PEV106/PEV106__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "89ca05f954efefeb52a9c9968a99a5a7e47874b0266cb5bc019dd267e1fb739a",
+      "sizeBytes": 85300,
+      "pageCount": 1
     },
     {
       "code": "PEV107",
@@ -2556,9 +3361,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEV107",
+      "term": "2021-24",
       "primaryPdf": "data/syllabi/courses/PEV107/PEV107__SauravHathi_lpu_cse.pdf",
-      "flags": []
+      "sha256": "cbd577c96a9111d9dc8c70e3045d16ee82e68e97f305f1bdf3a40a1bd0c0a59d",
+      "sizeBytes": 88732,
+      "pageCount": 2
     },
     {
       "code": "PEV113",
@@ -2574,9 +3381,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEV113",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/PEV113/PEV113__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "ec007583ac487c4cafb5faf6e66c64bf58e5764fda9c584f788256ce6eca662a",
+      "sizeBytes": 193619,
+      "pageCount": 2
     },
     {
       "code": "PEV114",
@@ -2592,9 +3401,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEV114",
+      "term": "2022",
       "primaryPdf": "data/syllabi/courses/PEV114/PEV114__ShreyGrg03_2022.pdf",
-      "flags": []
+      "sha256": "2da523ffcd60ec5fc727b4e07da533e7ce52bc89bfe2669e08ab7609cf9a6f78",
+      "sizeBytes": 191439,
+      "pageCount": 2
     },
     {
       "code": "PEV301",
@@ -2610,9 +3421,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PEV301",
+      "term": "2024-27",
       "primaryPdf": "data/syllabi/courses/PEV301/PEV301__theillogicalraaj_2024_2027.pdf",
-      "flags": []
+      "sha256": "0d08cd709c3c21cea0f4aeb31629a4102f658d0665b64d9146d4bbd4b57be936",
+      "sizeBytes": 148440,
+      "pageCount": 2
     },
     {
       "code": "PHY109",
@@ -2628,9 +3441,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PHY109",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/PHY109/PHY109__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "13024dbda8c9d3464fd20174af2af45f1f662820ad4d110794fa030764054992",
+      "sizeBytes": 89228,
+      "pageCount": 1
     },
     {
       "code": "PHY110",
@@ -2646,9 +3461,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PHY110",
+      "term": "2022-24",
       "primaryPdf": "data/syllabi/courses/PHY110/PHY110__LPU-Org_BTECH_CSE.pdf",
-      "flags": []
+      "sha256": "c06499ba70b756d3e53d4aeb747e6d5acf6e411724a2aa1ed7da940b9213cb8b",
+      "sizeBytes": 89960,
+      "pageCount": 2
     },
     {
       "code": "PHY119",
@@ -2664,9 +3481,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PHY119",
+      "term": "2020-24",
       "primaryPdf": "data/syllabi/courses/PHY119/PHY119__Rakesh9100_2020_2024.pdf",
-      "flags": []
+      "sha256": "b34f08284d391af2c3688b010817982f4875810e22845b59d6b1ae89bbc414d1",
+      "sizeBytes": 87830,
+      "pageCount": 1
     },
     {
       "code": "PHY175",
@@ -2682,9 +3501,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PHY175",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/PHY175/PHY175__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "833865da5bbc7be929f45ccf1326a742168bc4268a6d01e54f007d7da94a1eb6",
+      "sizeBytes": 149879,
+      "pageCount": 2
     },
     {
       "code": "PSY293",
@@ -2700,9 +3521,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "PSY293",
+      "term": "2026-27",
       "primaryPdf": "data/syllabi/courses/PSY293/PSY293__lpuverto_26271.pdf",
-      "flags": []
+      "sha256": "c59c5691f040422195e8f54a8135cd84f166132491f88e580ed0c94844aed563",
+      "sizeBytes": 147822,
+      "pageCount": 1
     },
     {
       "code": "SPA107",
@@ -2718,9 +3541,11 @@
       "isVisible": true,
       "materialCount": 0,
       "status": "verified",
-      "headerCode": "SPA107",
+      "term": "2024-27",
       "primaryPdf": "data/syllabi/courses/SPA107/SPA107__theillogicalraaj_2024_2027.pdf",
-      "flags": []
+      "sha256": "7494d1157037f4e87c084f0a774cd7a63f74783d51b73e7256636287a278b99f",
+      "sizeBytes": 91965,
+      "pageCount": 3
     }
   ]
 }

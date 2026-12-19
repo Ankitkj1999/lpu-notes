@@ -50,11 +50,15 @@ const DEFAULT_SCHOOLS = [
   { id: 'school_cse', title: 'School of Computer Science & Engineering', shortName: 'CSE & IT', order: 1 },
   { id: 'school_ece', title: 'School of Electronics & Electrical Engineering', shortName: 'ECE & EE', order: 2 },
   { id: 'school_me', title: 'School of Mechanical Engineering', shortName: 'Mechanical', order: 3 },
-  { id: 'school_ca', title: 'School of Computer Applications', shortName: 'Computer Apps', order: 4 },
-  { id: 'school_biz', title: 'Lovely School of Business & Management', shortName: 'Business', order: 5 },
-  { id: 'school_sci', title: 'School of Basic & Applied Sciences', shortName: 'Sciences', order: 6 },
-  { id: 'school_design', title: 'School of Design & Architecture', shortName: 'Design & Fashion', order: 7 },
-  { id: 'school_hum', title: 'School of Humanities, Languages & Skills', shortName: 'Skills & Humanities', order: 8 },
+  { id: 'school_ce', title: 'School of Civil Engineering', shortName: 'Civil', order: 4 },
+  { id: 'school_ca', title: 'School of Computer Applications', shortName: 'Computer Apps', order: 5 },
+  { id: 'school_biz', title: 'Lovely School of Business & Management', shortName: 'Business', order: 6 },
+  { id: 'school_sci', title: 'School of Basic & Applied Sciences', shortName: 'Sciences', order: 7 },
+  { id: 'school_agri', title: 'School of Agriculture', shortName: 'Agriculture', order: 8 },
+  { id: 'school_bio', title: 'School of Bioengineering & Biosciences', shortName: 'Bio & Food', order: 9 },
+  { id: 'school_law', title: 'School of Law & Public Policy', shortName: 'Law', order: 10 },
+  { id: 'school_design', title: 'School of Design & Architecture', shortName: 'Design & Arch', order: 11 },
+  { id: 'school_hum', title: 'School of Humanities, Languages & Skills', shortName: 'Skills & Humanities', order: 12 },
 ];
 
 function startsWithBytes(bytes: Uint8Array, prefix: number[]): boolean {
