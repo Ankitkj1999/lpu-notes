@@ -45,3 +45,6 @@ apps/flutter_app/linux/
 apps/flutter_app/macos/
 apps/flutter_app/windows/
 !apps/flutter_app/web/
+
+# Local scraped syllabus archive (keep binary PDFs out of git)
+data/syllabi/
