@@ -94,7 +94,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Curricula sort alphabetically; "B.Tech CSE — AI, ML & Data Science" is first and visible
+    // Filter by CSE & IT school so CSE curricula appear right at the top
+    await tester.tap(find.widgetWithText(FilterChip, 'CSE & IT'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
     expect(find.text('B.Tech CSE — AI, ML & Data Science'), findsOneWidget);
     expect(find.textContaining('Add all'), findsWidgets);
 
