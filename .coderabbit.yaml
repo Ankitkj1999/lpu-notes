@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+language: "en-US"
+early_access: false
+
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+
+  path_filters:
+    - "!**/build/**"
+    - "!**/node_modules/**"
+    - "!**/__pycache__/**"
+    - "!**/package-lock.json"
+    - "!apps/flutter_app/pubspec.lock"
+    - "!apps/flutter_app/assets/starter_catalog.json"
+    - "!apps/flutter_app/web/sitemap.xml"
+    - "!tools/seed_catalog/lpu_catalog_seed.json"
+    - "!tools/seed_catalog/course_verification_report.json"
+    - "!data/syllabi/**"
+    - "!docs/screenshots/**"
+
+  path_instructions:
+    - path: "backend/firebase/firestore.rules"
+      instructions: >-
+        Focus on security, RBAC (owner/moderator/admin separation), strict
+        create-vs-update validation, immutability invariants, PII protection,
+        and atomic vote batch checks. Flag any CEL expression bloat or bypasses.
+    - path: "backend/cloudflare-worker/src/**"
+      instructions: >-
+        Check Firebase JWT authentication, CORS handling, R2 key safety (no
+        path traversal), file type/magic-byte validation, storage safety caps,
+        and proper Content-Type / Content-Disposition headers.
+    - path: "apps/flutter_app/lib/**"
+      instructions: >-
+        Check for web/mobile compatibility (conditional imports for js_interop
+        vs io), state/disposal leaks, error handling, and accessibility
+        (tap targets, semantic labels, contrast).
+
+  auto_review:
+    enabled: true
+    drafts: false
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT MERGE"
+    base_branches:
+      - "main"
+
+chat:
+  auto_reply: true
