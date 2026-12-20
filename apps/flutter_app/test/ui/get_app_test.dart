@@ -215,6 +215,25 @@ void main() {
     expect(find.text('LPU Notes added to your device!'), findsOneWidget);
   });
 
+  testWidgets('Dismissed desktop PWA prompt does not show installed snackbar',
+      (WidgetTester tester) async {
+    final client = _FakePwaClient(
+      isWeb: true,
+      platform: WebAppPlatform.desktop,
+      canInstall: true,
+      promptResult: false,
+    );
+
+    await tester.pumpWidget(_wrap(AppInstallActionButton(client: client)));
+    await tester.tap(find.text('Install App'));
+    await tester.pumpAndSettle();
+
+    expect(client.promptCalls, 1);
+    expect(client.isStandalone, isFalse);
+    expect(find.text('Install App'), findsNothing);
+    expect(find.text('LPU Notes added to your device!'), findsNothing);
+  });
+
   testWidgets('iOS web button opens two-step Add to Home Screen guide',
       (WidgetTester tester) async {
     final client = _FakePwaClient(
