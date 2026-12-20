@@ -3,11 +3,18 @@
   "short_name": "LPU Notes",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#101010",
-  "theme_color": "#101010",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "description": "Flexible study notes, syllabi, PYQs, and lab manuals across Lovely Professional University programs.",
   "orientation": "any",
-  "prefer_related_applications": false,
+  "prefer_related_applications": true,
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.lpunotes.lpu_notes",
+      "id": "com.lpunotes.lpu_notes"
+    }
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",

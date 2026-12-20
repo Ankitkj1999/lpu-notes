@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lpu_notes/data/services/pwa_install_service.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
+import 'package:lpu_notes/ui/core/widgets/get_app_button.dart';
 import 'package:lpu_notes/ui/features/admin/views/admin_screen.dart';
 import 'package:lpu_notes/ui/features/course/views/course_detail_screen.dart';
 import 'package:lpu_notes/ui/features/explorer/views/explorer_screen.dart';
@@ -402,25 +404,55 @@ class _LpuShellFrame extends StatelessWidget {
                       onTap: () => context.go('/terms'),
                     ),
                     const SizedBox(width: 4),
+                    const AppInstallActionButton(),
+                    const SizedBox(width: 4),
                   ] else
                     PopupMenuButton<String>(
                       tooltip: 'About, Privacy & Terms',
                       icon: const Icon(Icons.info_outline_rounded),
-                      onSelected: (route) => context.go(route),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(
-                          value: '/about',
-                          child: Text('About & Contact'),
-                        ),
-                        PopupMenuItem(
-                          value: '/privacy',
-                          child: Text('Privacy Policy'),
-                        ),
-                        PopupMenuItem(
-                          value: '/terms',
-                          child: Text('Terms of Use'),
-                        ),
-                      ],
+                      onSelected: (route) {
+                        if (route == '_install_app') {
+                          const client = PlatformPwaInstallClient();
+                          final kind = resolveInstallAction(
+                            isWeb: client.isWeb,
+                            isStandalone: client.isStandalone,
+                            platform: client.platform,
+                            canPromptInstall: client.canInstall,
+                          );
+                          performInstallAction(context, kind, client: client);
+                          return;
+                        }
+                        context.go(route);
+                      },
+                      itemBuilder: (_) {
+                        const client = PlatformPwaInstallClient();
+                        final installKind = resolveInstallAction(
+                          isWeb: client.isWeb,
+                          isStandalone: client.isStandalone,
+                          platform: client.platform,
+                          canPromptInstall: client.canInstall,
+                        );
+                        final meta = installActionMeta(installKind);
+                        return [
+                          if (installKind != AppInstallActionKind.none)
+                            PopupMenuItem(
+                              value: '_install_app',
+                              child: Text(meta.label),
+                            ),
+                          const PopupMenuItem(
+                            value: '/about',
+                            child: Text('About & Contact'),
+                          ),
+                          const PopupMenuItem(
+                            value: '/privacy',
+                            child: Text('Privacy Policy'),
+                          ),
+                          const PopupMenuItem(
+                            value: '/terms',
+                            child: Text('Terms of Use'),
+                          ),
+                        ];
+                      },
                     ),
                   IconButton(
                     tooltip: 'Switch Light / Dark / System Theme',

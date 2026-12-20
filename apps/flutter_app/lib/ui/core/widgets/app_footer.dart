@@ -1,38 +1,73 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lpu_notes/data/services/pwa_install_service.dart';
 import 'package:lpu_notes/ui/core/theme/app_theme.dart';
+import 'package:lpu_notes/ui/core/widgets/get_app_button.dart';
 
-class AppFooter extends StatelessWidget {
+class AppFooter extends StatefulWidget {
   const AppFooter({
     super.key,
     this.availableWidth,
+    this.pwaClient = const PlatformPwaInstallClient(),
   });
 
   final double? availableWidth;
+  final PwaInstallClient pwaClient;
 
   static const String contactEmail = 'appatankit@gmail.com';
   static const String webAppUrl = 'https://lpunotes.web.app';
   static const String webAppHost = 'lpunotes.web.app';
 
+  @override
+  State<AppFooter> createState() => _AppFooterState();
+}
+
+class _AppFooterState extends State<AppFooter> {
+  void Function()? _unsubscribe;
+
+  @override
+  void initState() {
+    super.initState();
+    _unsubscribe = widget.pwaClient.subscribe(_onBridgeChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant AppFooter oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pwaClient != widget.pwaClient) {
+      _unsubscribe?.call();
+      _unsubscribe = widget.pwaClient.subscribe(_onBridgeChange);
+    }
+  }
+
+  void _onBridgeChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _unsubscribe?.call();
+    super.dispose();
+  }
+
   Future<void> _copyEmail(BuildContext context) async {
-    await Clipboard.setData(const ClipboardData(text: contactEmail));
+    await Clipboard.setData(const ClipboardData(text: AppFooter.contactEmail));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Copied $contactEmail to clipboard'),
+        content: Text('Copied ${AppFooter.contactEmail} to clipboard'),
       ),
     );
   }
 
   Future<void> _copyWebAppUrl(BuildContext context) async {
-    await Clipboard.setData(const ClipboardData(text: webAppUrl));
+    await Clipboard.setData(const ClipboardData(text: AppFooter.webAppUrl));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Copied $webAppHost — open on your laptop'),
+        content: Text('Copied ${AppFooter.webAppHost} — open on your laptop'),
       ),
     );
   }
@@ -56,12 +91,19 @@ class AppFooter extends StatelessWidget {
 
     // Avoid LayoutBuilder inside AppFooter so SliverFillRemaining(hasScrollBody: false)
     // can safely query intrinsic height for sticky bottom placement.
-    final fullWidth = availableWidth ?? MediaQuery.sizeOf(context).width;
+    final fullWidth = widget.availableWidth ?? MediaQuery.sizeOf(context).width;
     final contentWidth = fullWidth.clamp(280.0, 1080.0);
     final isDesktop = contentWidth >= 760;
     final hPad = contentWidth < 520 ? 18.0 : 24.0;
     final topPad = isDesktop ? 56.0 : 40.0;
     final watermarkFontSize = (fullWidth * 0.19).clamp(52.0, 280.0);
+    final isWeb = widget.pwaClient.isWeb;
+    final installKind = resolveInstallAction(
+      isWeb: isWeb,
+      isStandalone: widget.pwaClient.isStandalone,
+      platform: widget.pwaClient.platform,
+      canPromptInstall: widget.pwaClient.canInstall,
+    );
 
     final inviteSection = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,15 +199,44 @@ class AppFooter extends StatelessWidget {
         mutedColor: mutedColor,
         links: [
           _FooterLinkItem(
-            label: contactEmail,
+            label: AppFooter.contactEmail,
             tooltip: 'Copy contact email',
             onTap: () => _copyEmail(context),
           ),
-          if (!kIsWeb)
+          if (!isWeb)
             _FooterLinkItem(
-              label: webAppHost,
+              label: AppFooter.webAppHost,
               tooltip: 'Copy web app link for laptops',
               onTap: () => _copyWebAppUrl(context),
+            ),
+          if (isWeb)
+            _FooterLinkItem(
+              label: 'Android App',
+              tooltip: 'Get LPU Notes on Google Play',
+              onTap: () => openPlayStoreLink(
+                context,
+                client: widget.pwaClient,
+              ),
+            ),
+          if (installKind == AppInstallActionKind.installPwa)
+            _FooterLinkItem(
+              label: 'Install Web App',
+              tooltip: 'Add LPU Notes to this device',
+              onTap: () => performInstallAction(
+                context,
+                AppInstallActionKind.installPwa,
+                client: widget.pwaClient,
+              ),
+            ),
+          if (installKind == AppInstallActionKind.iosHomeScreenGuide)
+            _FooterLinkItem(
+              label: 'Add to Home Screen',
+              tooltip: 'How to install on iPhone or iPad',
+              onTap: () => performInstallAction(
+                context,
+                AppInstallActionKind.iosHomeScreenGuide,
+                client: widget.pwaClient,
+              ),
             ),
         ],
       ),

@@ -32,6 +32,9 @@ class AppConfig {
 
   static const int maxUploadPdfBytes = 25 * 1024 * 1024; // 25 MiB
   static const int defaultCacheQuotaMb = 300;
+  static const String androidPackageName = 'com.lpunotes.lpu_notes';
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=$androidPackageName';
 
   static bool get isFirebaseConfigured =>
       firebaseApiKey.isNotEmpty &&
