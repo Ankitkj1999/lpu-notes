@@ -8,6 +8,7 @@ import 'package:lpu_notes/data/repositories/catalog_repository.dart';
 import 'package:lpu_notes/data/repositories/material_repository.dart';
 import 'package:lpu_notes/ui/core/theme/app_theme.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 double _relativeLuminance(Color c) {
@@ -100,7 +101,13 @@ void main() {
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
-      await tester.tap(find.text('About').first);
+      final aboutLink = find.descendant(
+        of: find.byType(AppFooter),
+        matching: find.text('About'),
+      );
+      await tester.ensureVisible(aboutLink);
+      await tester.pumpAndSettle();
+      await tester.tap(aboutLink);
       await tester.pumpAndSettle();
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

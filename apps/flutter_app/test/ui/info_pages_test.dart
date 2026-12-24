@@ -12,6 +12,7 @@ import 'package:lpu_notes/data/services/encrypted_cache_service.dart';
 import 'package:lpu_notes/domain/models/app_user.dart';
 import 'package:lpu_notes/ui/core/theme/app_theme.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _InMemoryTestCacheStorage implements CacheStorageAdapter {
@@ -68,7 +69,7 @@ void main() {
     await catalogRepo.loadCatalog();
   });
 
-  testWidgets('header navigates cleanly to About, Privacy Policy, and Terms of Use',
+  testWidgets('footer navigates cleanly to About, Privacy Policy, and Terms of Use',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -86,22 +87,41 @@ void main() {
     await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
     await tester.pumpAndSettle();
 
-    expect(find.text('About').first, findsOneWidget);
-
-    await tester.tap(find.text('About').first);
+    final aboutLink = find.descendant(
+      of: find.byType(AppFooter),
+      matching: find.text('About'),
+    );
+    await tester.ensureVisible(aboutLink);
+    await tester.pumpAndSettle();
+    await tester.tap(aboutLink);
     await tester.pumpAndSettle();
     expect(find.textContaining('ABOUT LPU NOTES'), findsOneWidget);
     expect(find.text('appatankit@gmail.com'), findsWidgets);
 
-    await tester.tap(find.text('Privacy').first);
+    final privacyLink = find.descendant(
+      of: find.byType(AppFooter),
+      matching: find.text('Privacy Policy'),
+    );
+    await tester.ensureVisible(privacyLink);
+    await tester.pumpAndSettle();
+    await tester.tap(privacyLink);
     await tester.pumpAndSettle();
     expect(find.textContaining('PRIVACY POLICY'), findsOneWidget);
 
-    await tester.tap(find.text('Terms').first);
+    final termsLink = find.descendant(
+      of: find.byType(AppFooter),
+      matching: find.text('Terms of Use'),
+    );
+    await tester.ensureVisible(termsLink);
+    await tester.pumpAndSettle();
+    await tester.tap(termsLink);
     await tester.pumpAndSettle();
     expect(find.textContaining('TERMS OF USE'), findsOneWidget);
 
-    await tester.tap(find.text('Back to Explore'));
+    final backToExplore = find.text('Back to Explore');
+    await tester.ensureVisible(backToExplore);
+    await tester.pumpAndSettle();
+    await tester.tap(backToExplore);
     await tester.pumpAndSettle();
     expect(find.text('Explore Courses & Curricula'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

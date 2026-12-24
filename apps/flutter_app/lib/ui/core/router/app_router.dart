@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:lpu_notes/data/services/pwa_install_service.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/announcement_widgets.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
@@ -290,7 +289,6 @@ class _LpuShellFrame extends StatelessWidget {
         return LayoutBuilder(
           builder: (context, constraints) {
             final isWide = constraints.maxWidth >= 760;
-            final showHeaderLinks = constraints.maxWidth >= 880;
 
             return Scaffold(
               appBar: AppBar(
@@ -388,73 +386,10 @@ class _LpuShellFrame extends StatelessWidget {
                   ),
                 ),
                 actions: [
-                  if (showHeaderLinks) ...[
-                    _HeaderNavLink(
-                      label: 'About',
-                      active: currentPath == '/about',
-                      onTap: () => context.go('/about'),
-                    ),
-                    _HeaderNavLink(
-                      label: 'Privacy',
-                      active: currentPath == '/privacy',
-                      onTap: () => context.go('/privacy'),
-                    ),
-                    _HeaderNavLink(
-                      label: 'Terms',
-                      active: currentPath == '/terms',
-                      onTap: () => context.go('/terms'),
-                    ),
-                    const SizedBox(width: 4),
+                  if (isWide) ...[
                     const AppInstallActionButton(),
                     const SizedBox(width: 4),
-                  ] else
-                    PopupMenuButton<String>(
-                      tooltip: 'About, Privacy & Terms',
-                      icon: const Icon(Icons.info_outline_rounded),
-                      onSelected: (route) {
-                        if (route == '_install_app') {
-                          const client = PlatformPwaInstallClient();
-                          final kind = resolveInstallAction(
-                            isWeb: client.isWeb,
-                            isStandalone: client.isStandalone,
-                            platform: client.platform,
-                            canPromptInstall: client.canInstall,
-                          );
-                          performInstallAction(context, kind, client: client);
-                          return;
-                        }
-                        context.go(route);
-                      },
-                      itemBuilder: (_) {
-                        const client = PlatformPwaInstallClient();
-                        final installKind = resolveInstallAction(
-                          isWeb: client.isWeb,
-                          isStandalone: client.isStandalone,
-                          platform: client.platform,
-                          canPromptInstall: client.canInstall,
-                        );
-                        final meta = installActionMeta(installKind);
-                        return [
-                          if (installKind != AppInstallActionKind.none)
-                            PopupMenuItem(
-                              value: '_install_app',
-                              child: Text(meta.label),
-                            ),
-                          const PopupMenuItem(
-                            value: '/about',
-                            child: Text('About & Contact'),
-                          ),
-                          const PopupMenuItem(
-                            value: '/privacy',
-                            child: Text('Privacy Policy'),
-                          ),
-                          const PopupMenuItem(
-                            value: '/terms',
-                            child: Text('Terms of Use'),
-                          ),
-                        ];
-                      },
-                    ),
+                  ],
                   const NotificationsBellButton(),
                   IconButton(
                     tooltip: 'Switch Light / Dark / System Theme',
@@ -589,48 +524,6 @@ class _LpuShellFrame extends StatelessWidget {
           },
         );
       },
-    );
-  }
-}
-
-class _HeaderNavLink extends StatelessWidget {
-  const _HeaderNavLink({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Semantics(
-      selected: active,
-      button: true,
-      child: TextButton(
-        onPressed: onTap,
-        style: TextButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          foregroundColor: active
-              ? theme.colorScheme.onPrimaryContainer
-              : theme.colorScheme.onSurfaceVariant,
-          backgroundColor: active
-              ? theme.colorScheme.primaryContainer.withValues(alpha: 0.78)
-              : Colors.transparent,
-          textStyle: TextStyle(
-            fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-            fontSize: 13.5,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-        child: Text(label),
-      ),
     );
   }
 }
