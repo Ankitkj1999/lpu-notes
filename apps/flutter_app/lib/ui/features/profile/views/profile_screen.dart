@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/domain/models/app_user.dart';
+import 'package:lpu_notes/ui/core/theme/app_theme.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/app_footer.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
@@ -64,10 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-              foregroundColor: Theme.of(ctx).colorScheme.onError,
-            ),
+            style: AppTheme.destructiveConfirmButtonStyle(ctx),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Delete permanently'),
           ),
@@ -128,9 +126,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       header: true,
                       child: Text(
                         'Student Profile',
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: theme.textTheme.headlineSmall,
                       ),
                     ),
                     OutlinedButton.icon(
@@ -203,9 +199,7 @@ class _GuestProfileCard extends StatelessWidget {
           children: [
             Text(
               'Explore freely or sign in to sync your study profile',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
@@ -248,13 +242,12 @@ class _IdentityCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
-              radius: 28,
-              backgroundColor: theme.colorScheme.primaryContainer,
+              radius: 26,
+              backgroundColor: theme.colorScheme.surfaceContainer,
               child: Text(
                 initial,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  color: theme.colorScheme.onPrimaryContainer,
-                  fontWeight: FontWeight.w800,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
             ),
@@ -265,9 +258,7 @@ class _IdentityCard extends StatelessWidget {
                 children: [
                   Text(
                     user.displayName,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: theme.textTheme.titleMedium,
                   ),
                   if (user.email.isNotEmpty) ...[
                     const SizedBox(height: 2),
@@ -339,9 +330,7 @@ class _MetricsPlaceholderCard extends StatelessWidget {
               header: true,
               child: Text(
                 'Study Snapshot',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: theme.textTheme.titleMedium,
               ),
             ),
             const SizedBox(height: 12),
@@ -361,21 +350,29 @@ class _MetricsPlaceholderCard extends StatelessWidget {
                     children: [
                       Text(
                         '$cachedCount cached PDFs',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: theme.textTheme.titleSmall,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
                         '$cachedSizeLabel stored encrypted on device',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
+                          height: 1.4,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      TextButton(
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 4,
+                          ),
+                          minimumSize: const Size(48, 36),
+                        ),
                         onPressed: onOpenOffline,
-                        child: const Text('Open Offline Library'),
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 15),
+                        iconAlignment: IconAlignment.end,
+                        label: const Text('Open Offline Library'),
                       ),
                     ],
                   ),
@@ -394,15 +391,14 @@ class _MetricsPlaceholderCard extends StatelessWidget {
                     children: [
                       Text(
                         'Subject Time & Insights',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: theme.textTheme.titleSmall,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
                         'Coming soon — track hours spent per course & exam prep.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
+                          height: 1.4,
                         ),
                       ),
                     ],
@@ -456,12 +452,15 @@ class _WebAppHintCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                  color: theme.colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: theme.colorScheme.outlineVariant,
+                  ),
                 ),
                 child: Icon(
                   Icons.laptop_chromebook_rounded,
-                  color: theme.colorScheme.primary,
+                  color: theme.colorScheme.onSurfaceVariant,
                   size: 20,
                 ),
               ),
@@ -472,9 +471,7 @@ class _WebAppHintCard extends StatelessWidget {
                   children: [
                     Text(
                       'Study on your laptop too',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: theme.textTheme.titleSmall,
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -552,6 +549,7 @@ class _AccountManagementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -562,9 +560,7 @@ class _AccountManagementCard extends StatelessWidget {
               header: true,
               child: Text(
                 'Account & Privacy Controls',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: theme.textTheme.titleMedium,
               ),
             ),
             const SizedBox(height: 6),
@@ -572,45 +568,21 @@ class _AccountManagementCard extends StatelessWidget {
               'You can sign out anytime or permanently delete your account '
               'and device study cache right here.',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
+                height: 1.5,
               ),
             ),
             const SizedBox(height: 16),
             Wrap(
               spacing: 10,
               runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 OutlinedButton.icon(
                   onPressed: onSignOut,
                   icon: const Icon(Icons.logout_rounded, size: 18),
                   label: const Text('Sign out'),
                 ),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: theme.colorScheme.error,
-                    foregroundColor: theme.colorScheme.onError,
-                  ),
-                  onPressed: onDeleteAccount,
-                  icon: deleting
-                      ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: theme.colorScheme.onError,
-                          ),
-                        )
-                      : const Icon(Icons.delete_forever_outlined, size: 18),
-                  label: Text(
-                    deleting ? 'Deleting account…' : 'Delete account & data',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
                 TextButton(
                   onPressed: onOpenPrivacy,
                   child: const Text('Privacy Policy'),
@@ -618,6 +590,54 @@ class _AccountManagementCard extends StatelessWidget {
                 TextButton(
                   onPressed: onOpenDeleteInfo,
                   child: const Text('Data Deletion Details'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Divider(height: 1, color: scheme.outlineVariant),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 16,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Delete account',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Permanently removes your profile and local encrypted PDFs.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                OutlinedButton.icon(
+                  style: AppTheme.subtleDestructiveButtonStyle(context),
+                  onPressed: onDeleteAccount,
+                  icon: deleting
+                      ? SizedBox(
+                          width: 15,
+                          height: 15,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: scheme.error,
+                          ),
+                        )
+                      : const Icon(Icons.delete_outline_rounded, size: 17),
+                  label: Text(
+                    deleting ? 'Deleting account…' : 'Delete account & data',
+                  ),
                 ),
               ],
             ),

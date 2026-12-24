@@ -9,6 +9,62 @@ class AppTheme {
   static const Color brandAmber = Color(0xFFEA580C);
   static const Color brandGold = Color(0xFFF59E0B);
 
+  /// Restrained outlined style for destructive actions on standard screens
+  /// (e.g. "Delete account & data") so they stay clear without dominating the page.
+  static ButtonStyle subtleDestructiveButtonStyle(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final fg = scheme.error;
+    final border = fg.withValues(alpha: isDark ? 0.36 : 0.32);
+
+    return OutlinedButton.styleFrom(
+      foregroundColor: fg,
+      minimumSize: const Size(48, 44),
+      side: BorderSide(color: border),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      textStyle: const TextStyle(
+        fontFamily: _fontFamily,
+        fontFamilyFallback: _fontFallback,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
+      ),
+    ).copyWith(
+      overlayColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.pressed)) {
+          return fg.withValues(alpha: isDark ? 0.16 : 0.1);
+        }
+        if (states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.focused)) {
+          return fg.withValues(alpha: isDark ? 0.1 : 0.06);
+        }
+        return null;
+      }),
+    );
+  }
+
+  /// Solid error confirmation style reserved strictly for final destructive
+  /// confirmation dialogs.
+  static ButtonStyle destructiveConfirmButtonStyle(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return FilledButton.styleFrom(
+      backgroundColor: scheme.error,
+      foregroundColor: scheme.onError,
+      minimumSize: const Size(48, 44),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      textStyle: const TextStyle(
+        fontFamily: _fontFamily,
+        fontFamilyFallback: _fontFallback,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
+      ),
+    );
+  }
+
   static const String _fontFamily = 'Inter';
   static const List<String> _fontFallback = [
     'Segoe UI',
@@ -144,6 +200,7 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.onSurface,
           minimumSize: const Size(48, 44),
           side: BorderSide(color: scheme.outlineVariant),
           shape: RoundedRectangleBorder(
@@ -151,9 +208,53 @@ class AppTheme {
           ),
           textStyle: const TextStyle(
             fontFamily: _fontFamily,
+            fontFamilyFallback: _fontFallback,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.1,
           ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(48, 40)),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(
+              fontFamily: _fontFamily,
+              fontFamilyFallback: _fontFallback,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.1,
+            ),
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return scheme.onSurface.withValues(alpha: 0.38);
+            }
+            if (states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.focused) ||
+                states.contains(WidgetState.pressed)) {
+              return scheme.onSurface;
+            }
+            return scheme.onSurfaceVariant;
+          }),
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return scheme.onSurface.withValues(alpha: 0.1);
+            }
+            if (states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.focused)) {
+              return scheme.onSurface.withValues(alpha: 0.06);
+            }
+            return null;
+          }),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
