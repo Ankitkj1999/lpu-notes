@@ -186,6 +186,8 @@ void main() {
     // Check Data Deletion Details page and return to Profile
     final deletionDetails = find.text('Data Deletion Details');
     await tester.ensureVisible(deletionDetails);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(deletionDetails);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
@@ -198,6 +200,8 @@ void main() {
 
     final deleteBtn = find.text('Delete account & data');
     await tester.ensureVisible(deleteBtn);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(deleteBtn);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
