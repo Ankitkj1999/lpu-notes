@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lpu_notes/config/app_config.dart';
+import 'package:lpu_notes/domain/models/app_announcement.dart';
 import 'package:lpu_notes/domain/models/course_models.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
@@ -47,6 +48,120 @@ class _AdminScreenState extends State<AdminScreen> {
     } finally {
       if (mounted) setState(() => _publishing = false);
     }
+  }
+
+  Future<void> _openAnnouncementDialog() async {
+    final deps = AppScope.of(context);
+    final titleCtrl = TextEditingController();
+    final bodyCtrl = TextEditingController();
+    final actionLabelCtrl = TextEditingController();
+    final actionRouteCtrl = TextEditingController();
+    var kind = AnnouncementKind.materials;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Publish In-App Notification'),
+          content: SizedBox(
+            width: 440,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<AnnouncementKind>(
+                    initialValue: kind,
+                    decoration: const InputDecoration(labelText: 'Category'),
+                    items: AnnouncementKind.values
+                        .map(
+                          (k) => DropdownMenuItem(
+                            value: k,
+                            child: Text(k.label),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) setDialogState(() => kind = v);
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: titleCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Title',
+                      hintText: 'New CSE Notes Added',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: bodyCtrl,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Message',
+                      hintText: 'CSE101, CSE202, and CSE306 notes & PYQs are live.',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: actionLabelCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Button Label (optional)',
+                      hintText: 'Open CSE101',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: actionRouteCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'In-App Route (optional)',
+                      hintText: '/course/CSE101 or /explore',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final title = titleCtrl.text.trim();
+                final body = bodyCtrl.text.trim();
+                if (title.isEmpty || body.isEmpty) return;
+                try {
+                  await deps.announcementRepository.publishAnnouncement(
+                    title: title,
+                    body: body,
+                    kind: kind,
+                    createdByUid: deps.authRepository.user.uid,
+                    actionLabel: actionLabelCtrl.text,
+                    actionRoute: actionRouteCtrl.text,
+                  );
+                  if (ctx.mounted) Navigator.of(ctx).pop();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Notification published to all users.'),
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(content: Text('Failed: $e')),
+                    );
+                  }
+                }
+              },
+              child: const Text('Publish'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _openCourseEditor({CourseItem? existing}) async {
@@ -241,7 +356,13 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                     Wrap(
                       spacing: 8,
+                      runSpacing: 8,
                       children: [
+                        OutlinedButton.icon(
+                          onPressed: _openAnnouncementDialog,
+                          icon: const Icon(Icons.campaign_outlined),
+                          label: const Text('Post Notification'),
+                        ),
                         OutlinedButton.icon(
                           onPressed: () => _openCourseEditor(),
                           icon: const Icon(Icons.add_rounded),
@@ -263,6 +384,47 @@ class _AdminScreenState extends State<AdminScreen> {
                   ],
                 ),
                 const SizedBox(height: 18),
+                ListenableBuilder(
+                  listenable: deps.announcementRepository,
+                  builder: (context, _) {
+                    final active = deps.announcementRepository.activeAnnouncements;
+                    if (active.isEmpty) return const SizedBox.shrink();
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Active In-App Notifications (${active.length})',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                        const SizedBox(height: 8),
+                        ...active.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Card(
+                              child: ListTile(
+                                leading: const Icon(Icons.campaign_outlined),
+                                title: Text(
+                                  item.title,
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                                subtitle: Text('${item.kind.label} · ${item.body}'),
+                                trailing: IconButton(
+                                  tooltip: 'Deactivate notification',
+                                  icon: const Icon(Icons.visibility_off_outlined),
+                                  onPressed: () => deps.announcementRepository
+                                      .deactivateAnnouncement(item.id),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                    );
+                  },
+                ),
                 ...courses.take(200).map(
                       (course) => Padding(
                         padding: const EdgeInsets.only(bottom: 8),

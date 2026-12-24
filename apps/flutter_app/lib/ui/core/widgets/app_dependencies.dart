@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lpu_notes/data/repositories/announcement_repository.dart';
 import 'package:lpu_notes/data/repositories/auth_repository.dart';
 import 'package:lpu_notes/data/repositories/catalog_repository.dart';
 import 'package:lpu_notes/data/repositories/material_repository.dart';
@@ -11,12 +12,15 @@ class AppDependencies {
     required this.catalogRepository,
     required this.materialRepository,
     required this.themeController,
-  });
+    AnnouncementRepository? announcementRepository,
+  }) : announcementRepository =
+            announcementRepository ?? AnnouncementRepository();
 
   final AuthRepository authRepository;
   final CatalogRepository catalogRepository;
   final MaterialRepository materialRepository;
   final ThemeController themeController;
+  final AnnouncementRepository announcementRepository;
 }
 
 class AppScope extends InheritedWidget {

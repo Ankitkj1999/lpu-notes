@@ -161,6 +161,21 @@ rules_version = '2';
 // Collection: catalogMeta/{docId}
 // Document ID: catalog metadata key (e.g., 'current', 'tree')
 // Access: public read, moderator/admin write (with size/type safety bounds)
+//
+// -----------------------------------------------------------------------------
+// Collection: announcements/{announcementId}
+// Document ID: announcementId (1..128 chars)
+// Fields:
+//   - id: string (required, 1..128, == announcementId, immutable)
+//   - title: string (required, 1..160)
+//   - body: string (required, 1..1000)
+//   - kind: string (required, 'materials'|'update'|'feedback'|'info')
+//   - isActive: bool (required)
+//   - actionLabel: string or null (optional, 1..60)
+//   - actionRoute: string or null (optional, 1..200)
+//   - createdBy: string (required, 1..128, == auth.uid on create, immutable)
+//   - createdAt: timestamp (required, == request.time on create, immutable)
+//   - updatedAt: timestamp (required, == request.time on create & update)
 // =============================================================================
 
 service cloud.firestore {
@@ -630,6 +645,29 @@ service cloud.firestore {
         (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp);
     }
 
+    function isValidAnnouncement(data, announcementId) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'body', 'kind', 'isActive',
+          'actionLabel', 'actionRoute', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'title', 'body', 'kind', 'isActive',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(announcementId, 1, 128) &&
+        isNonEmptyString(data.id, 1, 128) &&
+        data.id == announcementId &&
+        isNonEmptyString(data.title, 1, 160) &&
+        isNonEmptyString(data.body, 1, 1000) &&
+        data.kind in ['materials', 'update', 'feedback', 'info'] &&
+        data.isActive is bool &&
+        isOptionalNullableString(data, 'actionLabel', 1, 60) &&
+        isOptionalNullableString(data, 'actionRoute', 1, 200) &&
+        isNonEmptyString(data.createdBy, 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // Collection Rules
     // =========================================================================
@@ -897,6 +935,28 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isModOrAdmin() && isValidCatalogMeta(request.resource.data);
       allow delete: if isModOrAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. announcements/{announcementId}
+    // -------------------------------------------------------------------------
+    match /announcements/{announcementId} {
+      // Publicly readable so both guests and signed-in users see in-app
+      // notifications on web and mobile app launch.
+      allow read: if true;
+
+      allow create: if isModOrAdmin() &&
+        isValidAnnouncement(request.resource.data, announcementId) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isModOrAdmin() &&
+        isValidAnnouncement(request.resource.data, announcementId) &&
+        areImmutableFieldsUnchanged(['id', 'createdBy', 'createdAt']) &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
     }
 
     // =========================================================================

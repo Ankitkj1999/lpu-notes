@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app.dart';
 import 'config/app_config.dart';
+import 'data/repositories/announcement_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/catalog_repository.dart';
 import 'data/repositories/material_repository.dart';
@@ -31,15 +34,18 @@ Future<void> main() async {
   final authRepository = AuthRepository();
   final catalogRepository = CatalogRepository();
   final materialRepository = MaterialRepository();
+  final announcementRepository = AnnouncementRepository();
   final themeController = ThemeController();
 
   await authRepository.start();
   await catalogRepository.loadCatalog();
+  unawaited(announcementRepository.loadActive());
 
   final deps = AppDependencies(
     authRepository: authRepository,
     catalogRepository: catalogRepository,
     materialRepository: materialRepository,
+    announcementRepository: announcementRepository,
     themeController: themeController,
   );
 

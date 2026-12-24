@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/data/services/pwa_install_service.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
+import 'package:lpu_notes/ui/core/widgets/announcement_widgets.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
@@ -454,6 +455,7 @@ class _LpuShellFrame extends StatelessWidget {
                         ];
                       },
                     ),
+                  const NotificationsBellButton(),
                   IconButton(
                     tooltip: 'Switch Light / Dark / System Theme',
                     onPressed: deps.themeController.cycleMode,
@@ -544,31 +546,38 @@ class _LpuShellFrame extends StatelessWidget {
                     ),
                 ],
               ),
-              body: isWide
-                  ? Row(
-                      children: [
-                        NavigationRail(
-                          selectedIndex: safeIndex,
-                          onDestinationSelected: onSelect,
-                          labelType: NavigationRailLabelType.all,
-                          destinations: destinations
-                              .map(
-                                (d) => NavigationRailDestination(
-                                  icon: d.icon,
-                                  selectedIcon: d.selectedIcon,
-                                  label: Text(d.label),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        VerticalDivider(
-                          width: 1,
-                          color: theme.colorScheme.outlineVariant,
-                        ),
-                        Expanded(child: content),
-                      ],
-                    )
-                  : content,
+              body: Column(
+                children: [
+                  const AnnouncementBanner(),
+                  Expanded(
+                    child: isWide
+                        ? Row(
+                            children: [
+                              NavigationRail(
+                                selectedIndex: safeIndex,
+                                onDestinationSelected: onSelect,
+                                labelType: NavigationRailLabelType.all,
+                                destinations: destinations
+                                    .map(
+                                      (d) => NavigationRailDestination(
+                                        icon: d.icon,
+                                        selectedIcon: d.selectedIcon,
+                                        label: Text(d.label),
+                                      ),
+                                    )
+                                    .toList(),
+                              ),
+                              VerticalDivider(
+                                width: 1,
+                                color: theme.colorScheme.outlineVariant,
+                              ),
+                              Expanded(child: content),
+                            ],
+                          )
+                        : content,
+                  ),
+                ],
+              ),
               bottomNavigationBar: isWide
                   ? null
                   : NavigationBar(
