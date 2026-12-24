@@ -105,6 +105,16 @@ void main() {
         of: find.byType(AppFooter),
         matching: find.text('About'),
       );
+      final verticalScrollable = find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        aboutLink,
+        400,
+        scrollable: verticalScrollable,
+      );
       await tester.ensureVisible(aboutLink);
       await tester.pumpAndSettle();
       await tester.tap(aboutLink);

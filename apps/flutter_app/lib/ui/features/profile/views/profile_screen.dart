@@ -367,7 +367,7 @@ class _MetricsPlaceholderCard extends StatelessWidget {
                             horizontal: 4,
                             vertical: 4,
                           ),
-                          minimumSize: const Size(48, 36),
+                          minimumSize: const Size(48, 40),
                         ),
                         onPressed: onOpenOffline,
                         icon: const Icon(Icons.arrow_forward_rounded, size: 15),

@@ -69,6 +69,26 @@ void main() {
     await catalogRepo.loadCatalog();
   });
 
+  Future<Finder> scrollToFooterLink(WidgetTester tester, String label) async {
+    final link = find.descendant(
+      of: find.byType(AppFooter),
+      matching: find.text(label),
+    );
+    final verticalScrollable = find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      link,
+      400,
+      scrollable: verticalScrollable,
+    );
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    return link;
+  }
+
   testWidgets('footer navigates cleanly to About, Privacy Policy, and Terms of Use',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -84,48 +104,36 @@ void main() {
       themeController: ThemeController(),
     );
 
-    await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
-    await tester.pumpAndSettle();
+    try {
+      await tester.pumpWidget(LpuNotesApp(key: UniqueKey(), deps: deps));
+      await tester.pumpAndSettle();
 
-    final aboutLink = find.descendant(
-      of: find.byType(AppFooter),
-      matching: find.text('About'),
-    );
-    await tester.ensureVisible(aboutLink);
-    await tester.pumpAndSettle();
-    await tester.tap(aboutLink);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('ABOUT LPU NOTES'), findsOneWidget);
-    expect(find.text('appatankit@gmail.com'), findsWidgets);
+      final aboutLink = await scrollToFooterLink(tester, 'About');
+      await tester.tap(aboutLink);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ABOUT LPU NOTES'), findsOneWidget);
+      expect(find.text('appatankit@gmail.com'), findsWidgets);
 
-    final privacyLink = find.descendant(
-      of: find.byType(AppFooter),
-      matching: find.text('Privacy Policy'),
-    );
-    await tester.ensureVisible(privacyLink);
-    await tester.pumpAndSettle();
-    await tester.tap(privacyLink);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('PRIVACY POLICY'), findsOneWidget);
+      final privacyLink = await scrollToFooterLink(tester, 'Privacy Policy');
+      await tester.tap(privacyLink);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('PRIVACY POLICY'), findsOneWidget);
 
-    final termsLink = find.descendant(
-      of: find.byType(AppFooter),
-      matching: find.text('Terms of Use'),
-    );
-    await tester.ensureVisible(termsLink);
-    await tester.pumpAndSettle();
-    await tester.tap(termsLink);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('TERMS OF USE'), findsOneWidget);
+      final termsLink = await scrollToFooterLink(tester, 'Terms of Use');
+      await tester.tap(termsLink);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('TERMS OF USE'), findsOneWidget);
 
-    final backToExplore = find.text('Back to Explore');
-    await tester.ensureVisible(backToExplore);
-    await tester.pumpAndSettle();
-    await tester.tap(backToExplore);
-    await tester.pumpAndSettle();
-    expect(find.text('Explore Courses & Curricula'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+      final backToExplore = find.text('Back to Explore');
+      await tester.ensureVisible(backToExplore);
+      await tester.pumpAndSettle();
+      await tester.tap(backToExplore);
+      await tester.pumpAndSettle();
+      expect(find.text('Explore Courses & Curricula'), findsOneWidget);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
   });
 
   testWidgets('Account menu opens Profile screen, /delete-account, and deletes account',
