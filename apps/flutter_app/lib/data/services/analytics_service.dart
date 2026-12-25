@@ -270,7 +270,7 @@ class AnalyticsService {
         name: 'material_open',
         parameters: {
           'material_id': _clamp(item.id, 100),
-          'course_code': _clamp((item.courseCode ?? '').toUpperCase(), 32),
+          'course_code': _clamp(item.courseCode.toUpperCase(), 32),
           'material_type': item.type.value,
           'file_format': item.format.value,
         },
@@ -284,7 +284,7 @@ class AnalyticsService {
         name: 'material_download',
         parameters: {
           'material_id': _clamp(item.id, 100),
-          'course_code': _clamp((item.courseCode ?? '').toUpperCase(), 32),
+          'course_code': _clamp(item.courseCode.toUpperCase(), 32),
           'material_type': item.type.value,
           'file_format': item.format.value,
         },
@@ -298,7 +298,7 @@ class AnalyticsService {
         name: pinned ? 'material_pin_offline' : 'material_unpin_offline',
         parameters: {
           'material_id': _clamp(item.id, 100),
-          'course_code': _clamp((item.courseCode ?? '').toUpperCase(), 32),
+          'course_code': _clamp(item.courseCode.toUpperCase(), 32),
           'material_type': item.type.value,
         },
       ),
@@ -311,7 +311,7 @@ class AnalyticsService {
         name: upvoted ? 'material_upvote' : 'material_unupvote',
         parameters: {
           'material_id': _clamp(item.id, 100),
-          'course_code': _clamp((item.courseCode ?? '').toUpperCase(), 32),
+          'course_code': _clamp(item.courseCode.toUpperCase(), 32),
           'material_type': item.type.value,
         },
       ),
