@@ -107,7 +107,7 @@ class _HomeInstallShowcaseCardState extends State<HomeInstallShowcaseCard> {
       (
         title: 'Synced across devices',
         body:
-            'Pin your semester courses once and keep them ready on both phone and laptop.',
+            'Save your semester subjects once and keep them ready on both phone and laptop.',
       ),
     ];
 
