@@ -415,38 +415,44 @@ class _MyCourseCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: style.accent.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: Text(
-                      course.code,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.w800,
-                        color: theme.colorScheme.onSurface,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: style.accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            course.code,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontFamily: 'monospace',
+                              fontWeight: FontWeight.w800,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      if (course.credits != null) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '${course.credits} cr',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (course.credits != null) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    '${course.credits} cr',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-                const Spacer(),
+                const SizedBox(width: 8),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: 'Remove ${course.code} from My Courses',
@@ -477,17 +483,14 @@ class _MyCourseCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Flexible(
-                  fit: FlexFit.loose,
-                  child: Text(
-                    'Open Syllabus →',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
+                const SizedBox(width: 12),
+                Text(
+                  'Open Syllabus →',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ],

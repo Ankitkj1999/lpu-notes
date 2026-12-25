@@ -7,6 +7,7 @@ import 'package:lpu_notes/data/repositories/catalog_repository.dart';
 import 'package:lpu_notes/data/repositories/material_repository.dart';
 import 'package:lpu_notes/ui/core/theme/app_theme.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/interactive_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -49,6 +50,23 @@ void main() {
     // Returning view now opens straight to My Courses grid
     expect(find.text('My Courses'), findsOneWidget);
     expect(find.text('Open Syllabus →'), findsOneWidget);
+
+    // Bookmark icon and "Open Syllabus →" should sit flush against the card's
+    // right padding rather than leaving unused flex slack on the right.
+    final cardFinder = find.ancestor(
+      of: find.text('Open Syllabus →'),
+      matching: find.byType(InteractiveCard),
+    );
+    final cardRect = tester.getRect(cardFinder);
+    final openRect = tester.getRect(find.text('Open Syllabus →'));
+    final bookmarkRect = tester.getRect(
+      find.descendant(
+        of: cardFinder,
+        matching: find.byIcon(Icons.bookmark_remove_outlined),
+      ),
+    );
+    expect(cardRect.right - openRect.right, closeTo(16.0, 2.0));
+    expect(cardRect.right - bookmarkRect.right, lessThanOrEqualTo(32.0));
 
     // Open CSE306 course detail page -> shows pinned Syllabus card & PPTX
     await tester.tap(find.text('Open Syllabus →'));
