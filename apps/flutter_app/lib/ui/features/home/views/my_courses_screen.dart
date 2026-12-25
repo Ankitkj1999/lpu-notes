@@ -9,6 +9,7 @@ import 'package:lpu_notes/ui/core/widgets/responsive_bento_grid.dart';
 import 'package:lpu_notes/ui/core/widgets/school_visuals.dart';
 import 'package:lpu_notes/ui/core/widgets/search_shortcut_hint.dart';
 import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
+import 'package:lpu_notes/ui/features/home/views/widgets/home_showcase_sections.dart';
 
 class MyCoursesScreen extends StatefulWidget {
   const MyCoursesScreen({super.key});
@@ -21,11 +22,27 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   String _query = '';
+  int _cachedCount = 0;
+  int _cachedBytes = 0;
 
   @override
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_handleKeyEvent);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadCacheSummary());
+  }
+
+  Future<void> _loadCacheSummary() async {
+    try {
+      final cache = AppScope.of(context).materialRepository.cacheService;
+      final entries = await cache.listEntries();
+      final total = await cache.totalCachedBytes();
+      if (!mounted) return;
+      setState(() {
+        _cachedCount = entries.length;
+        _cachedBytes = total;
+      });
+    } catch (_) {}
   }
 
   @override
@@ -285,10 +302,16 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                     ),
                   ],
 
-                  const SizedBox(height: 24),
-                  _ContributeCallout(
-                    onContribute: () => context.go('/contribute'),
+                  const SizedBox(height: 32),
+                  HomeFeatureShowcaseSection(
+                    courseCount: catalog.visibleCourses.length,
+                    savedCount: saved.length,
+                    cachedCount: _cachedCount,
+                    cachedBytes: _cachedBytes,
                   ),
+                  const SizedBox(height: 28),
+                  const HomeInstallShowcaseCard(),
+                  const SizedBox(height: 8),
                 ],
         );
       },
@@ -310,23 +333,14 @@ class _WelcomeIntroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF141414) : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? const [Color(0xFF171717), Color(0xFF21180F)]
-              : const [Color(0xFFFFF7ED), Color(0xFFF1F5F9)],
-        ),
-        border: Border.all(
-          color: isDark
-              ? const Color(0xFF38240F)
-              : theme.colorScheme.primary.withValues(alpha: 0.24),
-        ),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -656,65 +670,6 @@ class _CourseSearchRow extends StatelessWidget {
                 ],
               ],
             ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _ContributeCallout extends StatelessWidget {
-  const _ContributeCallout({required this.onContribute});
-  final VoidCallback onContribute;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      color: theme.colorScheme.surfaceContainerLow,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 560;
-          final infoRow = Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.volunteer_activism_outlined,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Have PDFs, faculty PPTs, handwritten notes, or PYQs? Upload directly from your device to help classmates.',
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ),
-            ],
-          );
-          final cta = FilledButton.tonalIcon(
-            onPressed: onContribute,
-            icon: const Icon(Icons.upload_file_rounded, size: 18),
-            label: const Text('Upload Material'),
-          );
-
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: isWide
-                ? Row(
-                    children: [
-                      Expanded(child: infoRow),
-                      const SizedBox(width: 16),
-                      cta,
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      infoRow,
-                      const SizedBox(height: 12),
-                      cta,
-                    ],
-                  ),
           );
         },
       ),

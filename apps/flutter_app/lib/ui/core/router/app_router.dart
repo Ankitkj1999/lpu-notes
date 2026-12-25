@@ -8,7 +8,6 @@ import 'package:lpu_notes/ui/core/widgets/announcement_widgets.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
-import 'package:lpu_notes/ui/core/widgets/get_app_button.dart';
 import 'package:lpu_notes/ui/features/admin/views/admin_screen.dart';
 import 'package:lpu_notes/ui/features/course/views/course_detail_screen.dart';
 import 'package:lpu_notes/ui/features/explorer/views/explorer_screen.dart';
@@ -386,10 +385,6 @@ class _LpuShellFrame extends StatelessWidget {
                   ),
                 ),
                 actions: [
-                  if (isWide) ...[
-                    const AppInstallActionButton(),
-                    const SizedBox(width: 4),
-                  ],
                   const NotificationsBellButton(),
                   IconButton(
                     tooltip: 'Switch Light / Dark / System Theme',
