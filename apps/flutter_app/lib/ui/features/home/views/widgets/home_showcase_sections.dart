@@ -532,7 +532,7 @@ class _LiveWorkspacePreviewCard extends StatelessWidget {
     final mutedColor = scheme.onSurfaceVariant;
 
     final hasCache = cachedCount > 0;
-    final quotaMb = AppConfig.defaultCacheQuotaMb;
+    const quotaMb = AppConfig.defaultCacheQuotaMb;
     final cachedMb = cachedBytes / (1024 * 1024);
     final mbText = cachedMb < 0.1
         ? '${(cachedBytes / 1024).toStringAsFixed(0)} KB'

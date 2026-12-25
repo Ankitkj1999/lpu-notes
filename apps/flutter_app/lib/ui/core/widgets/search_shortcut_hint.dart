@@ -22,8 +22,8 @@ class SearchShortcutHint extends StatelessWidget {
     }
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isApple = defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.iOS;
+    final isApple = theme.platform == TargetPlatform.macOS ||
+        theme.platform == TargetPlatform.iOS;
 
     return ExcludeSemantics(
       child: IgnorePointer(
