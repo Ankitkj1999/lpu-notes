@@ -465,7 +465,13 @@ class _LpuShellFrame extends StatelessWidget {
                                   color: theme.colorScheme.primary,
                                 ),
                                 label: Text(
-                                  user.displayName.split(' ').first,
+                                  user.displayName
+                                      .trim()
+                                      .split(RegExp(r'\s+'))
+                                      .firstWhere(
+                                        (part) => part.isNotEmpty,
+                                        orElse: () => 'Account',
+                                      ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),

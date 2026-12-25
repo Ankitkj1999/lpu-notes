@@ -11,7 +11,36 @@ import 'package:lpu_notes/domain/models/app_user.dart';
 class AuthService {
   AuthService();
 
+  static final RegExp _lpuEmailRegex = RegExp(
+    r'^[^@\s]+@(lpu\.in|lpu\.co\.in)$',
+    caseSensitive: false,
+  );
+
   bool _googleInitialized = false;
+
+  AppUser _appUserFromFirebaseUser(User fbUser) {
+    final email = (fbUser.email ?? '').trim();
+    final isLpu = fbUser.emailVerified && _lpuEmailRegex.hasMatch(email);
+    final rawName = fbUser.displayName?.trim() ?? '';
+    final safeName = rawName.isEmpty
+        ? 'LPU Student'
+        : (rawName.length > 100 ? rawName.substring(0, 100) : rawName);
+    final rawPhoto = fbUser.photoURL?.trim();
+    final safePhoto = (rawPhoto != null &&
+            (rawPhoto.startsWith('https://') ||
+                rawPhoto.startsWith('http://')) &&
+            rawPhoto.length <= 500)
+        ? rawPhoto
+        : null;
+    return AppUser(
+      uid: fbUser.uid,
+      email: email,
+      displayName: safeName,
+      photoUrl: safePhoto,
+      isLpuVerified: isLpu,
+      role: UserRole.student,
+    );
+  }
 
   Future<void> initialize() async {
     if (!AppConfig.isFirebaseConfigured) return;
@@ -39,28 +68,23 @@ class AuthService {
   }
 
   Stream<AppUser> _ensureAndWatchProfile(User fbUser) async* {
+    final fallbackUser = _appUserFromFirebaseUser(fbUser);
+    // Emit immediately so auth state changes update the UI without blocking on
+    // Firestore profile read/create or snapshot round-trips.
+    yield fallbackUser;
+
     final docRef =
         FirebaseFirestore.instance.collection('users').doc(fbUser.uid);
-    final email = fbUser.email ?? '';
-    final isLpu = fbUser.emailVerified &&
-        RegExp(r'^[^@]+@(lpu\.in|lpu\.co\.in)$', caseSensitive: false)
-            .hasMatch(email);
 
     try {
       final snap = await docRef.get();
       if (!snap.exists) {
-        final rawPhoto = fbUser.photoURL?.trim();
-        final safePhoto =
-            (rawPhoto != null && rawPhoto.startsWith('http')) ? rawPhoto : null;
-        final safeName = (fbUser.displayName?.trim().isNotEmpty ?? false)
-            ? fbUser.displayName!.trim()
-            : 'LPU Student';
         await docRef.set({
-          'uid': fbUser.uid,
-          'email': email,
-          'displayName': safeName,
-          'photoUrl': safePhoto,
-          'isLpuVerified': isLpu,
+          'uid': fallbackUser.uid,
+          'email': fallbackUser.email,
+          'displayName': fallbackUser.displayName,
+          'photoUrl': fallbackUser.photoUrl,
+          'isLpuVerified': fallbackUser.isLpuVerified,
           'role': 'student',
           'moderatedNodeIds': <String>[],
           'isAlumni': false,
@@ -72,20 +96,15 @@ class AuthService {
       // Fallback safely to minimal auth identity if Firestore read/create is offline
     }
 
-    yield* docRef.snapshots().map((snap) {
-      final data = snap.data();
-      if (data == null) {
-        return AppUser(
-          uid: fbUser.uid,
-          email: email,
-          displayName: fbUser.displayName ?? 'LPU Student',
-          photoUrl: fbUser.photoURL,
-          isLpuVerified: isLpu,
-          role: UserRole.student,
-        );
+    try {
+      await for (final snap in docRef.snapshots()) {
+        final data = snap.data();
+        yield data == null ? fallbackUser : AppUser.fromMap(data);
       }
-      return AppUser.fromMap(data);
-    });
+    } catch (_) {
+      // Keep the authenticated identity active if Firestore snapshots fail.
+      yield fallbackUser;
+    }
   }
 
   Future<AppUser?> signInWithGoogle() async {
@@ -101,13 +120,7 @@ class AuthService {
       final cred = await FirebaseAuth.instance.signInWithPopup(provider);
       final user = cred.user;
       if (user == null) return null;
-      return AppUser(
-        uid: user.uid,
-        email: user.email ?? '',
-        displayName: user.displayName ?? 'LPU Student',
-        photoUrl: user.photoURL,
-        role: UserRole.student,
-      );
+      return _appUserFromFirebaseUser(user);
     }
 
     final googleUser = await GoogleSignIn.instance.authenticate();
@@ -118,13 +131,7 @@ class AuthService {
     final cred = await FirebaseAuth.instance.signInWithCredential(credential);
     final user = cred.user;
     if (user == null) return null;
-    return AppUser(
-      uid: user.uid,
-      email: user.email ?? '',
-      displayName: user.displayName ?? 'LPU Student',
-      photoUrl: user.photoURL,
-      role: UserRole.student,
-    );
+    return _appUserFromFirebaseUser(user);
   }
 
   Future<String?> getIdToken({bool forceRefresh = false}) async {

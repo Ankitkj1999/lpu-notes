@@ -19,6 +19,7 @@ class LpuNotesApp extends StatefulWidget {
 class _LpuNotesAppState extends State<LpuNotesApp> {
   late final GoRouter _router = buildAppRouter(widget.deps);
   String? _lastMergedUid;
+  bool _mergedRemoteCourses = false;
 
   @override
   void initState() {
@@ -38,10 +39,15 @@ class _LpuNotesAppState extends State<LpuNotesApp> {
     final user = widget.deps.authRepository.user;
     if (user.isGuest) {
       _lastMergedUid = null;
+      _mergedRemoteCourses = false;
       return;
     }
-    if (_lastMergedUid != user.uid) {
+    if (_lastMergedUid != user.uid ||
+        (!_mergedRemoteCourses && user.savedCourseCodes.isNotEmpty)) {
       _lastMergedUid = user.uid;
+      if (user.savedCourseCodes.isNotEmpty) {
+        _mergedRemoteCourses = true;
+      }
       widget.deps.catalogRepository.mergeRemoteSavedCourses(
         user.savedCourseCodes,
       );

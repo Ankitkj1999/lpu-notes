@@ -28,10 +28,14 @@ class AuthRepository extends ChangeNotifier {
 
   Future<void> start() async {
     await _authService.initialize();
-    _sub = _authService.watchCurrentUser().listen((u) {
-      _user = u;
-      notifyListeners();
-    });
+    await _sub?.cancel();
+    _sub = _authService.watchCurrentUser().listen(
+      (u) {
+        _user = u;
+        notifyListeners();
+      },
+      onError: (_) {},
+    );
   }
 
   Future<bool> signInWithGoogle() async {
@@ -41,6 +45,12 @@ class AuthRepository extends ChangeNotifier {
     try {
       final result = await _authService.signInWithGoogle();
       if (result != null) {
+        // Update immediately so UI and auth gates react without waiting on
+        // Firestore profile hydration, while avoiding overwriting a richer
+        // profile if the auth stream already emitted it for the same uid.
+        if (_user.isGuest || _user.uid != result.uid) {
+          _user = result;
+        }
         unawaited(_analytics?.logSignIn());
       }
       return result != null;

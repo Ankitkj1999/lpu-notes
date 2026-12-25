@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 
 import 'package:lpu_notes/config/app_config.dart';
@@ -6,11 +7,12 @@ import 'app_dependencies.dart';
 Future<bool> ensureAuthenticated(
   BuildContext context, {
   required String actionLabel,
+  @visibleForTesting bool forceGateForTest = false,
 }) async {
   final authRepo = AppScope.of(context).authRepository;
   if (!authRepo.user.isGuest) return true;
 
-  if (!AppConfig.isFirebaseConfigured) {
+  if (!AppConfig.isFirebaseConfigured && !forceGateForTest) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
