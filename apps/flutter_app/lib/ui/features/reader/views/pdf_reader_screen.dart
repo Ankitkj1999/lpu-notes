@@ -49,6 +49,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
         materialId: widget.materialId,
         materialRepo: deps.materialRepository,
         authRepo: deps.authRepository,
+        analyticsService: deps.analyticsService,
         initialItem: widget.initialItem,
       );
       if (!_needsAuthGate) {

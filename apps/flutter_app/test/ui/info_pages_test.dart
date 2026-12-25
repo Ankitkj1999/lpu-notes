@@ -118,6 +118,7 @@ void main() {
       await tester.tap(privacyLink);
       await tester.pumpAndSettle();
       expect(find.textContaining('PRIVACY POLICY'), findsOneWidget);
+      expect(find.textContaining('Firebase Analytics'), findsWidgets);
 
       final termsLink = await scrollToFooterLink(tester, 'Terms of Use');
       await tester.tap(termsLink);

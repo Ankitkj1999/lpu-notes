@@ -114,9 +114,14 @@ test('configureAndroidProject sets Play Store ID, SDK levels, ProGuard, Manifest
       path.join(manifestDir, 'AndroidManifest.xml'),
       'utf8',
     );
+    assert.match(manifest, /xmlns:tools="http:\/\/schemas\.android\.com\/tools"/);
     assert.match(manifest, /android:label="LPU Notes"/);
     assert.match(manifest, /android:allowBackup="false"/);
     assert.match(manifest, /android\.permission\.INTERNET/);
+    assert.match(
+      manifest,
+      /com\.google\.android\.gms\.permission\.AD_ID"\s+tools:node="remove"/,
+    );
 
     assert.ok(fs.existsSync(path.join(androidDir, 'key.properties')));
     assert.ok(fs.existsSync(path.join(appDir, 'proguard-rules.pro')));

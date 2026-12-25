@@ -331,7 +331,14 @@ const staticHtmlPages = [
         ],
       },
       {
-        title: '3. Account & Content Deletion Requests',
+        title: '3. Usage Telemetry & Firebase Analytics',
+        paragraphs: [
+          'LPU Notes uses Google Firebase Analytics (on Web, Android, iOS, and macOS) to measure aggregate feature usage—such as screens visited, course pages opened, document views/downloads, and search terms—so we can prioritize missing study materials and fix usability issues.',
+          'Analytics relies on a pseudonymous app instance identifier (and standard analytics cookies on Web). Advertising ID (AD_ID) collection is disabled on Android, no student names, emails, or uploaded file contents are logged to analytics, and we never run behavioral advertising or sell student data.',
+        ],
+      },
+      {
+        title: '4. Account & Content Deletion Requests',
         paragraphs: [
           'To request removal of uploaded documents or deletion of your account profile, contact <a href="mailto:appatankit@gmail.com">appatankit@gmail.com</a>.',
         ],
@@ -397,7 +404,7 @@ const staticHtmlPages = [
         title: '2. Data Deleted vs. Data Retained',
         paragraphs: [
           '<strong>Permanently Deleted Immediately:</strong> Firebase Authentication credentials, Cloud Firestore user profile (name, email, photo URL, academic preferences), bookmarks, and local AES-256-GCM encrypted offline PDF cache.',
-          '<strong>Retained (Optional Public Contributions):</strong> Previously approved public lecture notes and syllabus nodes remain in the student catalog unless you ask <a href="mailto:appatankit@gmail.com">appatankit@gmail.com</a> to remove specific uploaded files. No personal analytics profiles or hidden ad retention periods exist.',
+          '<strong>Retained (Optional Public Contributions):</strong> Previously approved public lecture notes and syllabus nodes remain in the student catalog unless you ask <a href="mailto:appatankit@gmail.com">appatankit@gmail.com</a> to remove specific uploaded files. Aggregate Firebase Analytics telemetry does not store your email or personal profile; no ad tracking or hidden ad retention periods exist.',
         ],
       },
     ],

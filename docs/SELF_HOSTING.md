@@ -58,6 +58,7 @@ Configure these in **Settings → Secrets and variables → Actions**:
 - **Variables**:
   - `FIREBASE_PROJECT_ID`
   - `FIREBASE_AUTH_DOMAIN`
+  - `FIREBASE_MEASUREMENT_ID` *(optional, GA4 `G-...` measurement ID for Web Firebase Analytics)*
   - `WORKER_BASE_URL`
   - `CLOUDFLARE_ACCOUNT_ID`
   - `GOOGLE_SERVER_CLIENT_ID` *(optional, for mobile Google Sign-In)*

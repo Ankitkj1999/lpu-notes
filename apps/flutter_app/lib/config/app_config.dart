@@ -16,6 +16,9 @@ class AppConfig {
   static const String firebaseAuthDomain = String.fromEnvironment(
     'FIREBASE_AUTH_DOMAIN',
   );
+  static const String firebaseMeasurementId = String.fromEnvironment(
+    'FIREBASE_MEASUREMENT_ID',
+  );
   static const String workerBaseUrl = String.fromEnvironment(
     'WORKER_BASE_URL',
   );

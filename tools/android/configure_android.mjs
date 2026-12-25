@@ -261,6 +261,13 @@ ${out}`;
 
 export function patchAndroidManifest(xml) {
   let out = xml;
+  if (!out.includes('xmlns:tools=')) {
+    out = out.replace(
+      /<manifest\b/,
+      '<manifest xmlns:tools="http://schemas.android.com/tools"',
+    );
+  }
+
   out = out.replace(
     /android:label="[^"]*"/,
     `android:label="${APP_LABEL}"`,
@@ -279,6 +286,13 @@ export function patchAndroidManifest(xml) {
     out = out.replace(
       /<application\b/,
       '<uses-permission android:name="android.permission.INTERNET" />\n    <application',
+    );
+  }
+
+  if (!out.includes('com.google.android.gms.permission.AD_ID')) {
+    out = out.replace(
+      /<application\b/,
+      '<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />\n    <application',
     );
   }
 

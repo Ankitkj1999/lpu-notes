@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:lpu_notes/data/repositories/auth_repository.dart';
 import 'package:lpu_notes/data/repositories/material_repository.dart';
+import 'package:lpu_notes/data/services/analytics_service.dart';
 import 'package:lpu_notes/data/services/file_download_stub.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 
@@ -10,14 +13,17 @@ class ReaderViewModel extends ChangeNotifier {
     required this.materialId,
     required MaterialRepository materialRepo,
     required AuthRepository authRepo,
+    AnalyticsService? analyticsService,
     MaterialItem? initialItem,
   })  : _materialRepo = materialRepo,
         _authRepo = authRepo,
+        _analytics = analyticsService,
         _item = initialItem;
 
   final String materialId;
   final MaterialRepository _materialRepo;
   final AuthRepository _authRepo;
+  final AnalyticsService? _analytics;
 
   MaterialItem? _item;
   MaterialItem? get item => _item;
@@ -79,6 +85,7 @@ class ReaderViewModel extends ChangeNotifier {
           pinOffline: _isPinnedOffline,
         );
       }
+      unawaited(_analytics?.logMaterialOpened(target));
     } catch (e) {
       _error = 'Unable to load document: $e';
     } finally {
@@ -100,11 +107,15 @@ class ReaderViewModel extends ChangeNotifier {
             idToken: await _authRepo.getIdToken(),
             asAttachment: true,
           );
-      return await saveOrDownloadFile(
+      final savedName = await saveOrDownloadFile(
         filename: target.downloadFileName,
         mimeType: target.mimeType,
         bytes: fileBytes,
       );
+      if (savedName != null) {
+        unawaited(_analytics?.logMaterialDownloaded(target));
+      }
+      return savedName;
     } finally {
       _isDownloading = false;
       notifyListeners();
@@ -127,6 +138,7 @@ class ReaderViewModel extends ChangeNotifier {
     _isPinnedOffline = !_isPinnedOffline;
     notifyListeners();
     await _materialRepo.cacheService.setPinned(target.id, _isPinnedOffline);
+    unawaited(_analytics?.logMaterialPinned(target, pinned: _isPinnedOffline));
   }
 
   void toggleNightInvert() {

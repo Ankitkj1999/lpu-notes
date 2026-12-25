@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -410,6 +412,14 @@ class _UploadScreenState extends State<UploadScreen> {
                                   : _termCtrl.text.trim(),
                             );
                             if (ok && context.mounted) {
+                              unawaited(
+                                deps.analyticsService.logMaterialUploaded(
+                                  courseCode: vm.courseCode,
+                                  type: vm.type,
+                                  format: vm.format,
+                                  sizeBytes: vm.preparedSizeBytes,
+                                ),
+                              );
                               messenger.showSnackBar(
                                 const SnackBar(
                                   content: Text(

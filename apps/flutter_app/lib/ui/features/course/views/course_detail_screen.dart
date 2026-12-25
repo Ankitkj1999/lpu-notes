@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -57,6 +59,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         flags[m.id] = await repo.cacheService.isCached(m.id, m.sha256);
       }
       if (!mounted) return;
+      unawaited(
+        AppScope.of(context).analyticsService.logCourseViewed(
+          courseCode: _code,
+          materialCount: list.length,
+        ),
+      );
       setState(() {
         _materials = list;
         _cachedFlags
@@ -86,6 +94,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     final added = await deps.catalogRepository.toggleSavedCourse(
       course.code,
       onSyncRemote: auth.user.isGuest ? null : auth.saveMyCourses,
+    );
+    unawaited(
+      deps.analyticsService.logCourseSaved(
+        courseCode: course.code,
+        saved: added,
+      ),
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -365,7 +379,15 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         FilterChip(
                           label: Text('All (${_materials.length})'),
                           selected: _typeFilter == null,
-                          onSelected: (_) => setState(() => _typeFilter = null),
+                          onSelected: (_) {
+                            setState(() => _typeFilter = null);
+                            unawaited(
+                              deps.analyticsService.logMaterialFilterChanged(
+                                courseCode: _code,
+                                filterType: 'all',
+                              ),
+                            );
+                          },
                         ),
                         const SizedBox(width: 8),
                         ...StudyMaterialType.values.map((t) {
@@ -375,9 +397,16 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                             child: FilterChip(
                               label: Text(count > 0 ? '${t.label} ($count)' : t.label),
                               selected: _typeFilter == t,
-                              onSelected: (_) => setState(
-                                () => _typeFilter = _typeFilter == t ? null : t,
-                              ),
+                              onSelected: (_) {
+                                final next = _typeFilter == t ? null : t;
+                                setState(() => _typeFilter = next);
+                                unawaited(
+                                  deps.analyticsService.logMaterialFilterChanged(
+                                    courseCode: _code,
+                                    filterType: next?.value ?? 'all',
+                                  ),
+                                );
+                              },
                             ),
                           );
                         }),
@@ -425,6 +454,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                             if (!ok || !context.mounted) return;
                             final upvoted = await deps.materialRepository
                                 .toggleUpvote(m.id, deps.authRepository.user.uid);
+                            unawaited(
+                              deps.analyticsService.logMaterialUpvoted(
+                                m,
+                                upvoted: upvoted,
+                              ),
+                            );
                             if (!mounted) return;
                             setState(() {
                               _materials = _materials.map((item) {

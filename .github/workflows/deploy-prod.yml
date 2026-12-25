@@ -36,7 +36,7 @@ jobs:
       - working-directory: apps/flutter_app
         run: |
           failed=0
-          for f in test/domain/models/material_item_test.dart test/data/repositories/catalog_repository_test.dart test/data/services/encrypted_cache_service_test.dart test/data/services/pdf_optimizer_service_test.dart test/ui/course_detail_and_reader_test.dart test/ui/info_pages_test.dart test/ui/explorer_navigation_test.dart test/ui/accessibility_test.dart; do
+          for f in test/domain/models/material_item_test.dart test/data/repositories/catalog_repository_test.dart test/data/services/analytics_service_test.dart test/data/services/encrypted_cache_service_test.dart test/data/services/pdf_optimizer_service_test.dart test/ui/analytics_tracking_test.dart test/ui/course_detail_and_reader_test.dart test/ui/info_pages_test.dart test/ui/explorer_navigation_test.dart test/ui/accessibility_test.dart; do
             echo "=== Running $f ==="
             timeout -k 5 35 flutter test -r expanded "$f" || failed=1
           done
@@ -62,6 +62,7 @@ jobs:
             --dart-define=FIREBASE_MESSAGING_SENDER_ID="${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}" \
             --dart-define=FIREBASE_PROJECT_ID="${{ vars.FIREBASE_PROJECT_ID }}" \
             --dart-define=FIREBASE_AUTH_DOMAIN="${{ vars.FIREBASE_AUTH_DOMAIN }}" \
+            --dart-define=FIREBASE_MEASUREMENT_ID="${{ vars.FIREBASE_MEASUREMENT_ID }}" \
             --dart-define=WORKER_BASE_URL="${{ vars.WORKER_BASE_URL }}"
           export SHORT_SHA="${GITHUB_SHA::8}"
           node <<'EOF'

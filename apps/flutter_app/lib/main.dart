@@ -10,6 +10,7 @@ import 'data/repositories/announcement_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/catalog_repository.dart';
 import 'data/repositories/material_repository.dart';
+import 'data/services/analytics_service.dart';
 import 'ui/core/theme/app_theme.dart';
 import 'ui/core/widgets/app_dependencies.dart';
 
@@ -27,11 +28,15 @@ Future<void> main() async {
         authDomain: AppConfig.firebaseAuthDomain.isEmpty
             ? null
             : AppConfig.firebaseAuthDomain,
+        measurementId: AppConfig.firebaseMeasurementId.isEmpty
+            ? null
+            : AppConfig.firebaseMeasurementId,
       ),
     );
   }
 
-  final authRepository = AuthRepository();
+  final analyticsService = AnalyticsService();
+  final authRepository = AuthRepository(analyticsService: analyticsService);
   final catalogRepository = CatalogRepository();
   final materialRepository = MaterialRepository();
   final announcementRepository = AnnouncementRepository();
@@ -46,6 +51,7 @@ Future<void> main() async {
     catalogRepository: catalogRepository,
     materialRepository: materialRepository,
     announcementRepository: announcementRepository,
+    analyticsService: analyticsService,
     themeController: themeController,
   );
 

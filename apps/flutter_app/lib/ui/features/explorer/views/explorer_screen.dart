@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +27,7 @@ class ExplorerScreen extends StatefulWidget {
 class _ExplorerScreenState extends State<ExplorerScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
+  Timer? _searchDebounce;
   late _ExploreMode _mode;
   String _query = '';
   String? _selectedCategory;
@@ -53,6 +56,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
     _searchFocusNode.dispose();
     _searchCtrl.dispose();
@@ -93,6 +97,12 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
       course.code,
       onSyncRemote: auth.user.isGuest ? null : auth.saveMyCourses,
     );
+    unawaited(
+      deps.analyticsService.logCourseSaved(
+        courseCode: course.code,
+        saved: added,
+      ),
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -115,6 +125,12 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     await deps.catalogRepository.addSavedCourses(
       codes,
       onSyncRemote: auth.user.isGuest ? null : auth.saveMyCourses,
+    );
+    unawaited(
+      deps.analyticsService.logCurriculumBatchSaved(
+        label: label,
+        courseCount: codes.length,
+      ),
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -311,7 +327,32 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                     TextField(
                       controller: _searchCtrl,
                       focusNode: _searchFocusNode,
-                      onChanged: (v) => setState(() => _query = v),
+                      onChanged: (v) {
+                        setState(() => _query = v);
+                        _searchDebounce?.cancel();
+                        final trimmed = v.trim();
+                        if (trimmed.length < 2) return;
+                        _searchDebounce = Timer(
+                          const Duration(milliseconds: 800),
+                          () {
+                            if (!mounted) return;
+                            final count = catalog
+                                .searchCourses(
+                                  trimmed,
+                                  categoryFilter: _selectedCategory,
+                                  limit: 160,
+                                )
+                                .length;
+                            unawaited(
+                              deps.analyticsService.logSearch(
+                                query: trimmed,
+                                resultCount: count,
+                                category: _selectedCategory,
+                              ),
+                            );
+                          },
+                        );
+                      },
                       decoration: InputDecoration(
                         hintText:
                             'Search course code or title (e.g. CSE306, INT108, Python, PEA)...',

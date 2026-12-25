@@ -2,14 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:lpu_notes/data/services/analytics_service.dart';
 import 'package:lpu_notes/domain/models/app_user.dart';
 import 'package:lpu_notes/data/services/auth_service.dart';
 
 class AuthRepository extends ChangeNotifier {
-  AuthRepository({AuthService? authService})
-      : _authService = authService ?? AuthService();
+  AuthRepository({
+    AuthService? authService,
+    AnalyticsService? analyticsService,
+  })  : _authService = authService ?? AuthService(),
+        _analytics = analyticsService;
 
   final AuthService _authService;
+  final AnalyticsService? _analytics;
   StreamSubscription<AppUser>? _sub;
 
   AppUser _user = AppUser.guest;
@@ -35,6 +40,9 @@ class AuthRepository extends ChangeNotifier {
     notifyListeners();
     try {
       final result = await _authService.signInWithGoogle();
+      if (result != null) {
+        unawaited(_analytics?.logSignIn());
+      }
       return result != null;
     } catch (e) {
       _errorMessage = 'Sign-in could not be completed: $e';

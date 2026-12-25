@@ -4,6 +4,7 @@ import 'package:lpu_notes/data/repositories/announcement_repository.dart';
 import 'package:lpu_notes/data/repositories/auth_repository.dart';
 import 'package:lpu_notes/data/repositories/catalog_repository.dart';
 import 'package:lpu_notes/data/repositories/material_repository.dart';
+import 'package:lpu_notes/data/services/analytics_service.dart';
 import 'package:lpu_notes/ui/core/theme/app_theme.dart';
 
 class AppDependencies {
@@ -13,14 +14,17 @@ class AppDependencies {
     required this.materialRepository,
     required this.themeController,
     AnnouncementRepository? announcementRepository,
-  }) : announcementRepository =
-            announcementRepository ?? AnnouncementRepository();
+    AnalyticsService? analyticsService,
+  })  : announcementRepository =
+            announcementRepository ?? AnnouncementRepository(),
+        analyticsService = analyticsService ?? AnalyticsService();
 
   final AuthRepository authRepository;
   final CatalogRepository catalogRepository;
   final MaterialRepository materialRepository;
   final ThemeController themeController;
   final AnnouncementRepository announcementRepository;
+  final AnalyticsService analyticsService;
 }
 
 class AppScope extends InheritedWidget {

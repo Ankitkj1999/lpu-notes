@@ -181,10 +181,11 @@ class PrivacyPolicyScreen extends StatelessWidget {
         ),
         _InfoSectionData(
           icon: Icons.cookie_outlined,
-          title: '3. Third-Party Services & Analytics',
+          title: '3. Third-Party Services & Firebase Analytics',
           paragraphs: [
-            'LPU Notes uses Google Firebase (Authentication, Cloud Firestore in asia-south2 Delhi, and Firebase Hosting) and Cloudflare (Workers & R2) strictly to operate the platform.',
-            'We do not run behavioral advertising trackers or sell student email addresses.',
+            'LPU Notes uses Google Firebase (Authentication, Cloud Firestore in asia-south2 Delhi, Firebase Hosting, and Firebase Analytics) and Cloudflare (Workers & R2) to operate and improve the platform.',
+            'Aggregate usage analytics: On Web, Android, iOS, and macOS, Firebase Analytics records pseudonymous interaction events (screen views, course visits, document opens/downloads, search terms, and uploads) using an app instance identifier (or standard analytics cookies on Web) to see which subjects need better study material coverage.',
+            'Zero ads or personal ad tracking: We disable Advertising ID (AD_ID) collection on Android, never log student names, emails, or file contents to analytics, and never run behavioral advertising trackers or sell student data.',
           ],
         ),
         _InfoSectionData(
@@ -309,7 +310,7 @@ class DeleteAccountInfoScreen extends StatelessWidget {
           title: '3. Data Deleted vs. Data Retained',
           paragraphs: [
             'Permanently deleted: Your Firebase Authentication account, Cloud Firestore profile document (display name, email address, photo URL, academic stream/semester preferences), saved bookmarks, and local AES-256-GCM encrypted offline cache.',
-            'Retained without personal profile binding: Previously approved public study materials and syllabus nodes remain in the student library unless you also ask ${AppFooter.contactEmail} to take down a specific uploaded file.',
+            'Retained without personal profile binding: Previously approved public study materials and syllabus nodes remain in the student library unless you also ask ${AppFooter.contactEmail} to take down a specific uploaded file. Aggregate Firebase Analytics telemetry does not store your email or personal profile and is subject to standard Google Analytics retention windows.',
           ],
         ),
       ],

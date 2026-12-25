@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -22,7 +24,14 @@ class _LpuNotesAppState extends State<LpuNotesApp> {
   void initState() {
     super.initState();
     widget.deps.authRepository.addListener(_syncSavedCourses);
+    _router.routerDelegate.addListener(_trackRouteView);
     _syncSavedCourses();
+    _trackRouteView();
+  }
+
+  void _trackRouteView() {
+    final uri = _router.routeInformationProvider.value.uri;
+    unawaited(widget.deps.analyticsService.logRoute(uri));
   }
 
   void _syncSavedCourses() {
@@ -41,6 +50,7 @@ class _LpuNotesAppState extends State<LpuNotesApp> {
 
   @override
   void dispose() {
+    _router.routerDelegate.removeListener(_trackRouteView);
     widget.deps.authRepository.removeListener(_syncSavedCourses);
     _router.dispose();
     super.dispose();

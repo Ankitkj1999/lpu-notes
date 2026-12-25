@@ -1,6 +1,7 @@
 # TODO
 
 ## Current — Verify & Finish CSE Rollout
+- [ ] Add `FIREBASE_MEASUREMENT_ID` (`G-P7JG20E10Q`) GitHub Actions variable for Web GA4, refresh `GOOGLE_SERVICES_JSON` from Firebase Console if changed, and click **Send changes for review** on Play Console Publishing overview.
 - [ ] Verify `CSE101`, `CSE202`, and `CSE306` materials in the web & mobile app (`pdfrx` rendering, dark-mode invert, offline pinning).
 - [x] Tighten textbook exclusions (`deisenroth` in `INT254`, `Python_Machine_Learning.pdf` in `INT354`).
 - [ ] Optional: add Ghostscript `/screen` pass for >8 MB scanned PDFs (`CSE310` `Unit_1` / `Unit_2` ~16 MB).
