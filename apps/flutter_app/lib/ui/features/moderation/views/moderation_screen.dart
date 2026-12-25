@@ -132,13 +132,17 @@ class _ModerationScreenState extends State<ModerationScreen>
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: Row(
                 children: [
-                  Text(
-                    'Moderation Queue',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                  Expanded(
+                    child: Text(
+                      'Moderation Queue',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   IconButton(
                     onPressed: _refresh,
                     icon: const Icon(Icons.refresh_rounded),
@@ -149,6 +153,8 @@ class _ModerationScreenState extends State<ModerationScreen>
             ),
             TabBar(
               controller: _tabs,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
               tabs: [
                 Tab(text: 'Pending Files (${_pendingMaterials.length})'),
                 Tab(text: 'Course Requests (${_suggestions.length})'),
@@ -276,7 +282,10 @@ class _ModerationScreenState extends State<ModerationScreen>
                   Text(sug.details),
                 ],
                 const SizedBox(height: 10),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     FilledButton.tonal(
                       onPressed: () async {
@@ -289,7 +298,6 @@ class _ModerationScreenState extends State<ModerationScreen>
                       },
                       child: const Text('Mark Approved'),
                     ),
-                    const SizedBox(width: 8),
                     TextButton(
                       onPressed: () async {
                         await deps.catalogRepository.reviewSuggestion(

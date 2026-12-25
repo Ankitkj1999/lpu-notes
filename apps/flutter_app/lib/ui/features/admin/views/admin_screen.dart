@@ -64,7 +64,7 @@ class _AdminScreenState extends State<AdminScreen> {
         builder: (ctx, setDialogState) => AlertDialog(
           title: const Text('Publish In-App Notification'),
           content: SizedBox(
-            width: 440,
+            width: (MediaQuery.sizeOf(ctx).width - 80).clamp(240.0, 440.0),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -184,7 +184,7 @@ class _AdminScreenState extends State<AdminScreen> {
         builder: (ctx, setDialogState) => AlertDialog(
           title: Text(existing == null ? 'Add Course' : 'Edit ${existing.code}'),
           content: SizedBox(
-            width: 440,
+            width: (MediaQuery.sizeOf(ctx).width - 80).clamp(240.0, 440.0),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -228,28 +228,39 @@ class _AdminScreenState extends State<AdminScreen> {
                     },
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: creditsCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Credits (optional)',
-                          ),
+                  LayoutBuilder(
+                    builder: (context, fieldConstraints) {
+                      final creditsField = TextField(
+                        controller: creditsCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Credits (optional)',
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: ltpCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'L-T-P (optional)',
-                            hintText: 'e.g. 3-0-2',
-                          ),
+                      );
+                      final ltpField = TextField(
+                        controller: ltpCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'L-T-P (optional)',
+                          hintText: 'e.g. 3-0-2',
                         ),
-                      ),
-                    ],
+                      );
+                      if (fieldConstraints.maxWidth < 320) {
+                        return Column(
+                          children: [
+                            creditsField,
+                            const SizedBox(height: 10),
+                            ltpField,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: creditsField),
+                          const SizedBox(width: 10),
+                          Expanded(child: ltpField),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                   SwitchListTile.adaptive(

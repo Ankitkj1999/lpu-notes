@@ -142,39 +142,42 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
         builder: (ctx, setDialog) => AlertDialog(
           title: const Text('Request Course or Curriculum Fix'),
           content: SizedBox(
-            width: 420,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<SuggestionType>(
-                  initialValue: type,
-                  decoration: const InputDecoration(labelText: 'Request Type'),
-                  items: SuggestionType.values
-                      .map(
-                        (t) => DropdownMenuItem(value: t, child: Text(t.label)),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setDialog(() => type = v);
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: titleCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Course Code / Title *',
-                    hintText: 'e.g. INT423 - Machine Learning-II',
+            width: (MediaQuery.sizeOf(ctx).width - 80).clamp(240.0, 420.0),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<SuggestionType>(
+                    initialValue: type,
+                    decoration: const InputDecoration(labelText: 'Request Type'),
+                    items: SuggestionType.values
+                        .map(
+                          (t) =>
+                              DropdownMenuItem(value: t, child: Text(t.label)),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) setDialog(() => type = v);
+                    },
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: detailsCtrl,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Program / Semester / Details (optional)',
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: titleCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Course Code / Title *',
+                      hintText: 'e.g. INT423 - Machine Learning-II',
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: detailsCtrl,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Program / Semester / Details (optional)',
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [

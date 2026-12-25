@@ -592,67 +592,76 @@ class _PdfControlBar extends StatelessWidget {
       elevation: 4,
       color: theme.colorScheme.surfaceContainerHigh.withValues(alpha: 0.96),
       borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: (MediaQuery.sizeOf(context).width - 24).clamp(200.0, 560.0),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: 'Previous page',
-              onPressed: pageCount > 0 && currentPage > 1 ? onPrevPage : null,
-              icon: const Icon(Icons.chevron_left_rounded, size: 20),
-              visualDensity: VisualDensity.compact,
-            ),
-            Text(
-              pageCount > 0 ? '$currentPage / $pageCount' : '—',
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFamily: 'monospace',
-              ),
-            ),
-            IconButton(
-              tooltip: 'Next page',
-              onPressed:
-                  pageCount > 0 && currentPage < pageCount ? onNextPage : null,
-              icon: const Icon(Icons.chevron_right_rounded, size: 20),
-              visualDensity: VisualDensity.compact,
-            ),
-            SizedBox(
-              height: 20,
-              child: VerticalDivider(
-                width: 12,
-                color: theme.colorScheme.outlineVariant,
-              ),
-            ),
-            IconButton(
-              tooltip: 'Zoom out',
-              onPressed: onZoomOut,
-              icon: const Icon(Icons.remove_rounded, size: 18),
-              visualDensity: VisualDensity.compact,
-            ),
-            IconButton(
-              tooltip: 'Zoom in',
-              onPressed: onZoomIn,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              visualDensity: VisualDensity.compact,
-            ),
-            if (showWidthToggle)
-              IconButton(
-                tooltip: fullWidth ? 'Comfortable width' : 'Full width',
-                onPressed: onToggleWidth,
-                icon: Icon(
-                  fullWidth
-                      ? Icons.width_normal_outlined
-                      : Icons.width_full_outlined,
-                  size: 18,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Previous page',
+                  onPressed: pageCount > 0 && currentPage > 1 ? onPrevPage : null,
+                  icon: const Icon(Icons.chevron_left_rounded, size: 20),
+                  visualDensity: VisualDensity.compact,
                 ),
-                visualDensity: VisualDensity.compact,
-              ),
-          ],
+                Text(
+                  pageCount > 0 ? '$currentPage / $pageCount' : '—',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Next page',
+                  onPressed: pageCount > 0 && currentPage < pageCount
+                      ? onNextPage
+                      : null,
+                  icon: const Icon(Icons.chevron_right_rounded, size: 20),
+                  visualDensity: VisualDensity.compact,
+                ),
+                SizedBox(
+                  height: 20,
+                  child: VerticalDivider(
+                    width: 12,
+                    color: theme.colorScheme.outlineVariant,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Zoom out',
+                  onPressed: onZoomOut,
+                  icon: const Icon(Icons.remove_rounded, size: 18),
+                  visualDensity: VisualDensity.compact,
+                ),
+                IconButton(
+                  tooltip: 'Zoom in',
+                  onPressed: onZoomIn,
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  visualDensity: VisualDensity.compact,
+                ),
+                if (showWidthToggle)
+                  IconButton(
+                    tooltip: fullWidth ? 'Comfortable width' : 'Full width',
+                    onPressed: onToggleWidth,
+                    icon: Icon(
+                      fullWidth
+                          ? Icons.width_normal_outlined
+                          : Icons.width_full_outlined,
+                      size: 18,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
