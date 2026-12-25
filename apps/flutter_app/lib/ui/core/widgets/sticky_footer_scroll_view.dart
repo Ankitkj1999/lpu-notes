@@ -10,14 +10,14 @@ class StickyFooterScrollView extends StatelessWidget {
     required this.children,
     this.maxWidth = 1080,
     this.topPadding = 18,
-    this.bottomGap = 32,
+    this.bottomGap,
     this.onRefresh,
   });
 
   final List<Widget> children;
   final double maxWidth;
   final double topPadding;
-  final double bottomGap;
+  final double? bottomGap;
   final Future<void> Function()? onRefresh;
 
   @override
@@ -28,6 +28,8 @@ class StickyFooterScrollView extends StatelessWidget {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final horizontalPadding = availableWidth < 600 ? 16.0 : 24.0;
+        final resolvedBottomGap =
+            bottomGap ?? (availableWidth >= 760 ? 84.0 : 52.0);
 
         final scrollView = CustomScrollView(
           physics:
@@ -42,7 +44,7 @@ class StickyFooterScrollView extends StatelessWidget {
                       horizontalPadding,
                       topPadding,
                       horizontalPadding,
-                      bottomGap,
+                      resolvedBottomGap,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

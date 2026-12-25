@@ -408,7 +408,7 @@ class HomeFeatureShowcaseSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < cards.length; i++) ...[
-          if (i > 0) const SizedBox(height: 12),
+          if (i > 0) const SizedBox(height: 14),
           _EditorialFeatureCard(
             title: cards[i].title,
             description: cards[i].description,
@@ -474,7 +474,7 @@ class HomeFeatureShowcaseSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       narrative,
-                      const SizedBox(height: 56),
+                      const SizedBox(height: 64),
                       previewCard,
                     ],
                   ),

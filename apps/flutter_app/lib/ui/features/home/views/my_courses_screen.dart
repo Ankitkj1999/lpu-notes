@@ -103,6 +103,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
             ? catalog.searchCourses(_query, limit: 12)
             : const <CourseItem>[];
         final starters = catalog.starterHighlights(limit: 6);
+        final sectionGap = MediaQuery.sizeOf(context).width >= 760 ? 84.0 : 52.0;
 
         return StickyFooterScrollView(
           maxWidth: 1080,
@@ -115,7 +116,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                           context.go('/explore?view=curricula'),
                       onContribute: () => context.go('/contribute'),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 28),
                   ] else ...[
                     LayoutBuilder(
                       builder: (context, constraints) {
@@ -265,7 +266,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                       },
                     ),
                   ] else if (!isSearching) ...[
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 36),
                     Wrap(
                       spacing: 10,
                       runSpacing: 8,
@@ -302,16 +303,15 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                     ),
                   ],
 
-                  const SizedBox(height: 32),
+                  SizedBox(height: sectionGap),
                   HomeFeatureShowcaseSection(
                     courseCount: catalog.visibleCourses.length,
                     savedCount: saved.length,
                     cachedCount: _cachedCount,
                     cachedBytes: _cachedBytes,
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: sectionGap),
                   const HomeInstallShowcaseCard(),
-                  const SizedBox(height: 8),
                 ],
         );
       },
