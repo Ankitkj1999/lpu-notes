@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/domain/models/course_models.dart';
@@ -8,6 +9,7 @@ import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 import 'package:lpu_notes/ui/core/widgets/interactive_card.dart';
 import 'package:lpu_notes/ui/core/widgets/school_visuals.dart';
+import 'package:lpu_notes/ui/core/widgets/search_shortcut_hint.dart';
 import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 
 enum _ExploreMode { courses, curricula }
@@ -22,6 +24,7 @@ class ExplorerScreen extends StatefulWidget {
 
 class _ExplorerScreenState extends State<ExplorerScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
   late _ExploreMode _mode;
   String _query = '';
   String? _selectedCategory;
@@ -33,6 +36,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     _mode = widget.initialView == 'curricula'
         ? _ExploreMode.curricula
         : _ExploreMode.courses;
+    HardwareKeyboard.instance.addHandler(_handleKeyEvent);
   }
 
   @override
@@ -49,8 +53,37 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
+    _searchFocusNode.dispose();
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  bool _handleKeyEvent(KeyEvent event) {
+    if (!mounted ||
+        !isSearchFocusShortcut(event) ||
+        !TickerMode.of(context) ||
+        !(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return false;
+    }
+    if (_mode != _ExploreMode.courses) {
+      setState(() => _mode = _ExploreMode.courses);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _focusSearchField();
+      });
+    } else {
+      _focusSearchField();
+    }
+    return true;
+  }
+
+  void _focusSearchField() {
+    _searchFocusNode.requestFocus();
+    _searchCtrl.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _searchCtrl.text.length,
+    );
   }
 
   Future<void> _toggleCourse(CourseItem course) async {
@@ -274,6 +307,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                   if (_mode == _ExploreMode.courses) ...[
                     TextField(
                       controller: _searchCtrl,
+                      focusNode: _searchFocusNode,
                       onChanged: (v) => setState(() => _query = v),
                       decoration: InputDecoration(
                         hintText:
@@ -288,7 +322,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                                 },
                                 icon: const Icon(Icons.close_rounded),
                               )
-                            : null,
+                            : const SearchShortcutHint(),
                       ),
                     ),
                     const SizedBox(height: 12),

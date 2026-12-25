@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lpu_notes/domain/models/course_models.dart';
@@ -6,6 +7,7 @@ import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
 import 'package:lpu_notes/ui/core/widgets/interactive_card.dart';
 import 'package:lpu_notes/ui/core/widgets/responsive_bento_grid.dart';
 import 'package:lpu_notes/ui/core/widgets/school_visuals.dart';
+import 'package:lpu_notes/ui/core/widgets/search_shortcut_hint.dart';
 import 'package:lpu_notes/ui/core/widgets/sticky_footer_scroll_view.dart';
 
 class MyCoursesScreen extends StatefulWidget {
@@ -17,12 +19,36 @@ class MyCoursesScreen extends StatefulWidget {
 
 class _MyCoursesScreenState extends State<MyCoursesScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
   String _query = '';
 
   @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_handleKeyEvent);
+  }
+
+  @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
+    _searchFocusNode.dispose();
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  bool _handleKeyEvent(KeyEvent event) {
+    if (!mounted ||
+        !isSearchFocusShortcut(event) ||
+        !TickerMode.of(context) ||
+        !(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return false;
+    }
+    _searchFocusNode.requestFocus();
+    _searchCtrl.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _searchCtrl.text.length,
+    );
+    return true;
   }
 
   Future<void> _toggleSave(CourseItem course) async {
@@ -144,6 +170,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                   // Instant search to add or jump to any course code
                   TextField(
                     controller: _searchCtrl,
+                    focusNode: _searchFocusNode,
                     onChanged: (v) => setState(() => _query = v),
                     decoration: InputDecoration(
                       hintText: saved.isEmpty
@@ -159,7 +186,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                               },
                               icon: const Icon(Icons.close_rounded),
                             )
-                          : null,
+                          : const SearchShortcutHint(),
                     ),
                   ),
 
