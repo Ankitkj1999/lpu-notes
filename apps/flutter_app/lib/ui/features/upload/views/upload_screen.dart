@@ -30,6 +30,7 @@ class _UploadScreenState extends State<UploadScreen> {
   );
   final TextEditingController _titleCtrl = TextEditingController();
   final TextEditingController _termCtrl = TextEditingController();
+  final TextEditingController _folderCtrl = TextEditingController();
   final TextEditingController _descCtrl = TextEditingController();
   String? _lastSuggestedTitle;
 
@@ -76,6 +77,7 @@ class _UploadScreenState extends State<UploadScreen> {
     _courseCtrl.dispose();
     _titleCtrl.dispose();
     _termCtrl.dispose();
+    _folderCtrl.dispose();
     _descCtrl.dispose();
     _vm?.dispose();
     super.dispose();
@@ -354,6 +356,31 @@ class _UploadScreenState extends State<UploadScreen> {
                 ),
                 const SizedBox(height: 12),
                 TextField(
+                  controller: _folderCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Folder / Unit (optional)',
+                    hintText: 'e.g. Unit 1, Faculty Slides, or Mid-Term Prep',
+                  ),
+                ),
+                if (vm.type != StudyMaterialType.syllabus) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var u = 1; u <= 6; u++)
+                        ActionChip(
+                          label: Text('Unit $u'),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () {
+                            _folderCtrl.text = 'Unit $u';
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 12),
+                TextField(
                   controller: _descCtrl,
                   maxLines: 2,
                   decoration: const InputDecoration(
@@ -410,6 +437,9 @@ class _UploadScreenState extends State<UploadScreen> {
                               term: _termCtrl.text.trim().isEmpty
                                   ? null
                                   : _termCtrl.text.trim(),
+                              folderInput: _folderCtrl.text.trim().isEmpty
+                                  ? null
+                                  : _folderCtrl.text.trim(),
                             );
                             if (ok && context.mounted) {
                               unawaited(

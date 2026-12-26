@@ -82,6 +82,20 @@ enum MaterialStatus {
   }
 }
 
+class MaterialFolderGroup {
+  const MaterialFolderGroup({
+    required this.key,
+    required this.label,
+    required this.items,
+    this.unitNumber,
+  });
+
+  final String key;
+  final String label;
+  final int? unitNumber;
+  final List<MaterialItem> items;
+}
+
 class MaterialItem {
   const MaterialItem({
     required this.id,
@@ -102,6 +116,9 @@ class MaterialItem {
     this.fileExt = 'pdf',
     this.originalFileName,
     this.term,
+    this.folder,
+    this.unit,
+    this.unitTitle,
     this.thumbR2Key,
     this.rejectionReason,
     this.uploaderIsLpuVerified = false,
@@ -121,6 +138,9 @@ class MaterialItem {
   final String fileExt;
   final String? originalFileName;
   final String? term;
+  final String? folder;
+  final int? unit;
+  final String? unitTitle;
   final String r2Key;
   final String? thumbR2Key;
   final String sha256;
@@ -164,7 +184,134 @@ class MaterialItem {
     return '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
-  MaterialItem copyWith({int? upvotes}) {
+  /// Resolves the display folder label for this material:
+  /// custom [folder] takes precedence so faculty/moderators can reorganize
+  /// freely, otherwise falls back to numbered [unit] + optional [unitTitle].
+  String? get folderLabel {
+    final custom = folder?.trim();
+    if (custom != null && custom.isNotEmpty) return custom;
+    if (unit != null && unit! > 0) {
+      final ut = unitTitle?.trim();
+      return (ut != null && ut.isNotEmpty) ? 'Unit $unit · $ut' : 'Unit $unit';
+    }
+    return null;
+  }
+
+  int? get resolvedUnitNumber {
+    final custom = folder?.trim();
+    if (custom != null && custom.isNotEmpty) {
+      final m = RegExp(r'^unit\s*[-_#]?\s*(\d+)\b', caseSensitive: false)
+          .firstMatch(custom);
+      return m != null ? int.tryParse(m.group(1)!) : null;
+    }
+    return (unit != null && unit! > 0) ? unit : null;
+  }
+
+  static ({String? folder, int? unit, String? unitTitle}) parseFolderInput(
+    String? raw,
+  ) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      return (folder: null, unit: null, unitTitle: null);
+    }
+    final m = RegExp(
+      r'^unit\s*[-_#]?\s*(\d{1,2})(?:\s*[:·\-]\s*(.+))?$',
+      caseSensitive: false,
+    ).firstMatch(trimmed);
+    if (m != null) {
+      final parsedUnit = int.tryParse(m.group(1)!);
+      if (parsedUnit != null && parsedUnit >= 1 && parsedUnit <= 50) {
+        final rawTitle = m.group(2)?.trim();
+        final cleanTitle =
+            (rawTitle != null && rawTitle.isNotEmpty) ? rawTitle : null;
+        return (
+          folder: null,
+          unit: parsedUnit,
+          unitTitle: cleanTitle != null && cleanTitle.length > 120
+              ? cleanTitle.substring(0, 120)
+              : cleanTitle,
+        );
+      }
+    }
+    return (
+      folder: trimmed.length > 80 ? trimmed.substring(0, 80) : trimmed,
+      unit: null,
+      unitTitle: null,
+    );
+  }
+
+  /// Groups materials by folder/unit in memory. Returns an empty list when no
+  /// material in [materials] has a folder or unit (preserving flat display).
+  static List<MaterialFolderGroup> groupByFolder(
+    List<MaterialItem> materials,
+  ) {
+    if (materials.isEmpty || !materials.any((m) => m.folderLabel != null)) {
+      return const [];
+    }
+
+    final buckets = <String, List<MaterialItem>>{};
+    final unitByKey = <String, int?>{};
+    final labelByKey = <String, String>{};
+    final rankByKey = <String, (int tier, int num, String alpha)>{};
+
+    for (final m in materials) {
+      final label = m.folderLabel;
+      if (label == null) {
+        const key = '__general__';
+        buckets.putIfAbsent(key, () => []).add(m);
+        unitByKey[key] = null;
+        labelByKey[key] = 'General';
+        rankByKey[key] = const (2, 0, 'general');
+        continue;
+      }
+
+      final uNum = m.resolvedUnitNumber;
+      final key = uNum != null && (m.folder == null || m.folder!.trim().isEmpty)
+          ? 'unit_$uNum'
+          : 'folder_${label.toLowerCase()}';
+      buckets.putIfAbsent(key, () => []).add(m);
+      unitByKey[key] = uNum;
+      // Prefer longest/most-descriptive label if multiple materials share unit_N
+      final existingLabel = labelByKey[key];
+      if (existingLabel == null || label.length > existingLabel.length) {
+        labelByKey[key] = label;
+      }
+      rankByKey[key] = uNum != null
+          ? (0, uNum, label.toLowerCase())
+          : (1, 0, label.toLowerCase());
+    }
+
+    final keys = buckets.keys.toList()
+      ..sort((a, b) {
+        final ra = rankByKey[a]!;
+        final rb = rankByKey[b]!;
+        final t = ra.$1.compareTo(rb.$1);
+        if (t != 0) return t;
+        final n = ra.$2.compareTo(rb.$2);
+        if (n != 0) return n;
+        return ra.$3.compareTo(rb.$3);
+      });
+
+    return [
+      for (final k in keys)
+        MaterialFolderGroup(
+          key: k,
+          label: labelByKey[k]!,
+          unitNumber: unitByKey[k],
+          items: buckets[k]!,
+        ),
+    ];
+  }
+
+  MaterialItem copyWith({
+    int? upvotes,
+    String? folder,
+    bool clearFolder = false,
+    int? unit,
+    bool clearUnit = false,
+    String? unitTitle,
+    bool clearUnitTitle = false,
+  }) {
     return MaterialItem(
       id: id,
       courseCode: courseCode,
@@ -177,6 +324,9 @@ class MaterialItem {
       fileExt: fileExt,
       originalFileName: originalFileName,
       term: term,
+      folder: clearFolder ? null : (folder ?? this.folder),
+      unit: clearUnit ? null : (unit ?? this.unit),
+      unitTitle: clearUnitTitle ? null : (unitTitle ?? this.unitTitle),
       r2Key: r2Key,
       thumbR2Key: thumbR2Key,
       sha256: sha256,
@@ -229,6 +379,9 @@ class MaterialItem {
       fileExt: rawExt,
       originalFileName: map['originalFileName'] as String?,
       term: map['term'] as String?,
+      folder: map['folder'] as String?,
+      unit: (map['unit'] as num?)?.toInt(),
+      unitTitle: map['unitTitle'] as String?,
       r2Key: (map['r2Key'] as String?) ?? '',
       thumbR2Key: map['thumbR2Key'] as String?,
       sha256: (map['sha256'] as String?) ?? '',

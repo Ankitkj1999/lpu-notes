@@ -88,6 +88,9 @@ rules_version = '2';
 //   - id: string (required, 1..128, == materialId, immutable)
 //   - courseCode: string (required, 1..32)
 //   - nodeId: string or null (optional, 1..128, legacy compatibility)
+//   - folder: string or null (optional, 1..80)
+//   - unit: int or null (optional, 1..50)
+//   - unitTitle: string or null (optional, 1..120)
 //   - title: string (required, 1..200)
 //   - description: string or null (optional, <= 2000)
 //   - type: string (required, 'notes'|'ppt'|'pyq'|'lab'|'syllabus'|'cheatsheet')
@@ -499,7 +502,8 @@ service cloud.firestore {
 
     function isValidMaterial(data, materialId) {
       return hasOnlyAllowedFields([
-          'id', 'courseCode', 'nodeId', 'title', 'description', 'type',
+          'id', 'courseCode', 'nodeId', 'folder', 'unit', 'unitTitle',
+          'title', 'description', 'type',
           'format', 'mimeType', 'fileExt', 'originalFileName', 'term',
           'r2Key', 'thumbR2Key', 'sha256', 'sizeBytes', 'pageCount', 'status',
           'rejectionReason', 'uploaderUid', 'uploaderName',
@@ -516,6 +520,9 @@ service cloud.firestore {
         data.id == materialId &&
         isNonEmptyString(data.courseCode, 1, 32) &&
         isOptionalNullableString(data, 'nodeId', 1, 128) &&
+        isOptionalNullableString(data, 'folder', 1, 80) &&
+        (!('unit' in data) || data.unit == null || (data.unit is int && data.unit >= 1 && data.unit <= 50)) &&
+        isOptionalNullableString(data, 'unitTitle', 1, 120) &&
         isNonEmptyString(data.title, 1, 200) &&
         isOptionalNullableString(data, 'description', 0, 2000) &&
         data.type in ['notes', 'ppt', 'pyq', 'lab', 'syllabus', 'cheatsheet'] &&
@@ -819,7 +826,8 @@ service cloud.firestore {
             isModOrAdmin() &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               'status', 'rejectionReason', 'reviewedBy', 'title', 'description',
-              'type', 'nodeId', 'courseCode', 'format', 'mimeType', 'fileExt',
+              'type', 'nodeId', 'courseCode', 'folder', 'unit', 'unitTitle',
+              'format', 'mimeType', 'fileExt',
               'term', 'r2Key', 'version', 'updatedAt'
             ]) &&
             // Prevent reverting reviewed materials back to pending.
@@ -833,7 +841,8 @@ service cloud.firestore {
             request.auth.uid == resource.data.uploaderUid &&
             resource.data.status == 'pending' &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'title', 'description', 'type', 'updatedAt'
+              'title', 'description', 'type', 'folder', 'unit', 'unitTitle',
+              'updatedAt'
             ]) &&
             request.resource.data.updatedAt == request.time
           ) ||

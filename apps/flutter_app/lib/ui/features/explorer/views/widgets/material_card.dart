@@ -10,12 +10,14 @@ class MaterialCard extends StatelessWidget {
     required this.isCachedOffline,
     required this.onOpen,
     required this.onUpvote,
+    this.onMoveFolder,
   });
 
   final MaterialItem item;
   final bool isCachedOffline;
   final VoidCallback onOpen;
   final VoidCallback onUpvote;
+  final VoidCallback? onMoveFolder;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +55,15 @@ class MaterialCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    if (onMoveFolder != null) ...[
+                      const SizedBox(width: 4),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onMoveFolder,
+                        icon: const Icon(Icons.drive_file_move_outlined, size: 17),
+                        tooltip: 'Assign Folder / Unit',
+                      ),
+                    ],
                   ],
                 )
               : Column(
@@ -70,6 +81,13 @@ class MaterialCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    if (onMoveFolder != null)
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onMoveFolder,
+                        icon: const Icon(Icons.drive_file_move_outlined, size: 18),
+                        tooltip: 'Assign Folder / Unit',
+                      ),
                   ],
                 );
 

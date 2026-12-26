@@ -320,6 +320,7 @@ class UploadViewModel extends ChangeNotifier {
     required String title,
     String? description,
     String? term,
+    String? folderInput,
   }) async {
     final bytes = _preparedBytes;
     final user = _authRepo.user;
@@ -343,11 +344,15 @@ class UploadViewModel extends ChangeNotifier {
         return false;
       }
 
+      final parsedFolder = MaterialItem.parseFolderInput(folderInput);
       await _materialRepo.submitUpload(
         courseCode: _courseCode,
         title: title,
         description: description,
         term: term,
+        folder: parsedFolder.folder,
+        unit: parsedFolder.unit,
+        unitTitle: parsedFolder.unitTitle,
         type: _type,
         fileBytes: bytes,
         fileExt: _fileExt,

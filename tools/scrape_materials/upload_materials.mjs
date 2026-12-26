@@ -93,10 +93,27 @@ function buildTitle(item) {
     .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (item.unit && item.materialType === 'notes') {
-    return `Unit ${item.unit} · ${base}`.slice(0, 190);
-  }
   return base.slice(0, 190) || `${item.courseCode} Study Material`;
+}
+
+function buildFolderFields(item) {
+  const unit =
+    Number.isInteger(item.unit) && item.unit >= 1 && item.unit <= 50
+      ? item.unit
+      : null;
+  const rawUnitTitle =
+    typeof item.unitTitle === 'string' ? item.unitTitle.trim() : '';
+  const unitTitle =
+    unit && rawUnitTitle ? rawUnitTitle.slice(0, 120) : null;
+  const rawFolder = typeof item.folder === 'string' ? item.folder.trim() : '';
+  const isStandardBucket =
+    !rawFolder ||
+    rawFolder === 'General' ||
+    rawFolder === 'PYQ' ||
+    rawFolder === 'Lab' ||
+    /^Unit_\d+/.test(rawFolder);
+  const folder = !isStandardBucket ? rawFolder.slice(0, 80) : null;
+  return { folder, unit, unitTitle };
 }
 
 function buildDescription(item) {
@@ -274,6 +291,8 @@ for (let i = 0; i < items.length; i++) {
     (perCourseUploaded.get(item.courseCode) || 0) + 1,
   );
 
+  const folderFields = buildFolderFields(item);
+
   writes.push({
     update: {
       name: `projects/${projectId}/databases/(default)/documents/materials/${materialId}`,
@@ -289,6 +308,9 @@ for (let i = 0; i < items.length; i++) {
         fileExt: 'pdf',
         originalFileName: path.basename(item.localPath),
         term: null,
+        folder: folderFields.folder,
+        unit: folderFields.unit,
+        unitTitle: folderFields.unitTitle,
         r2Key,
         thumbR2Key: null,
         sha256,

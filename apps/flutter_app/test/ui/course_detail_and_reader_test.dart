@@ -256,8 +256,106 @@ void main() {
     expect(find.text('Contribute Study Material'), findsOneWidget);
     expect(find.textContaining('Matched: Computer Networks'), findsOneWidget);
     expect(find.text('Pick PDF, PPT, DOC, TXT or Image'), findsOneWidget);
+    expect(find.text('Folder / Unit (optional)'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+
+  testWidgets('CourseDetailScreen groups unit and custom folders when present',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final folderedRepo = _FolderedTestMaterialRepository(
+      cacheService: cacheService,
+    );
+    final folderDeps = AppDependencies(
+      authRepository: AuthRepository(),
+      catalogRepository: catalogRepo,
+      materialRepository: folderedRepo,
+      themeController: ThemeController(),
+    );
+
+    await tester.pumpWidget(
+      _wrap(folderDeps, const CourseDetailScreen(courseCode: 'CSE101')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Unit 1 · Basics of C'), findsOneWidget);
+    expect(find.text('Unit 2 · Control Flow'), findsOneWidget);
+    expect(find.text('Faculty Extra Notes'), findsOneWidget);
+    expect(find.text('Expand all'), findsNothing);
+    expect(find.text('Collapse all'), findsOneWidget);
+    expect(find.text('Lecture 1'), findsOneWidget);
+    expect(find.text('Faculty Deck'), findsOneWidget);
+
+    await tester.tap(find.text('Collapse all'));
+    await tester.pump();
+    expect(find.text('Lecture 1'), findsNothing);
+    expect(find.text('Expand all'), findsOneWidget);
+
+    await tester.tap(find.text('Expand all'));
+    await tester.pump();
+    expect(find.text('Lecture 1'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+}
+
+class _FolderedTestMaterialRepository extends MaterialRepository {
+  _FolderedTestMaterialRepository({super.cacheService});
+
+  @override
+  Future<List<MaterialItem>> listPublishedForCourse(String courseCode) async {
+    return const [
+      MaterialItem(
+        id: 'f1',
+        courseCode: 'CSE101',
+        title: 'Lecture 1',
+        type: StudyMaterialType.notes,
+        unit: 1,
+        unitTitle: 'Basics of C',
+        r2Key: 'published/CSE101/f1.pdf',
+        sha256: '1',
+        sizeBytes: 1024,
+        pageCount: 2,
+        status: MaterialStatus.published,
+        uploaderUid: 'u1',
+        uploaderName: 'Seed',
+      ),
+      MaterialItem(
+        id: 'f2',
+        courseCode: 'CSE101',
+        title: 'Loops Summary',
+        type: StudyMaterialType.notes,
+        unit: 2,
+        unitTitle: 'Control Flow',
+        r2Key: 'published/CSE101/f2.pdf',
+        sha256: '2',
+        sizeBytes: 1024,
+        pageCount: 2,
+        status: MaterialStatus.published,
+        uploaderUid: 'u1',
+        uploaderName: 'Seed',
+      ),
+      MaterialItem(
+        id: 'f3',
+        courseCode: 'CSE101',
+        title: 'Faculty Deck',
+        type: StudyMaterialType.notes,
+        folder: 'Faculty Extra Notes',
+        r2Key: 'published/CSE101/f3.pdf',
+        sha256: '3',
+        sizeBytes: 1024,
+        pageCount: 2,
+        status: MaterialStatus.published,
+        uploaderUid: 'u1',
+        uploaderName: 'Faculty',
+      ),
+    ];
+  }
 }

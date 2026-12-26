@@ -8,6 +8,7 @@ import 'package:lpu_notes/config/app_config.dart';
 import 'package:lpu_notes/domain/models/course_models.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/assign_folder_dialog.dart';
 import 'package:lpu_notes/ui/core/widgets/auth_gate_sheet.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 import 'package:lpu_notes/ui/core/widgets/school_visuals.dart';
@@ -27,6 +28,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   String? _error;
   List<MaterialItem> _materials = const [];
   final Map<String, bool> _cachedFlags = {};
+  final Map<String, bool> _folderExpandedOverrides = {};
   StudyMaterialType? _typeFilter;
 
   String get _code => widget.courseCode.trim().toUpperCase();
@@ -42,6 +44,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.courseCode != widget.courseCode) {
       _typeFilter = null;
+      _folderExpandedOverrides.clear();
       _load();
     }
   }
@@ -127,6 +130,96 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     );
   }
 
+  Future<void> _assignFolder(MaterialItem item) async {
+    final deps = AppScope.of(context);
+    final existingFolders = _materials
+        .map((m) => m.folderLabel)
+        .whereType<String>()
+        .toSet()
+        .toList()
+      ..sort();
+    final result = await showAssignFolderDialog(
+      context,
+      item: item,
+      existingFolders: existingFolders,
+    );
+    if (result == null || !mounted) return;
+
+    await deps.materialRepository.updateMaterialFolder(
+      materialId: item.id,
+      reviewerUid: deps.authRepository.user.uid,
+      folder: result.folder,
+      unit: result.unit,
+      unitTitle: result.unitTitle,
+    );
+    if (!mounted) return;
+    setState(() {
+      _materials = _materials.map((m) {
+        if (m.id != item.id) return m;
+        return m.copyWith(
+          folder: result.folder,
+          clearFolder: result.folder == null,
+          unit: result.unit,
+          clearUnit: result.unit == null,
+          unitTitle: result.unitTitle,
+          clearUnitTitle: result.unitTitle == null,
+        );
+      }).toList();
+    });
+  }
+
+  bool _isFolderExpanded(
+    MaterialFolderGroup group,
+    int index,
+    List<MaterialFolderGroup> allGroups,
+    int totalItems,
+  ) {
+    final override = _folderExpandedOverrides[group.key];
+    if (override != null) return override;
+    return allGroups.length == 1 || totalItems <= 12 || index == 0;
+  }
+
+  Widget _buildMaterialCard(
+    BuildContext context,
+    AppDependencies deps,
+    MaterialItem m,
+    bool canModerate,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: MaterialCard(
+        item: m,
+        isCachedOffline: _cachedFlags[m.id] ?? false,
+        onOpen: () => _openMaterial(m),
+        onMoveFolder: canModerate ? () => _assignFolder(m) : null,
+        onUpvote: () async {
+          final ok = await ensureAuthenticated(
+            context,
+            actionLabel: 'upvote notes',
+          );
+          if (!ok || !context.mounted) return;
+          final upvoted = await deps.materialRepository
+              .toggleUpvote(m.id, deps.authRepository.user.uid);
+          unawaited(
+            deps.analyticsService.logMaterialUpvoted(
+              m,
+              upvoted: upvoted,
+            ),
+          );
+          if (!mounted) return;
+          setState(() {
+            _materials = _materials.map((item) {
+              if (item.id != m.id) return item;
+              return item.copyWith(
+                upvotes: (item.upvotes + (upvoted ? 1 : -1)).clamp(0, 999999),
+              );
+            }).toList();
+          });
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
@@ -156,6 +249,18 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         final filtered = _typeFilter == null
             ? _materials
             : _materials.where((m) => m.type == _typeFilter).toList();
+        final folderGroups = MaterialItem.groupByFolder(filtered);
+        final canModerate = deps.authRepository.user.role.canModerate;
+        final allFoldersExpanded = folderGroups.isNotEmpty &&
+            List.generate(
+              folderGroups.length,
+              (i) => _isFolderExpanded(
+                folderGroups[i],
+                i,
+                folderGroups,
+                filtered.length,
+              ),
+            ).every((e) => e);
 
         final typeCounts = <StudyMaterialType, int>{};
         for (final m in _materials) {
@@ -363,6 +468,20 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                           ),
                         ),
                       ),
+                      if (folderGroups.length > 1)
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              final next = !allFoldersExpanded;
+                              for (final g in folderGroups) {
+                                _folderExpandedOverrides[g.key] = next;
+                              }
+                            });
+                          },
+                          child: Text(
+                            allFoldersExpanded ? 'Collapse all' : 'Expand all',
+                          ),
+                        ),
                       if (_loading)
                         const SizedBox(
                           width: 16,
@@ -438,42 +557,40 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         '${_typeFilter != null ? '&type=${_typeFilter!.value}' : ''}',
                       ),
                     )
-                  else
+                  else if (folderGroups.isEmpty)
                     ...filtered.map(
-                      (m) => Padding(
+                      (m) => _buildMaterialCard(context, deps, m, canModerate),
+                    )
+                  else
+                    for (var i = 0; i < folderGroups.length; i++)
+                      Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: MaterialCard(
-                          item: m,
-                          isCachedOffline: _cachedFlags[m.id] ?? false,
-                          onOpen: () => _openMaterial(m),
-                          onUpvote: () async {
-                            final ok = await ensureAuthenticated(
-                              context,
-                              actionLabel: 'upvote notes',
+                        child: _MaterialFolderSection(
+                          group: folderGroups[i],
+                          expanded: _isFolderExpanded(
+                            folderGroups[i],
+                            i,
+                            folderGroups,
+                            filtered.length,
+                          ),
+                          onToggle: () {
+                            final cur = _isFolderExpanded(
+                              folderGroups[i],
+                              i,
+                              folderGroups,
+                              filtered.length,
                             );
-                            if (!ok || !context.mounted) return;
-                            final upvoted = await deps.materialRepository
-                                .toggleUpvote(m.id, deps.authRepository.user.uid);
-                            unawaited(
-                              deps.analyticsService.logMaterialUpvoted(
-                                m,
-                                upvoted: upvoted,
-                              ),
-                            );
-                            if (!mounted) return;
                             setState(() {
-                              _materials = _materials.map((item) {
-                                if (item.id != m.id) return item;
-                                return item.copyWith(
-                                  upvotes: (item.upvotes + (upvoted ? 1 : -1))
-                                      .clamp(0, 999999),
-                                );
-                              }).toList();
+                              _folderExpandedOverrides[folderGroups[i].key] =
+                                  !cur;
                             });
                           },
+                          children: [
+                            for (final m in folderGroups[i].items)
+                              _buildMaterialCard(context, deps, m, canModerate),
+                          ],
                         ),
                       ),
-                    ),
                 ],
         );
       },
@@ -593,6 +710,118 @@ class _SyllabusHighlightCard extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _MaterialFolderSection extends StatelessWidget {
+  const _MaterialFolderSection({
+    required this.group,
+    required this.expanded,
+    required this.onToggle,
+    required this.children,
+  });
+
+  final MaterialFolderGroup group;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final unitNum = group.unitNumber;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onToggle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  if (unitNum != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        unitNum.toString().padLeft(2, '0'),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    )
+                  else
+                    Icon(
+                      Icons.folder_outlined,
+                      size: 20,
+                      color: theme.colorScheme.primary,
+                    ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      group.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${group.items.length}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    expanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+        ],
       ),
     );
   }

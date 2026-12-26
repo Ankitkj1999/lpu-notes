@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lpu_notes/domain/models/material_item.dart';
 import 'package:lpu_notes/domain/models/suggestion_item.dart';
 import 'package:lpu_notes/ui/core/widgets/app_dependencies.dart';
+import 'package:lpu_notes/ui/core/widgets/assign_folder_dialog.dart';
 import 'package:lpu_notes/ui/core/widgets/empty_state.dart';
 
 class ModerationScreen extends StatefulWidget {
@@ -210,7 +211,8 @@ class _ModerationScreenState extends State<ModerationScreen>
                 const SizedBox(height: 4),
                 Text(
                   '${item.type.label} · ${item.formatBadgeLabel} · '
-                  '${item.formattedSize} · By ${item.uploaderName}',
+                  '${item.formattedSize} · By ${item.uploaderName}'
+                  '${item.folderLabel != null ? ' · Folder: ${item.folderLabel}' : ''}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -225,6 +227,39 @@ class _ModerationScreenState extends State<ModerationScreen>
                       label: Text(
                         item.isInlineViewable ? 'Inspect File' : 'Open / Download',
                       ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final res = await showAssignFolderDialog(
+                          context,
+                          item: item,
+                        );
+                        if (res == null || !context.mounted) return;
+                        final deps = AppScope.of(context);
+                        await deps.materialRepository.updateMaterialFolder(
+                          materialId: item.id,
+                          reviewerUid: deps.authRepository.user.uid,
+                          folder: res.folder,
+                          unit: res.unit,
+                          unitTitle: res.unitTitle,
+                        );
+                        if (!mounted) return;
+                        setState(() {
+                          _pendingMaterials = _pendingMaterials.map((m) {
+                            if (m.id != item.id) return m;
+                            return m.copyWith(
+                              folder: res.folder,
+                              clearFolder: res.folder == null,
+                              unit: res.unit,
+                              clearUnit: res.unit == null,
+                              unitTitle: res.unitTitle,
+                              clearUnitTitle: res.unitTitle == null,
+                            );
+                          }).toList();
+                        });
+                      },
+                      icon: const Icon(Icons.drive_file_move_outlined, size: 18),
+                      label: const Text('Folder'),
                     ),
                     FilledButton.icon(
                       onPressed: () => _moderate(item, 'approve'),

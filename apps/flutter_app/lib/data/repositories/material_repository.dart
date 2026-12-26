@@ -32,7 +32,7 @@ class MaterialRepository {
         .where('courseCode', isEqualTo: normalized)
         .where('status', isEqualTo: 'published')
         .orderBy('upvotes', descending: true)
-        .limit(100)
+        .limit(250)
         .get();
 
     return snap.docs
@@ -144,6 +144,9 @@ class MaterialRepository {
     required String idToken,
     String? originalFileName,
     String? term,
+    String? folder,
+    int? unit,
+    String? unitTitle,
     Uint8List? thumbnailJpeg,
   }) async {
     final normalizedCode = courseCode.trim().toUpperCase();
@@ -180,6 +183,9 @@ class MaterialRepository {
       'fileExt': uploaded.fileExt,
       'originalFileName': originalFileName,
       'term': term?.trim().isEmpty == true ? null : term?.trim(),
+      'folder': folder?.trim().isEmpty == true ? null : folder?.trim(),
+      'unit': unit,
+      'unitTitle': unitTitle?.trim().isEmpty == true ? null : unitTitle?.trim(),
       'r2Key': uploaded.r2Key,
       'thumbR2Key': thumbKey,
       'sha256': uploaded.sha256,
@@ -286,6 +292,28 @@ class MaterialRepository {
       idToken: idToken,
       rejectionReason: rejectionReason,
     );
+  }
+
+  /// Allows moderators and admins to assign or reorganize a material into any
+  /// numbered unit or custom folder without re-uploading the underlying file.
+  Future<void> updateMaterialFolder({
+    required String materialId,
+    required String reviewerUid,
+    String? folder,
+    int? unit,
+    String? unitTitle,
+  }) async {
+    if (!AppConfig.isFirebaseConfigured) return;
+    await FirebaseFirestore.instance
+        .collection('materials')
+        .doc(materialId)
+        .update({
+      'folder': folder?.trim().isEmpty == true ? null : folder?.trim(),
+      'unit': unit,
+      'unitTitle': unitTitle?.trim().isEmpty == true ? null : unitTitle?.trim(),
+      'reviewedBy': reviewerUid,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
   }
 
   List<MaterialItem> _previewMaterialsFor(String courseCode) {
